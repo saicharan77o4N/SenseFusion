@@ -1,0 +1,32 @@
+# Python environments
+.conda-env/
+.venv/
+venv/
+
+# Python generated files
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Sensor datasets
+data/**/*
+!data/**/
+!data/**/.gitkeep
+
+# AI model weights
+*.pt
+*.pth
+*.onnx
+*.tflite
+
+# Credentials
+.env
+.env.*
+
+# IDE settings
+.vscode/
+
+# Generated outputs
+outputs/
+logs/
+*.db
