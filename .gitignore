@@ -30,3 +30,6 @@ data/**/*
 outputs/
 logs/
 *.db
+
+# PowerShell generated cache
+/Microsoft/Windows/PowerShell/
