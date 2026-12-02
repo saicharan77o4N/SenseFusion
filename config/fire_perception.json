@@ -1,0 +1,9 @@
+{
+  "model_path": "models/vision/firewatch_yolo11s.onnx",
+  "sha256": "1ab25ae6a26e711542e5b5e9670611476719532bc00ef1bd1a1657c01f24c2b4",
+  "model_source": "https://github.com/leskoont/firewatch/releases/download/v0.1.0/firewatch-yolo11s.onnx",
+  "model_version": "FireWatch YOLO11s v0.1.0 (beed9ae9d3cedf3101e73bdfda2b3772032f1e1a)",
+  "license": "AGPL-3.0; D-Fire dataset terms apply",
+  "class_names": ["smoke", "fire"], "confidence": {"smoke": 0.5, "fire": 0.4},
+  "image_size": 640, "model_input_size": 640, "iou_threshold": 0.7, "inference_hz": 2.0, "device": "cpu"
+}

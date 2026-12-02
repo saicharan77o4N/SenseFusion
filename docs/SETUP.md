@@ -46,6 +46,10 @@ certutil -hashfile models\vision\yolo11n.pt SHA256
 
 Compare the SHA-256 with `config/perception.json`; the detector refuses a mismatch. Do not overwrite an existing weight without first verifying that it is disposable.
 
+Experimental fire/smoke inference uses a separately configured FireWatch ONNX file with OpenCV DNN on CPU. Obtain the pinned `firewatch-yolo11s.onnx` release from [FireWatch v0.1.0](https://github.com/leskoont/firewatch/releases/tag/v0.1.0), save it as `models\vision\firewatch_yolo11s.onnx`, and verify SHA-256 against `config\fire_perception.json` before loading. Review AGPL-3.0 and dataset terms. See the [candidate review](FIRE_SMOKE_REVIEW.md) for limitations. Do not substitute untrusted PyTorch checkpoints.
+
+The configured fire/smoke inference throttle defaults to 2 Hz; it is independent of the person detector's throttle and does not guarantee real-time performance.
+
 ## Validate and replay
 
 ```cmd

@@ -16,6 +16,8 @@ The local ignored model `models/vision/yolo11n.pt` is the pretrained YOLO11n det
 
 ## Independent navigation experiment
 
+Fire/smoke model candidates, revisions, observed limitations and licensing are recorded in [FIRE_SMOKE_REVIEW.md](FIRE_SMOKE_REVIEW.md). The experimental FireWatch dual-class ONNX detector is separate from the earlier smoke-only probe.
+
 The [Newer College Dataset](https://huggingface.co/datasets/ori-drs/newer_college_dataset), 2020 OS1-64 short experiment, is pinned at `c9e5403ac30a1ae35f66e3eff0bcb73ea7427cc3`. The preparation script obtains 100 original PCD scans using HTTP ranges, plus Ouster IMU CSV, reference poses, time offsets and calibration files. The generated local manifest records checksums, archive URLs, validation and provenance. The dataset card states CC BY-NC-SA 4.0. Attribute Ramezani et al., *The Newer College Dataset: Handheld LiDAR, Inertial and Vision with Ground Truth*, [arXiv:2003.05691](https://arxiv.org/abs/2003.05691), and retain applicable notices.
 
 The scans are not motion corrected. LiDAR and IMU use the recorded experiment timeline; the official documentation describes stereo-rig ground-truth poses in the RS_C1 frame. Confirm pose-to-LiDAR transforms before comparing positions. The provided time-offset file concerns camera timing; it does not align navigation with fire video.

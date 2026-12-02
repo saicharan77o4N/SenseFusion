@@ -1,0 +1,9 @@
+{
+  "model_path": "models/vision/cctv_fire_smoke.onnx",
+  "sha256": "f2699b753e78be8d392bfa63e64bf102ea3ceb8b6086a59dfd8192b61a0c6fad",
+  "model_source": "https://huggingface.co/fiacecson20/cctv-ai-fire-smoke/resolve/343990e42d99a5d27e9f35fc7c80880dc5f43f45/best.onnx",
+  "model_version": "343990e42d99a5d27e9f35fc7c80880dc5f43f45",
+  "license": "MIT claimed; Ultralytics AGPL applies per model card",
+  "class_names": ["fire", "smoke"], "confidence": {"fire": 0.4, "smoke": 0.5},
+  "image_size": 320, "model_input_size": 320, "iou_threshold": 0.7, "inference_hz": 5, "device": "cpu"
+}

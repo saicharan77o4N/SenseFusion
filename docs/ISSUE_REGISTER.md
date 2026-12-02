@@ -105,7 +105,43 @@ Merge provisional ACQ entries from the local repository by meaning, not by numbe
 
 ## Step 15 merge and current status
 
-The tables above preserve the source register's historical statuses, descriptions, priorities, and milestones exactly. Current status differs for REP-01, REP-06, and REP-09 only: all three are **resolved within the verified working-tree scope**, with commit references pending because the changes are uncommitted. No historical entry has been removed. Historical references below are existing commits, not claims that this merge has been committed.
+### Step 17 model review
+
+| ID | Subsystem | Description | Priority | Status | Revisit / verification |
+|---|---|---|---|---|---|
+| FIRE-01 | Fire/smoke perception | Reviewed dual-class models are available as third-party pickle checkpoints; the verified non-pickle candidate covers smoke only. Safe dual-class model integration and labeled evaluation are pending. | P1 | Open | Obtain a documented non-pickle fire/smoke artifact and evaluate without deserializing untrusted checkpoints. |
+
+The supplied AI-04 through AI-09 definitions are now recorded below, with their original IDs, priorities and milestones. They remain open; adding this detector does not imply those engineering issues are solved.
+
+| ID | Subsystem | Description | Priority | Status | Planned resolution milestone / verification |
+|---|---|---|---|---|---|
+| AI-04 | Perception | Cold-start inference latency. | P2 | Open | Day 5: measure and address startup latency. |
+| AI-05 | Perception | Detector state reset for replay restart. | P1 | Open | Day 5: implement and test reset behavior. |
+| AI-06 | Perception | Runtime GPU failure handling. | P2 | Open | Day 3: test failures and define recovery behavior. |
+| AI-07 | Perception | Detection output validation. | P2 | Open | Step 21: validate detection geometry and semantics end to end. |
+| AI-08 | Perception | Cached detection freshness. | P1 | Open | Step 21: define and test freshness policy. |
+| AI-09 | Perception | Combined multimodel inference performance. | P2 | Open | Step 21: benchmark concurrent or sequential multimodel inference. |
+
+FIRE-01 update: a verified dual-class ONNX export is now integrated experimentally, but the issue remains open for independent labeled validation and deployment licensing review; the previously stated artifact blocker is addressed only within this scope.
+
+| ID | Subsystem | Description | Priority | Status | Planned resolution milestone / verification |
+|---|---|---|---|---|---|
+| FIRE-02 | Fire perception | Small visible flames were missed in sampled aerial footage. | P1 | Open | Day 6: evaluate on independently labeled aerial fire imagery. |
+| FIRE-03 | Smoke perception | Some smoke boxes encompass broad areas of non-smoke background. | P2 | Open | Day 6: assess localization against labeled footage. |
+| FIRE-04 | Perception performance | CPU inference measured approximately 250–285 ms per sampled frame; throughput under combined load is unverified. | P2 | Open | Step 21: benchmark full multimodel workload. |
+| FIRE-05 | Perception validation | Numerical parity with the publisher's inference pipeline has not been verified. | P2 | Open | Step 21: compare raw outputs and postprocessing on identical inputs. |
+| FIRE-06 | Perception configuration | Static 640×640 ONNX input prevents arbitrary inference-resolution tuning. | P2 | Open | Future model evaluation: validate an appropriately exported model. |
+
+FIRE-02 follow-up: experimental 640-pixel tiled inference found low-confidence fire boxes in sampled frames 1800 and 4500, but labels and negative controls were unavailable and duplicate boxes remained. FIRE-04 remains open: tiling averaged 594.2 ms versus 79.0 ms full-frame for FireWatch in this small CPU run. See `docs/FIRE_SMOKE_REVIEW.md`; production thresholds and inference were not changed.
+
+| ID | Subsystem | Description | Priority | Status | Planned resolution milestone / verification |
+|---|---|---|---|---|---|
+| FIRE-07 | Experimental validation | Licensed prominent-flame and negative-control images were identified but could not be downloaded; neither model has been evaluated against that control set. | P1 | Open | Day 6: obtain controls with verified licenses and evaluate with independent annotations. |
+| FIRE-08 | Tiled perception | Overlapping tiles can produce duplicate or overlapping boxes even after classwise NMS; tiled smoke boxes must not be treated as independent evidence. | P1 | Open | Step 21: evaluate deduplication and evidence policy on labeled data. |
+
+Step 21 hybrid proposal is provisional: full-frame smoke at 2 Hz, experimental tiled fire at 1 Hz or on demand with fire confidence 0.25. Combined throughput, freshness, false alarms and duplicate handling remain unverified under AI-08, AI-09, FIRE-04, FIRE-07 and FIRE-08.
+
+The tables above preserve the source register's historical statuses, descriptions, priorities, and milestones exactly. Current status differs for REP-01, REP-06, and REP-09 only: all three are **resolved within the verified Step 15 scope**, committed in `8755fd6`. No historical entry has been removed.
 
 Phase 2 additions (working tree; commit pending):
 
@@ -117,9 +153,9 @@ Phase 2 additions (working tree; commit pending):
 
 | ID | Current status and verification evidence | Commit reference |
 |---|---|---|
-| REP-01 | Resolved within scope: `scripts/prepare_esc50.py` exists; the ignored old path is absent; pinned revision matches the manifest and all 18 local source SHA-256 checks pass. No audio was redownloaded. | Step 15 working-tree change; commit pending |
-| REP-06 | Resolved within documentation scope: direct imports match pinned NumPy 2.4.6, OpenCV 5.1.0.95 and Open3D 0.20.0; CUDA PyTorch instructions are separate; `pip check` reports no broken requirements. A clean install is still open as REP-10. | Step 15 working-tree change; commit pending |
-| REP-09 | Resolved within scope: root-only Open3D camera JSON and screenshot PNG ignore patterns match the existing files; both files remain present. | Step 15 working-tree change; commit pending |
+| REP-01 | Resolved within scope: `scripts/prepare_esc50.py` exists; the ignored old path is absent; pinned revision matches the manifest and all 18 local source SHA-256 checks pass. No audio was redownloaded. | `8755fd6` |
+| REP-06 | Resolved within documentation scope: direct imports match pinned NumPy 2.4.6, OpenCV 5.1.0.95 and Open3D 0.20.0; CUDA PyTorch instructions are separate; `pip check` reports no broken requirements. A clean install is still open as REP-10. | `8755fd6` |
+| REP-09 | Resolved within scope: root-only Open3D camera JSON and screenshot PNG ignore patterns match the existing files; both files remain present. | `8755fd6` |
 | ENV-04 | Existing resolved status retained: configured gas and temperature max ages are passed through the loader; current suite passes. | `6f10044` |
 | NAV-11 | Existing resolved status retained for configuration-based workflow: project-root resolution and optional LiDAR root are implemented; legacy direct usage still requires appropriate paths. | `6f10044` |
 | NAV-13 | Existing resolved-in-preflight status retained: optional deep preflight checks LiDAR SHA-256; continuous runtime validation is not claimed. | `6f10044` |

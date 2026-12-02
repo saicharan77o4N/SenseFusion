@@ -38,6 +38,8 @@ The initial repository and environment were established in `b0d54dd`; `a3c7db0` 
 
 YOLO11n RGB person detection, offline mocked tests and a CUDA smoke test are implemented in the current working tree; commit pending. The acquisition code remains independent of inference. Detection is not survivor identification and an empty detection set is not evidence that nobody is present.
 
+Step 17 fire/smoke review: a pinned dual-class FireWatch ONNX model is integrated experimentally through OpenCV CPU inference after comparing two dual-class ONNX exports. Small visible flames were missed in the sampled frames; independent labeled validation remains open. See [candidate review](FIRE_SMOKE_REVIEW.md). No third-party PyTorch checkpoint was loaded.
+
 ## Step 15 acquisition checkpoint
 
-Documentation, dependency inventory, the relocated ESC-50 preparation script and Open3D ignore rules have been reviewed in the working tree. The historical issue register was merged with provisional findings; status evidence is recorded in [ISSUE_REGISTER.md](ISSUE_REGISTER.md). The existing 68-test suite and `pip check` passed at this checkpoint. These Step 15 changes are not yet committed; no commit ID is implied. Clean-environment reproduction and the remaining engineering issues are still open. Acquisition is implemented for two independent experiments; AI perception remains planned.
+Documentation, dependency inventory, the relocated ESC-50 preparation script and Open3D ignore rules were committed in `8755fd6`. The historical issue register was merged with provisional findings; status evidence is recorded in [ISSUE_REGISTER.md](ISSUE_REGISTER.md). The existing 68-test suite and `pip check` passed at that checkpoint. Clean-environment reproduction and the remaining engineering issues are still open. Acquisition is implemented for two independent experiments.
