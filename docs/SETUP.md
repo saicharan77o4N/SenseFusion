@@ -4,14 +4,14 @@ Commands below assume the repository root is the current directory. Prerequisite
 
 ```cmd
 conda create -p .conda-env python=3.11.18 pip
-.conda-env\python.exe -m pip install -r requirements.txt
-.conda-env\python.exe -m pip check
 ```
 
-`requirements.txt` pins only the current direct acquisition dependencies. The validated environment also contains PyTorch 2.15.0+cu132 and torchvision 0.29.2+cu132, but acquisition does not require either. For a compatible Windows x64 NVIDIA system, the following optional command selects the observed PyTorch CUDA build from the official wheel index:
+The perception dependency Ultralytics depends on PyTorch. For a compatible Windows x64 NVIDIA system, install the CUDA build before the requirements file so the default resolver does not select a CPU build:
 
 ```cmd
 .conda-env\python.exe -m pip install "torch==2.15.0+cu132" --index-url https://download.pytorch.org/whl/cu132
+.conda-env\python.exe -m pip install -r requirements.txt
+.conda-env\python.exe -m pip check
 ```
 
 Check driver and hardware compatibility first. For other systems or builds, use the [official PyTorch selector](https://pytorch.org/get-started/locally/) for Windows, pip and a supported compute platform; run its generated command using `.conda-env\python.exe -m pip` instead of bare `pip`. Then verify:
@@ -20,7 +20,7 @@ Check driver and hardware compatibility first. For other systems or builds, use 
 .conda-env\python.exe -c "import torch; print(torch.__version__, torch.version.cuda, torch.cuda.is_available())"
 ```
 
-The installed CUDA build is an environment observation, not a guarantee that identical wheels or drivers are available on another system. Ultralytics and Pandas were present locally but are not imported by the implemented acquisition code and are not required here.
+The installed CUDA build is an environment observation, not a guarantee that identical wheels or drivers are available on another system. The local environment also has torchvision 0.29.2+cu132 and Pandas 3.1.2; Pandas is not a direct requirement of this code. The pinned dependencies were not installed into a clean environment during this update.
 
 ## Prepare data
 
@@ -36,6 +36,16 @@ Place licensed RGB and thermal recordings at `data\rgb\fire_scene_01.mp4` and `d
 
 The ESC-50 script is pinned to the source-manifest revision and retains original WAV bytes. The Newer College script validates existing files on rerun and enforces its per-run 500 MB transfer and extracted-data budget. Scripts and simulators use their documented defaults from the repository root. See `--help` for simulator settings. Confirm the applicable dataset licenses before downloading or sharing.
 
+YOLO11n weights are Git-ignored. To obtain the official weights on a fresh machine, after reviewing the [Ultralytics license](https://www.ultralytics.com/license):
+
+```cmd
+if not exist models\vision mkdir models\vision
+curl -L --fail -o models\vision\yolo11n.pt https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11n.pt
+certutil -hashfile models\vision\yolo11n.pt SHA256
+```
+
+Compare the SHA-256 with `config/perception.json`; the detector refuses a mismatch. Do not overwrite an existing weight without first verifying that it is disposable.
+
 ## Validate and replay
 
 ```cmd
@@ -43,6 +53,7 @@ The ESC-50 script is pinned to the source-manifest revision and retains original
 .conda-env\python.exe -c "from src.acquisition.mission_loader import build_pipeline; p=build_pipeline('config/missions/fire_scene_01.json'); o=p.read(); print(o.environment.video.timestamp_seconds, o.audio_state); p.close()"
 .conda-env\python.exe -c "from src.acquisition.mission_loader import build_pipeline; p=build_pipeline('config/missions/newer_college_01.json'); o=p.read(); print(o.timestamp_ns, o.lidar.point_count, o.imu_availability); p.close()"
 .conda-env\python.exe -m src.acquisition.preview
+.conda-env\python.exe -c "from src.acquisition.video_sensor import VideoSensor; from src.perception.rgb_detector import RGBDetector; s=VideoSensor('data/rgb/fire_scene_01.mp4','rgb'); d=RGBDetector(); r=d.infer(s.read()); print(d.device_name, r.status, len(r.detections), r.latency_ms); s.close()"
 .conda-env\python.exe -m unittest discover -s tests -v
 ```
 

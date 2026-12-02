@@ -2,6 +2,8 @@
 
 The mission configurations are separate entry points. Their timestamps and physical scenes must not be treated as a single synchronized mission.
 
+`RGBDetector` accepts a `SensorFrame`, makes an inference-safe copy, and returns structured detections or explicit skipped/unavailable/error states. Inference is throttled by each sensor's estimated playback timestamps. CUDA allocator memory is reported as process-level allocated and cumulative peak values, not total device consumption. It is an initial person detector, not a survivor classifier; no detections do not establish absence.
+
 ```text
 Fire:       VideoSensor x2 -> ReplayEngine -> AcquisitionPipeline
             + NumericSensor gas/temperature -> EnvironmentPipeline

@@ -5,7 +5,7 @@
 | Day | Planned focus | Status |
 |---|---|---|
 | 1 | Infrastructure and sensor acquisition | Acquisition foundation implemented |
-| 2 | Acquisition completion and AI perception | Acquisition/configuration implemented; AI perception planned |
+| 2 | Acquisition completion and AI perception | Acquisition/configuration and initial RGB person detection implemented; other perception planned |
 | 3 | Sensor health, adaptive fusion, failure injection and uncertainty | Planned |
 | 4 | Navigation, mapping and rescue intelligence | Planned; recorded navigation acquisition exists |
 | 5 | Dashboard and system integration | Planned |
@@ -33,6 +33,10 @@ The following step grouping reconstructs the work sequence from the available hi
 | 14 | Simulated GPS and mission configuration | `247a1c8`, `6f10044`; 63 then 68 tests reported |
 
 The initial repository and environment were established in `b0d54dd`; `a3c7db0` added a PowerShell cache ignore. The actual historical commit log is authoritative if this grouping is later reconciled with project records.
+
+## Phase 2: initial RGB detection
+
+YOLO11n RGB person detection, offline mocked tests and a CUDA smoke test are implemented in the current working tree; commit pending. The acquisition code remains independent of inference. Detection is not survivor identification and an empty detection set is not evidence that nobody is present.
 
 ## Step 15 acquisition checkpoint
 

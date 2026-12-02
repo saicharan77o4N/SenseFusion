@@ -107,6 +107,14 @@ Merge provisional ACQ entries from the local repository by meaning, not by numbe
 
 The tables above preserve the source register's historical statuses, descriptions, priorities, and milestones exactly. Current status differs for REP-01, REP-06, and REP-09 only: all three are **resolved within the verified working-tree scope**, with commit references pending because the changes are uncommitted. No historical entry has been removed. Historical references below are existing commits, not claims that this merge has been committed.
 
+Phase 2 additions (working tree; commit pending):
+
+| ID | Subsystem | Description | Priority | Status | Revisit / verification |
+|---|---|---|---|---|---|
+| AI-01 | RGB detection | Person detection on three fire-video frames returned no detections; this is not evidence of absence or a representative accuracy evaluation. | P1 | Open | Day 6: evaluate on independently labeled rescue-domain footage. |
+| AI-02 | RGB detection | YOLO11n may miss people in smoke, occlusion, extreme viewpoints or low light; rescue-domain performance is not validated. | P1 | Open | Day 6: measure recall and false alarms using appropriate labeled data. |
+| AI-03 | Licensing | Ultralytics AGPL-3.0 or enterprise licensing requires review for intended distribution and deployment. | P1 | Open | Before distribution: review applicable license terms. |
+
 | ID | Current status and verification evidence | Commit reference |
 |---|---|---|
 | REP-01 | Resolved within scope: `scripts/prepare_esc50.py` exists; the ignored old path is absent; pinned revision matches the manifest and all 18 local source SHA-256 checks pass. No audio was redownloaded. | Step 15 working-tree change; commit pending |
