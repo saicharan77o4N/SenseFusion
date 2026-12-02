@@ -1,0 +1,167 @@
+# SenseFusion — Engineering Issue Register
+
+Baseline: Day 2, December 2, 2026. Last confirmed commit: `6f10044`. Independently verified: 68 tests passed. Step 15 documentation and reproducibility changes reported by Codex; independent review pending.
+
+P1: important before dependent functionality; P2: improve before final demonstration; P3: deferred enhancement. Retain IDs permanently. Resolved means addressed within stated scope, not proof of real-world readiness. Documented limitations may remain inherent to the prototype. There are 72 historical IDs below (including resolved entries).
+
+| ID | Subsystem | Description | Priority | Status | Revisit / verification |
+|---|---|---|---|---|---|
+| VID-01 | Video | Frame timestamps assume constant FPS | P2 | Open | Day 5 |
+| VID-02 | Video | Decode failure and normal EOF not distinguished | P1 | Open | Day 3 |
+| VID-03 | Video | RGB–thermal offset estimated, not independently verified | P1 | Open | Day 3; retain uncertainty |
+| VID-04 | Video | Drift detection has limited validation | P2 | Open | Day 3 |
+| VID-05 | Video | Greedy matching may not select closest frame | P3 | Deferred | If required |
+| VID-06 | Video | Synchronization cache writes not atomic | P3 | Open | Day 6 |
+| DATA-01 | Data | FLAME 2 wildfire footage rather than industrial fire | P1 | Open | Day 2 |
+| DATA-02 | Data | Suitable survivor detection footage not collected | P1 | Open | Day 2 |
+| DATA-03 | Data | Gas and temperature simulated | P2 | Inherent | Document |
+| DATA-04 | Data | Audio constructed, not captured alongside video | P2 | Inherent | Document |
+| DATA-05 | Data | Physical synchronization of five modalities unverified | P1 | Open | Day 3; synthetic alignment cannot establish capture alignment |
+| DATA-06 | Data | Fire and navigation from different environments | P1 | Mitigated | Separate configurations and pipelines; 6f10044 |
+| DATA-07 | Data | Some licenses restrict commercial use | P2 | Open | Day 6 |
+| DATA-08 | Data | No physical drone or hardware validation | P3 | Inherent | Future |
+| ENV-01 | Environment | False-color thermal cannot establish absolute temperature | P1 | Open | Day 2 |
+| ENV-02 | Environment | Gas simulation does not model dispersion | P3 | Deferred | Future |
+| ENV-03 | Environment | Physical range validation missing | P1 | Open | Day 2–3 |
+| ENV-04 | Environment | Explicit maximum age needed | P1 | Resolved | Configuration workflow; 6f10044 |
+| ENV-05 | Environment | Malformed numerical reading terminates mission | P1 | Open | Day 3 |
+| ENV-06 | Environment | Illustrative simulated readings, not validated exposure measurements | P2 | Inherent | Document |
+| AUD-01 | Audio | Only PCM16 WAV inputs | P3 | Deferred | If required |
+| AUD-02 | Audio | Linear interpolation less sophisticated than polyphase resampling | P3 | Deferred | If required |
+| AUD-03 | Audio | Generator loads full output waveform | P3 | Deferred | Long missions |
+| AUD-04 | Audio | Mixing quality not comprehensively evaluated | P2 | Open | Day 2 |
+| AUD-05 | Audio | No distress-call recordings collected | P2 | Open | Day 2 |
+| AUD-06 | Audio | Incomplete final windows omitted | P3 | Deferred | If required |
+| AUD-07 | Audio | Playback jumps skip intermediate windows | P2 | Open | Day 5 |
+| AUD-08 | Audio | New window can also be stale | P1 | Open | Day 2–3 |
+| AUD-09 | Audio | Path-based identity misses file replacement | P2 | Open | Day 5 |
+| AUD-10 | Audio | Decoding errors terminate replay | P1 | Open | Day 3 |
+| AUD-11 | Audio | Mutable provenance dictionaries | P3 | Open | Day 6 |
+| AUD-12 | Audio | Stereo downmix can cancel signals or lose spatial information | P3 | Deferred | Future |
+| NAV-01 | Navigation | 55.98% zero-range point samples in selected recording | P1 | Open | Day 3–4; quality assessment |
+| NAV-02 | Navigation | Per-point validity mask not exposed | P1 | Open | Day 4 |
+| NAV-03 | Navigation | Scans not motion-corrected | P2 | Open | Day 4 |
+| NAV-04 | Navigation | IMU–LiDAR transforms unverified | P1 | Open | Day 4 |
+| NAV-05 | Navigation | Reference pose and LiDAR frames require alignment | P1 | Open | Day 4 |
+| NAV-06 | Navigation | Recording only 9.9 seconds | P2 | Open | Day 4 |
+| NAV-07 | Navigation | Handheld recording, not drone | P2 | Inherent | Document |
+| NAV-08 | Navigation | Missing or malformed data terminates replay | P1 | Open | Day 3–4 |
+| NAV-09 | Navigation | IMU-only estimation accumulates drift | P1 | Open | Day 4 |
+| NAV-10 | Navigation | No recorded GPS | P1 | Mitigated | Simulated substitute; 247a1c8 |
+| NAV-11 | Navigation | Paths depend on working directory | P2 | Resolved | Config-based workflow; 6f10044 |
+| NAV-12 | Navigation | Reference trajectory must remain isolated from inference | P1 | Ongoing | Day 4; generator may read reference, runtime may not |
+| NAV-13 | Navigation | No hash verification during acquisition | P2 | Resolved in preflight | Optional deep validation; 6f10044; not continuous runtime checking |
+| REP-01 | Reproducibility | ESC-50 script inside ignored data directory | P1 | Review pending | Step 15; relocation reported |
+| REP-02 | Reproducibility | Downloader retrieves ZIP indexes on rerun | P3 | Deferred | If required |
+| REP-03 | Reproducibility | Corrupted existing downloads rejected, not repaired | P2 | Open | Day 6 |
+| REP-04 | Reproducibility | No dedicated downloader tests | P2 | Open | Day 6 |
+| REP-05 | Reproducibility | Coverage check does not verify every exact pose timestamp match | P2 | Open | Day 4 |
+| REP-06 | Reproducibility | Dependency versions need documentation | P1 | Review pending | Step 15; requirements reported |
+| REP-07 | Reproducibility | Reusable mission configuration missing | P1 | Resolved | 6f10044 |
+| REP-08 | Reproducibility | Dataset preflight missing | P1 | Resolved within implemented scope | 6f10044 |
+| REP-09 | Reproducibility | Open3D screenshots untracked | P3 | Review pending | Step 15; ignore rules reported |
+| GPS-01 | GPS | Reference-derived simulated positions, not satellite measurements | P2 | Inherent | Document |
+| GPS-02 | GPS | Independent Gaussian noise omits multipath/correlated errors | P3 | Deferred | Future |
+| GPS-03 | GPS | Reference frame requires LiDAR alignment | P1 | Open | Day 4 |
+| GPS-04 | GPS | Repeated readings must not trigger duplicate localization updates | P1 | Open | Day 4 |
+| GPS-05 | GPS | Outage and recovery injection not implemented | P1 | Open | Day 3 |
+| GPS-06 | GPS | Simulated GPS cannot independently validate real-world accuracy | P2 | Inherent | Day 6 |
+| GPS-07 | GPS | New measurement can also be stale | P1 | Open | Day 4 |
+| GPS-08 | GPS | Measurement ID misses replacement at same path | P2 | Open | Day 5 |
+| GPS-09 | GPS | Generator loads complete reference trajectory | P3 | Deferred | Long recordings |
+| GPS-10 | GPS | Malformed GPS data terminates replay | P1 | Open | Day 3–4 |
+| GPS-11 | GPS | Hardcoded Newer College reference frame | P2 | Open | Generalized datasets |
+| CFG-01 | Configuration | Deep fire validation not executed | P2 | Open | Day 6 |
+| CFG-02 | Configuration | Dashboard dataset selection not implemented | P1 | Open | Day 5 |
+| CFG-03 | Configuration | Preflight uses private sensor methods/attributes | P2 | Open | Day 6 |
+| CFG-04 | Configuration | Fire configuration requires all five files at initialization | P1 | Open | Day 3 |
+| CFG-05 | Configuration | LiDAR frame restricted to Ouster frame | P2 | Open | Dataset expansion |
+| CFG-06 | Configuration | Standard preflight cannot detect all payload corruption | P2 | Open | Day 6 |
+| CFG-07 | Configuration | CSV validation repeated on launch | P3 | Deferred | Performance optimization |
+
+## New Step 15 observations (additional IDs)
+
+| ID | Subsystem | Description | Priority | Status | Revisit / verification |
+|---|---|---|---|---|---|
+| REP-10 | Reproducibility | Clean-environment setup has not been independently reproduced | P2 | Open | Day 6 |
+| DATA-09 | Data | Authoritative provenance and redistribution rights for local RGB/thermal recordings remain unconfirmed | P1 | Open | Verify before redistribution; Day 2/6 |
+
+## Previously addressed engineering problems
+
+- Unreliable initial synchronization estimates: multi-feature and multi-window consensus; residual uncertainty tracked above.
+- Repeated synchronization computation: cache added.
+- Initialization resource leaks: exception handling and context management.
+- Future numerical data exposure: causal streaming acquisition.
+- Repeated audio decoding: overlap reuse.
+- Audio clipping and abrupt loops: gain protection and crossfades.
+- Huge LiDAR archives: selective range extraction.
+- Epoch timestamp precision loss: integer nanoseconds.
+- PowerShell cache tracking: ignore rule.
+- Open3D dependency compatibility: pip check and regression tests passed.
+
+## Maintenance rules
+
+Merge provisional ACQ entries from the local repository by meaning, not by number. Preserve distinct findings, record aliases for duplicates, assign new IDs for genuinely new issues. Record fix commits and tests before marking resolved. Do not delete historical issues or claim that documentation solves a physical limitation. Keep progress and issue status updated at every milestone.
+
+## Step 15 merge and current status
+
+The tables above preserve the source register's historical statuses, descriptions, priorities, and milestones exactly. Current status differs for REP-01, REP-06, and REP-09 only: all three are **resolved within the verified working-tree scope**, with commit references pending because the changes are uncommitted. No historical entry has been removed. Historical references below are existing commits, not claims that this merge has been committed.
+
+| ID | Current status and verification evidence | Commit reference |
+|---|---|---|
+| REP-01 | Resolved within scope: `scripts/prepare_esc50.py` exists; the ignored old path is absent; pinned revision matches the manifest and all 18 local source SHA-256 checks pass. No audio was redownloaded. | Step 15 working-tree change; commit pending |
+| REP-06 | Resolved within documentation scope: direct imports match pinned NumPy 2.4.6, OpenCV 5.1.0.95 and Open3D 0.20.0; CUDA PyTorch instructions are separate; `pip check` reports no broken requirements. A clean install is still open as REP-10. | Step 15 working-tree change; commit pending |
+| REP-09 | Resolved within scope: root-only Open3D camera JSON and screenshot PNG ignore patterns match the existing files; both files remain present. | Step 15 working-tree change; commit pending |
+| ENV-04 | Existing resolved status retained: configured gas and temperature max ages are passed through the loader; current suite passes. | `6f10044` |
+| NAV-11 | Existing resolved status retained for configuration-based workflow: project-root resolution and optional LiDAR root are implemented; legacy direct usage still requires appropriate paths. | `6f10044` |
+| NAV-13 | Existing resolved-in-preflight status retained: optional deep preflight checks LiDAR SHA-256; continuous runtime validation is not claimed. | `6f10044` |
+| REP-07 | Existing resolved status retained: versioned fire and navigation mission configuration and validation are implemented. | `6f10044` |
+| REP-08 | Existing scope-limited resolved status retained: preflight checks metadata and CSV streams, with optional deep checks. | `6f10044` |
+
+Verification at this checkpoint: 68 tests passed with the project interpreter; `pip check` passed. A clean-environment reproduction remains unverified.
+
+### Provisional-to-historical mapping
+
+Aliases map findings by meaning, not by identical priority or status. The original provisional entries are retained below for their complete wording and history; their status and priority do not override the historical records.
+
+| Provisional ID | Corresponding issue(s) |
+|---|---|
+| ACQ-01 | DATA-09 |
+| ACQ-02 | VID-03, DATA-05 |
+| ACQ-03 | VID-04 and new VID-07 |
+| ACQ-04 | NAV-03, NAV-05, NAV-04 |
+| ACQ-05 | GPS-01, GPS-06 |
+| ACQ-06 | DATA-03, DATA-04, ENV-06 |
+| ACQ-07 | AUD-07 |
+| ACQ-08 | New REP-11; related to DATA-09 |
+| ACQ-09 | REP-10 |
+| ACQ-10 | CFG-06, CFG-01 |
+| ACQ-11 | REP-02 and new REP-12 |
+
+### Genuinely distinct findings
+
+| ID | Subsystem | Description | Priority | Status | Revisit / verification |
+|---|---|---|---|---|---|
+| VID-07 | Synchronization | Drift is not automatically corrected; absence of a drift flag does not establish that drift is absent. | P2 | Open | Timing analysis; test known drift before relying on correction. |
+| REP-11 | Reproducibility | Raw inputs and generated datasets are Git-ignored, and the video inputs require separate acquisition. | P2 | Open | Clean-machine reproducibility review; verify availability and rights. |
+| REP-12 | Reproducibility | Newer College transfer budget is enforced per invocation rather than cumulatively across reruns. | P2 | Open | Dataset preparation follow-up; verify cumulative accounting if a multi-run cap is required. |
+
+## Preserved provisional register
+
+# Acquisition issue register
+
+These entries are based on the present code and local manifests, not a substitute for the previously maintained 72-item register. The latter must be merged when supplied, preserving its IDs and history; the `ACQ-` namespace below is provisional.
+
+| Issue ID | Subsystem | Description | Priority | Status | Planned resolution milestone | Verification |
+|---|---|---|---|---|---|---|
+| ACQ-01 | Fire video | RGB/thermal source and redistribution rights are not established in repository metadata. | High | Open | Dataset provenance review; milestone unassigned | Obtain authoritative source and license records. |
+| ACQ-02 | Synchronization | Video alignment is estimated from motion and is not verified capture synchronization. | High | Open | Synchronization validation; milestone unassigned | Compare against independent timing ground truth. |
+| ACQ-03 | Synchronization | Drift can be flagged but is not corrected; absence of a flag is not proof of no drift. | Medium | Open | Timing analysis; milestone unassigned | Test against recordings with known drift. |
+| ACQ-04 | Navigation data | LiDAR scans are not motion corrected; LiDAR/reference-frame transform requires verification. | High | Open | Day 4 navigation research | Validate frames and motion handling against dataset documentation and reference data. |
+| ACQ-05 | GPS simulation | GPS-like measurements are derived from reference poses, not independent real GPS. | High | Open | Day 6 evaluation design | Document separation and avoid circular evaluation. |
+| ACQ-06 | Environment/audio | Environmental readings and mission audio are simulated, not measurements from the fire video. | High | Open | Day 6 evaluation design | Retain provenance and assess against independently acquired data. |
+| ACQ-07 | Audio | The reader exposes the latest causal window; sparse queries may skip intermediate windows. | Medium | Open | Audio inference design; milestone unassigned | Verify required inference cadence and skipped-window behavior. |
+| ACQ-08 | Dataset access | Raw inputs and generated datasets are Git-ignored, and video inputs require separate acquisition. | Medium | Open | Reproducibility follow-up | Follow clean-machine setup and verify source availability and rights. |
+| ACQ-09 | Dependencies | Pinned acquisition packages and local CUDA build have not been installed and tested in a fresh environment. | Medium | Open | Reproducibility follow-up | Create a clean environment, run pip check, tests and replay. |
+| ACQ-10 | Preflight | Standard preflight does not fully decode all video/audio payloads or hash every LiDAR scan; deep checks are optional and expensive. | Low | Open | Data validation policy; milestone unassigned | Run `deep=True` on a representative clean dataset. |
+| ACQ-11 | Dataset preparation | Newer College transfer budget is per invocation; reruns fetch archive indexes again. | Low | Open | Dataset preparation follow-up | Audit cumulative transfer accounting if a multi-run cap is required. |

@@ -33,3 +33,7 @@ logs/
 
 # PowerShell generated cache
 /Microsoft/Windows/PowerShell/
+
+# Open3D-generated screenshots and camera state at project root
+/ScreenCamera_*.json
+/ScreenCapture_*.png

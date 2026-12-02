@@ -1,0 +1,39 @@
+# Progress and roadmap
+
+## Six-day roadmap
+
+| Day | Planned focus | Status |
+|---|---|---|
+| 1 | Infrastructure and sensor acquisition | Acquisition foundation implemented |
+| 2 | Acquisition completion and AI perception | Acquisition/configuration implemented; AI perception planned |
+| 3 | Sensor health, adaptive fusion, failure injection and uncertainty | Planned |
+| 4 | Navigation, mapping and rescue intelligence | Planned; recorded navigation acquisition exists |
+| 5 | Dashboard and system integration | Planned |
+| 6 | Evaluation, testing and presentation | Planned; acquisition unit tests exist |
+
+## Acquisition milestones through Step 14
+
+The following step grouping reconstructs the work sequence from the available history; it is not a claim that commit messages contained these step numbers. Counts are recorded verification results at the relevant stage, not counts permanently attached to commits.
+
+| Step | Milestone | Commit / verification |
+|---|---|---|
+| 1 | Video acquisition | `bec660c`; 3 tests reported |
+| 2 | Timestamp-based video replay | `5204362`; 8 tests reported |
+| 3 | Initial temporal offset estimation | Included in `5204362`; 12 tests reported |
+| 4 | Multi-window, multi-feature synchronization | Included in `5204362`; 16 tests reported |
+| 5 | Acquisition pipeline and synchronization cache | `51bb4be`; 21 tests reported |
+| 6 | Interactive acquisition preview | `06ff3b9`; 26 tests reported |
+| 7 | Simulated gas and temperature datasets | `2d014d8`; 30 tests reported |
+| 8 | Numeric sensor and environment integration | `e4eb6bb`; 36 tests reported |
+| 9 | ESC-50 sample collection | Local ignored dataset; source manifest pins its revision; no dataset commit identified |
+| 10 | Simulated mission audio | `dab0a01`; 40 tests reported |
+| 11 | Streaming audio and mission pipeline | `b3c16e4`; 48 tests reported |
+| 12 | Newer College selective data preparation | `3c3e6e3`; 100 scans validated |
+| 13 | Independent LiDAR–IMU acquisition | `1d15cf6`; 57 tests reported |
+| 14 | Simulated GPS and mission configuration | `247a1c8`, `6f10044`; 63 then 68 tests reported |
+
+The initial repository and environment were established in `b0d54dd`; `a3c7db0` added a PowerShell cache ignore. The actual historical commit log is authoritative if this grouping is later reconciled with project records.
+
+## Step 15 acquisition checkpoint
+
+Documentation, dependency inventory, the relocated ESC-50 preparation script and Open3D ignore rules have been reviewed in the working tree. The historical issue register was merged with provisional findings; status evidence is recorded in [ISSUE_REGISTER.md](ISSUE_REGISTER.md). The existing 68-test suite and `pip check` passed at this checkpoint. These Step 15 changes are not yet committed; no commit ID is implied. Clean-environment reproduction and the remaining engineering issues are still open. Acquisition is implemented for two independent experiments; AI perception remains planned.
