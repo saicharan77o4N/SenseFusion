@@ -1,0 +1,17 @@
+{
+  "description": "Experimental demonstration rules; not occupational exposure limits or safety certification.",
+  "trend_window_seconds": 10.0,
+  "trend_min_samples": 3,
+  "trend_min_span_seconds": 2.0,
+  "trend_max_samples": 256,
+  "metrics": {
+    "co_ppm": {"units": "ppm", "minimum": 0, "maximum": 1000000, "trend_delta": 1.0,
+      "rules": [{"id": "demo_co_warning", "operator": ">=", "value": 25, "severity": "warning"}, {"id": "demo_co_critical", "operator": ">=", "value": 100, "severity": "critical"}]},
+    "h2s_ppm": {"units": "ppm", "minimum": 0, "maximum": 1000000, "trend_delta": 0.2,
+      "rules": [{"id": "demo_h2s_warning", "operator": ">=", "value": 5, "severity": "warning"}, {"id": "demo_h2s_critical", "operator": ">=", "value": 10, "severity": "critical"}]},
+    "oxygen_percent": {"units": "%", "minimum": 0, "maximum": 100, "trend_delta": 0.1,
+      "rules": [{"id": "demo_o2_low_warning", "operator": "<=", "value": 20, "severity": "warning"}, {"id": "demo_o2_low_critical", "operator": "<=", "value": 19, "severity": "critical"}, {"id": "demo_o2_high_warning", "operator": ">=", "value": 23, "severity": "warning"}, {"id": "demo_o2_high_critical", "operator": ">=", "value": 25, "severity": "critical"}]},
+    "temperature_c": {"units": "°C", "minimum": -273.15, "maximum": 1000, "trend_delta": 1.0,
+      "rules": [{"id": "demo_temp_warning", "operator": ">=", "value": 40, "severity": "warning"}, {"id": "demo_temp_critical", "operator": ">=", "value": 60, "severity": "critical"}]}
+  }
+}

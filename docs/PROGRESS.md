@@ -44,6 +44,8 @@ Step 18 adds thermal quality diagnostics and optional caller-supplied palette se
 
 Step 18 radiometric extension: the independent 24-pair FLAME 3 sample is read losslessly as float32 and processed with explicit measurement-quality masks. Exploratory 60, 80, 100 and 150 °C thresholds each produced regions in 12/12 Fire-labeled images and 0/12 No Fire images; this is a small image-level comparison, not pixel-level accuracy or generalization. All 83 tests and `pip check` passed in the project environment. Unknown no-data and saturation conventions, capture timing and scene-level labels remain open.
 
+Step 19 adds independent explainable demonstration rules and causal trends for simulated environmental measurements. The 186-row evaluation remains separate from real video conditions and is not an occupational exposure or safety assessment. All 89 tests and `pip check` passed in the project environment. Occupational reference types and demo rules are documented in [ENVIRONMENT_PERCEPTION.md](ENVIRONMENT_PERCEPTION.md).
+
 ## Step 15 acquisition checkpoint
 
 Documentation, dependency inventory, the relocated ESC-50 preparation script and Open3D ignore rules were committed in `8755fd6`. The historical issue register was merged with provisional findings; status evidence is recorded in [ISSUE_REGISTER.md](ISSUE_REGISTER.md). The existing 68-test suite and `pip check` passed at that checkpoint. Clean-environment reproduction and the remaining engineering issues are still open. Acquisition is implemented for two independent experiments.
