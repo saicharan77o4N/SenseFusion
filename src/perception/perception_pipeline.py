@@ -1,0 +1,290 @@
+"""Causal composition of existing fire-mission acquisition and detectors."""
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
+import json
+import math
+from pathlib import Path
+import time
+from types import SimpleNamespace
+
+import numpy as np
+
+from src.acquisition.audio_sensor import AudioSelection, AudioSensor
+from .rgb_detector import RGBDetector
+from .fire_detector import FireDetector
+from .thermal_detector import ThermalDetector
+from .environment_detector import EnvironmentDetector
+from .acoustic_perception import AcousticPerception
+from .speech_detector import SpeechDetector
+
+
+@dataclass(frozen=True)
+class ComponentResult:
+    status: str
+    source_timestamp_seconds: float | None = None
+    processing_monotonic_seconds: float | None = None
+    age_seconds: float | None = None
+    evidence: object = None
+    error: str | None = None
+
+
+@dataclass(frozen=True)
+class PerceptionObservation:
+    timestamp_seconds: float
+    mission: object
+    components: dict
+    limitations: tuple = ('Playback alignment is estimated, not verified capture synchronization',
+                          'Environmental and audio streams may be simulated',
+                          'Missing evidence does not establish absence of a hazard')
+
+
+class PerceptionPipeline:
+    """Own one mission replay and independent, bounded detector state per replay.
+
+    Only one speech task can be running; new windows are dropped while busy.
+    Closing waits for that task before closing its audio reader. Any final
+    speech result is available in ``final_speech_result`` after exhaustion or
+    close; it is evaluated at the last decision time. ReplayEngine can
+    pair a slightly later frame within tolerance, so the decision timestamp is
+    the latest adjusted frame time, not necessarily its grouping timestamp.
+    """
+    def __init__(self, mission, config_path=None, *, detectors=None, ast_audio=None, speech_audio=None):
+        root = Path(__file__).resolve().parents[2]
+        path = Path(config_path) if config_path else root / 'config/perception_pipeline.json'
+        cfg = json.loads(path.read_text(encoding='utf-8'))
+        if cfg.get('schema_version') != 1:
+            raise ValueError('Unsupported perception pipeline configuration')
+        self.enabled = cfg['enabled']; self.rates = cfg['rates_hz']
+        if set(self.enabled) != {'person','fire','thermal','environment','acoustic','speech'} or any(type(v) is not bool for v in self.enabled.values()):
+            raise ValueError('Invalid enabled detector settings')
+        if set(self.rates) != {'person','fire','thermal','yamnet','ast'} or any(isinstance(v, bool) or not isinstance(v,(int,float)) or not math.isfinite(v) or v <= 0 for v in self.rates.values()):
+            raise ValueError('Invalid inference rates')
+        self.speech_max_age = cfg['speech_max_result_age_seconds']
+        context = cfg['speech_context_seconds']
+        if any(isinstance(v,bool) or not isinstance(v,(int,float)) or not math.isfinite(v) or v<=0 for v in (self.speech_max_age,context)):
+            raise ValueError('Invalid speech context or maximum age')
+        self.mission = mission; self._closed = False; self._last_time = None
+        self._last_yam = None; self._future = None; self._future_time = None
+        self._executor = None; self._ast_audio = ast_audio; self._speech_audio = speech_audio
+        self._reader_errors = {}; self.final_speech_result = None
+        self._detectors = {}; self._load_errors = {}
+        supplied = detectors or {}
+        try:
+            for name, factory in (('person',RGBDetector),('fire',FireDetector),('thermal',ThermalDetector),('environment',EnvironmentDetector),('acoustic',AcousticPerception),('speech',SpeechDetector)):
+                if not self.enabled[name]: continue
+                try:
+                    obj = supplied[name] if name in supplied else factory()
+                    if obj is None: raise ValueError('Detector unavailable')
+                    self._detectors[name] = obj
+                except Exception as exc:
+                    self._load_errors[name] = f'{type(exc).__name__}: {exc}'
+            for name in ('person','fire','thermal'):
+                if name in self._detectors:
+                    self._detectors[name].interval = 1 / self.rates[name]
+            if 'acoustic' in self._detectors:
+                self._detectors['acoustic'].config['ast_inference_hz'] = self.rates['ast']
+            source = getattr(mission, 'audio_sensor', None)
+            if self.enabled['acoustic'] and self._ast_audio is None and source is not None:
+                try:
+                    acoustic = self._detectors['acoustic']
+                    ast_detector = acoustic.detectors.get('ast')
+                    if ast_detector is None: raise ValueError('AST detector unavailable')
+                    context_ast = ast_detector.config['context_seconds']
+                    minimum = acoustic.config['ast_min_context_seconds']
+                    if any(isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or v <= 0 for v in (context_ast, minimum)):
+                        raise ValueError('Invalid AST context configuration')
+                    if context_ast < minimum:
+                        raise ValueError('AST context is shorter than the acoustic minimum')
+                    self._ast_audio = AudioSensor(source.path, 'ast', window_duration=context_ast, hop_duration=0.5,
+                        timeline_offset=source.timeline_offset, provenance=source.provenance, max_age=source.max_age)
+                except Exception as exc:
+                    self._reader_errors['ast'] = f'{type(exc).__name__}: {exc}'
+            if self.enabled['speech'] and self._speech_audio is None and source is not None:
+                try:
+                    self._speech_audio = AudioSensor(source.path, 'speech', window_duration=context, hop_duration=0.5,
+                        timeline_offset=source.timeline_offset, provenance=source.provenance, max_age=source.max_age)
+                except Exception as exc:
+                    self._reader_errors['speech'] = f'{type(exc).__name__}: {exc}'
+            if 'speech' in self._detectors:
+                self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='sensefusion-speech')
+        except BaseException:
+            self.close(); raise
+
+    def _invoke(self, name, function, source, now):
+        if not self.enabled[name]: return ComponentResult('disabled')
+        if name not in self._detectors: return ComponentResult('error', error=self._load_errors.get(name))
+        try:
+            value = function(self._detectors[name])
+            status = getattr(value, 'status', 'success')
+            return ComponentResult(status, source, time.monotonic(), None if source is None else now-source,
+                                   value, getattr(value, 'error', None))
+        except Exception as exc:
+            return ComponentResult('error', source, time.monotonic(), None if source is None else now-source,
+                                   error=f'{type(exc).__name__}: {exc}')
+
+    @staticmethod
+    def _valid_yam_selection(selection, now):
+        """Only throttle inputs whose basic state, samples and timing are valid."""
+        if selection.state != 'new' or selection.window is None: return False
+        w = selection.window
+        try:
+            a = w.samples
+            return (bool(w.sensor_id) and bool(w.window_id) and w.sample_rate == 16000 and
+                    isinstance(a,np.ndarray) and a.dtype == np.float32 and a.ndim == 1 and a.size >= 15600 and
+                    np.isfinite(a).all() and not np.any(np.abs(a)>1) and
+                    all(math.isfinite(v) for v in (w.start_timestamp,w.end_timestamp,w.timeline_offset,selection.age_seconds)) and
+                    selection.age_seconds >= 0 and math.isclose(w.end_timestamp-w.start_timestamp,a.size/16000,abs_tol=1e-6) and
+                    math.isclose(now-w.mission_end_timestamp,selection.age_seconds,abs_tol=1e-6))
+        except (AttributeError, TypeError, ValueError): return False
+
+    @staticmethod
+    def _aggregate_acoustic(yam, ast):
+        states = (yam.status, ast.status)
+        if states[0] == states[1]: return states[0]
+        if all(s in ('skipped','repeated') for s in states): return 'skipped'
+        return 'partial'
+
+    def _environment(self, env, now):
+        """Recompute each reading's decision-time age without changing the input."""
+        adjusted = {}
+        owner = getattr(self.mission, 'environment_pipeline', None)
+        for name in ('gas','temperature'):
+            reading = getattr(env,name,None)
+            state = getattr(env,name+'_state','unavailable')
+            stamp = getattr(reading,'timestamp_seconds',None)
+            age = now-stamp if isinstance(stamp,(int,float)) and not isinstance(stamp,bool) and math.isfinite(stamp) else None
+            sensor = getattr(owner, '_gas' if name=='gas' else '_temperature', None)
+            maximum = getattr(sensor,'max_age',None)
+            if state == 'current' and age is not None and maximum is not None and age>maximum: state='stale'
+            adjusted[name] = (reading,state,age,stamp)
+        view = SimpleNamespace(video=SimpleNamespace(timestamp_seconds=now),
+            gas=adjusted['gas'][0],gas_state=adjusted['gas'][1],gas_age_seconds=adjusted['gas'][2],
+            temperature=adjusted['temperature'][0],temperature_state=adjusted['temperature'][1],temperature_age_seconds=adjusted['temperature'][2])
+        return view,adjusted
+
+    def read(self):
+        if self._closed: return None
+        try:
+            mission = self.mission.read()
+            if mission is None:
+                self.close(); return None
+            video = mission.environment.video
+            frame_map = video.frames
+            video_pipeline = getattr(getattr(self.mission, 'environment_pipeline', None), 'video_pipeline', None)
+            offset = getattr(video_pipeline, 'applied_offset', 0.0)
+            times = [video.timestamp_seconds]
+            times += [f.timestamp_seconds + (offset if name == 'thermal' else 0) for name,f in frame_map.items() if f is not None]
+            now = max(times + ([] if self._last_time is None else [self._last_time]))
+            if not math.isfinite(now):
+                raise ValueError('Mission decision timestamps must be finite')
+            self._last_time = now
+            results = {}
+            for name, key, method in (('person','rgb','infer'),('fire','rgb','infer'),('thermal','thermal','process')):
+                frame = frame_map.get(key)
+                source = None if frame is None else frame.timestamp_seconds + (offset if key == 'thermal' else 0)
+                results[name] = self._invoke(name, lambda d, f=frame, m=method: getattr(d,m)(f), source, now)
+            env, readings = self._environment(mission.environment,now)
+            results['environment'] = self._invoke('environment', lambda d:d.process(env), None, now)
+            for name, (_, state, age, stamp) in readings.items():
+                metric_names = ('co_ppm','h2s_ppm','oxygen_percent') if name == 'gas' else ('temperature_c',)
+                metrics = getattr(results['environment'].evidence,'metrics',{})
+                evidence = {k:metrics[k] for k in metric_names if k in metrics}
+                status = state if results['environment'].status == 'success' else results['environment'].status
+                if evidence and results['environment'].status == 'success':
+                    states = {m.state for m in evidence.values()}
+                    status = next(iter(states)) if len(states)==1 else 'partial'
+                results['environment_'+name] = ComponentResult(status,stamp,results['environment'].processing_monotonic_seconds,age,evidence,results['environment'].error)
+            audio = mission.audio
+            try:
+                audio_age = None if audio is None else now-audio.mission_end_timestamp
+            except (AttributeError,TypeError,ValueError):
+                audio_age = None
+            maximum = getattr(getattr(self.mission, 'audio_sensor', None), 'max_age', None)
+            audio_state = 'stale' if audio_age is not None and maximum is not None and audio_age>maximum else mission.audio_state
+            selection = AudioSelection(audio, audio_age, audio_state, mission.audio_is_new)
+            if self._valid_yam_selection(selection,now) and self._last_yam is not None and audio.mission_end_timestamp-self._last_yam < 1/self.rates['yamnet']-1e-9:
+                selection = None
+                yam_skipped = True
+            else: yam_skipped = False
+            ast_error = self._reader_errors.get('ast')
+            try:
+                ast = self._ast_audio.read_at(now) if self._ast_audio is not None and ast_error is None else None
+            except Exception as exc:
+                ast = None; ast_error = f'{type(exc).__name__}: {exc}'
+                self._reader_errors['ast'] = ast_error
+            acoustic = self._invoke('acoustic', lambda d:d.process(now,selection,ast), None, now)
+            if acoustic.status == 'success':
+                a = acoustic.evidence
+                for name, result in (('yamnet',a.yamnet),('ast',a.ast)):
+                    source = result.mission_end_seconds
+                    status = 'skipped' if name=='yamnet' and yam_skipped and result.status=='unavailable' else result.status
+                    results[name] = ComponentResult(status,
+                        source,time.monotonic(),None if source is None else now-source,result,result.error)
+                if ast_error is not None: results['ast'] = ComponentResult('error',error=ast_error)
+                if results['yamnet'].status == 'success' and selection is not None and selection.window is not None:
+                    self._last_yam = selection.window.mission_end_timestamp
+                acoustic = ComponentResult(self._aggregate_acoustic(results['yamnet'],results['ast']),
+                    processing_monotonic_seconds=acoustic.processing_monotonic_seconds,evidence=acoustic.evidence)
+            else:
+                results['yamnet'] = results['ast'] = ComponentResult(acoustic.status,error=acoustic.error)
+            results['acoustic'] = acoustic
+            try: results['speech'] = self._speech(now, acoustic)
+            except Exception as exc:
+                self._reader_errors['speech'] = f'{type(exc).__name__}: {exc}'
+                results['speech'] = ComponentResult('error',error=self._reader_errors['speech'])
+            return PerceptionObservation(now, mission, results)
+        except BaseException:
+            self.close(); raise
+
+    def _speech(self, now, acoustic):
+        if not self.enabled['speech']: return ComponentResult('disabled')
+        if self._executor is None: return ComponentResult('error',error=self._load_errors.get('speech'))
+        if 'speech' in self._reader_errors: return ComponentResult('error',error=self._reader_errors['speech'])
+        if self._future is not None:
+            if not self._future.done(): return ComponentResult('pending',self._future_time,age_seconds=now-self._future_time)
+            future, source = self._future, self._future_time
+            self._future = None
+            try:
+                value, completed = future.result()
+                age = now-source
+                return ComponentResult('stale' if age>self.speech_max_age else value.status,source,completed,age,value,value.error)
+            except Exception as exc:
+                return ComponentResult('error',source,time.monotonic(),now-source,error=f'{type(exc).__name__}: {exc}')
+        selected = self._speech_audio.read_at(now) if self._speech_audio is not None else None
+        if selected is None or selected.window is None: return ComponentResult('unavailable')
+        if selected.state == 'stale': return ComponentResult('stale',selected.window.mission_end_timestamp,age_seconds=selected.age_seconds)
+        hint = acoustic.status in ('success','partial') and acoustic.evidence is not None and any(m.category=='speech' for m in acoustic.evidence.matches)
+        self._future_time = selected.window.mission_end_timestamp
+        def transcribe():
+            value = self._detectors['speech'].process(now,selected,speech_hint=hint)
+            return value, time.monotonic()
+        self._future = self._executor.submit(transcribe)
+        return ComponentResult('pending',self._future_time,age_seconds=selected.age_seconds)
+
+    def close(self):
+        if self._closed: return
+        self._closed = True
+        errors = []
+        if self._executor is not None:
+            try:
+                self._executor.shutdown(wait=True, cancel_futures=False)
+            except Exception as exc:
+                errors.append(exc)
+            if self._future is not None:
+                try:
+                    value, completed = self._future.result()
+                    source = self._future_time
+                    age = self._last_time-source
+                    self.final_speech_result = ComponentResult('stale' if age>self.speech_max_age else value.status,
+                        source,completed,age,value,value.error)
+                except Exception as exc:
+                    self.final_speech_result = ComponentResult('error',self._future_time,error=f'{type(exc).__name__}: {exc}')
+                self._future = None
+        for resource in (self._ast_audio,self._speech_audio,self.mission):
+            if resource is not None:
+                try: resource.close()
+                except Exception as exc: errors.append(exc)
+        if errors: raise RuntimeError('Resource cleanup failed: '+ '; '.join(str(e) for e in errors)) from errors[0]
+
+    def __enter__(self): return self
+    def __exit__(self, *args): self.close()

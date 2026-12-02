@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "enabled": {"person": true, "fire": true, "thermal": true, "environment": true, "acoustic": true, "speech": false},
+  "rates_hz": {"person": 5.0, "fire": 2.0, "thermal": 5.0, "yamnet": 2.0, "ast": 1.0},
+  "speech_context_seconds": 5.0,
+  "speech_max_result_age_seconds": 5.0
+}

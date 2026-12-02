@@ -251,3 +251,28 @@ These entries are based on the present code and local manifests, not a substitut
 | AUD-19 | Speech perception | Whisper produced a segment ending beyond its causal five-second input, and periodic window boundaries can truncate speech. | P1 | Mitigated | Improve and evaluate causal segment handling | Out-of-range segments are rejected with partial status; boundary effects and independent validation remain open. |
 
 AUD-13/14 remain open: a causal noise-reduction comparison failed to recover mixed cough/fire and weakened glass and explosion-proxy scores; changing production thresholds is unsupported. Additional short backgrounds produced no cough/fire scores above 0.10, but are too few for calibration. Generic Vehicle is distinct from Engine. AUD-16 remains open: Windows TTS phrases and simulated mixes are not independent real rescue calls. See `SPEECH_PERCEPTION.md`.
+
+## Step 21 integration findings
+
+| Issue ID | Subsystem | Description | Priority | Status | Planned resolution milestone | Verification |
+|---|---|---|---|---|---|---|
+| PIPE-01 | Perception scheduling | A bounded single speech worker drops incoming windows while busy; offline replay can produce stale results or miss calls. | P1 | Open | Day 5 scheduling review | Inspect pending and stale counts in `outputs/perception_pipeline/results.json`; evaluate real-time load and bounded backpressure. |
+| PIPE-02 | Perception timing | RGB and thermal tolerance pairing uses estimated playback times; a decision can be later than the source environmental grouping timestamp. | P1 | Open | Timing validation | Decision time is the maximum adjusted frame time and source timestamps are retained; capture synchronization is unverified. |
+
+AI-04 through AI-09 remain historical issues; the unified pipeline reports individual statuses and timing, and no evaluation here establishes operational calibration or independent event accuracy.
+
+Step 21 verification: the complete 5,568-observation replay reported 927 person, 371 fire, 928 thermal, 370 YAMNet and 181 AST successful inferences. FireWatch median/p95 inference was 263/329 ms; whole-observation median/p95 was 6.5/266.7 ms. The optional worker reported 2,724 pending observations and 37 completed no-speech results. The benchmark ran at 1.06× including load; this is not a real-time guarantee. Results depend on local hardware and simulated audio. AI-05 still requires explicit restart by constructing a new pipeline; AI-08/09 remain open for wider integration and performance verification.
+
+## Step 21 correctness review
+
+| Issue ID | Subsystem | Description | Priority | Status | Planned resolution milestone | Verification |
+|---|---|---|---|---|---|---|
+| PIPE-03 | GPU metrics | AST inference reset process-wide CUDA peak accounting, invalidating mission-wide peak metrics. | P1 | Resolved | Step 21 review | AST no longer resets peaks; regression test and complete mission benchmark reset once before replay. |
+| PIPE-04 | Scheduling | YAMNet throttling could mask unavailable, invalid or stale inputs. | P1 | Resolved | Step 21 review | Throttle only valid new windows; regression tests cover stale, invalid, unavailable and skipped cases. |
+| PIPE-05 | Audio isolation | Auxiliary reader failures and fixed AST window duration could disable unrelated components or mismatch configuration. | P1 | Resolved | Step 21 review | AST and speech readers open and fail independently; validated AST context is derived from existing configuration and tested. |
+| PIPE-06 | Acoustic status | Aggregate acoustic success could hide partial or total detector failure. | P1 | Resolved | Step 21 review | Aggregate states reflect both child states; individual evidence remains accessible, with regression coverage. |
+| PIPE-07 | Speech lifecycle | A pending final speech result could be lost at end of replay or during cleanup. | P1 | Resolved | Step 21 review | Outstanding work is collected in `final_speech_result`, with timestamp and stale/error status; final and stale cases tested. |
+| PIPE-08 | Environment timing | A shared video timestamp could be mistaken for gas and temperature measurement times. | P1 | Resolved | Step 21 review | Separate components preserve each reading timestamp and decision-time age and freshness; regression tested. |
+| PIPE-09 | Cleanup and metrics | A failing close could prevent other resource cleanup; benchmark matches, episodes and model calls were not distinguished. | P2 | Resolved | Step 21 review | Cleanup attempts every resource and reports errors; benchmark counts matches, episode IDs and completed inference separately. |
+
+PIPE-01 remains open: bounded scheduling can still omit speech windows. PIPE-02 remains open: adjusted playback timestamps are not verified capture timestamps. The final speech result must be consumed after end of stream; it is not an earlier mission decision.

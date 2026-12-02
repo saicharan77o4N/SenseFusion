@@ -31,7 +31,6 @@ class _ASTRunner:
         # Original AST AudioSet loader removes waveform-wide DC before fbank.
         centered=samples - np.mean(samples,dtype=np.float64)
         features=self.extractor(centered.astype(np.float32),sampling_rate=16000,return_tensors='pt').input_values
-        if self.device=='cuda': torch.cuda.reset_peak_memory_stats()
         with torch.inference_mode():
             scores=torch.sigmoid(self.model(input_values=features.to(self.device)).logits).cpu().numpy()[0]
         if self.device=='cuda': self.last_gpu_peak_bytes=torch.cuda.max_memory_allocated()
