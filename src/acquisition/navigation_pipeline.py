@@ -7,6 +7,7 @@ from typing import Optional, Tuple
 
 from .imu_sensor import ImuReading, ImuSensor
 from .lidar_sensor import LidarScan, LidarSensor
+from .gps_sensor import GpsSelection, GpsSensor
 
 
 @dataclass(frozen=True)
@@ -18,6 +19,7 @@ class NavigationObservation:
     relative_timestamp_ns: int
     imu_availability: str
     provenance: dict
+    gps: Optional[GpsSelection] = None
 
 
 class NavigationPipeline:
@@ -28,11 +30,12 @@ class NavigationPipeline:
     This independent recording is not synchronized with the fire mission.
     """
 
-    def __init__(self, manifest_path, imu_path, *, playback_speed=1.0, real_time=False):
+    def __init__(self, manifest_path, imu_path, *, playback_speed=1.0, real_time=False, gps_path=None, gps_max_age_ns=None):
         if not math.isfinite(playback_speed) or playback_speed <= 0:
             raise ValueError("Playback speed must be finite and positive")
         self.lidar = None
         self.imu = None
+        self.gps = None
         self._closed = False
         self._previous = None
         self._wall_start = None
@@ -41,6 +44,8 @@ class NavigationPipeline:
         try:
             self.lidar = LidarSensor(manifest_path)
             self.imu = ImuSensor(imu_path, self.lidar.origin_ns)
+            if gps_path is not None:
+                self.gps = GpsSensor(gps_path, self.lidar.origin_ns, max_age_ns=gps_max_age_ns)
             self.calibration = self.lidar.calibration
             self.provenance = {**self.lidar.provenance, "imu_path": str(imu_path),
                                "synchronization": "Independent navigation recording; not synchronized with the fire mission"}
@@ -72,9 +77,10 @@ class NavigationPipeline:
                 delay = self._wall_start + scan.relative_timestamp_ns / 1e9 / self.playback_speed - time.monotonic()
                 if delay > 0:
                     time.sleep(delay)
+            gps = self.gps.read_at(scan.timestamp_ns) if self.gps is not None else None
             self._previous = scan.timestamp_ns
             return NavigationObservation(scan, readings, previous, scan.timestamp_ns,
-                                         scan.relative_timestamp_ns, state, self.provenance)
+                                         scan.relative_timestamp_ns, state, self.provenance, gps)
         except BaseException:
             self.close()
             raise
@@ -83,8 +89,12 @@ class NavigationPipeline:
         if not self._closed:
             self._closed = True
             try:
-                if self.imu is not None:
-                    self.imu.close()
+                try:
+                    if self.gps is not None:
+                        self.gps.close()
+                finally:
+                    if self.imu is not None:
+                        self.imu.close()
             finally:
                 if self.lidar is not None:
                     self.lidar.close()
