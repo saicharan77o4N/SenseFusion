@@ -50,6 +50,24 @@ Experimental fire/smoke inference uses a separately configured FireWatch ONNX fi
 
 The configured fire/smoke inference throttle defaults to 2 Hz; it is independent of the person detector's throttle and does not guarantee real-time performance.
 
+The YAMNet acoustic detector uses the direct dependency `ai-edge-litert==2.4.1` on CPU; it was installed after a dependency-resolution dry run in the project environment. On a fresh machine, install `requirements.txt` as above, then download the official model into an empty target location and verify the checksum from `config\audio_perception.json`:
+
+```cmd
+if not exist models\audio mkdir models\audio
+curl -L --fail -o models\audio\yamnet.tflite https://storage.googleapis.com/mediapipe-models/audio_classifier/yamnet/float32/1/yamnet.tflite
+certutil -hashfile models\audio\yamnet.tflite SHA256
+```
+
+Do not overwrite an existing model without checking it first. `AudioDetector` reads the 521-label map embedded in the verified model. To reproduce the separate ESC-50 and synthetic-mission comparison:
+
+```cmd
+.conda-env\python.exe -B scripts\evaluate_audio_detection.py
+```
+
+The command needs the locally prepared 18 ESC-50 clips, generated mission WAV and its evaluation-only event JSON. The detector never reads the annotations. Scores are uncalibrated, and evaluation results are not rescue-domain accuracy.
+
+The optional AST experiment requires the pinned `transformers` and `safetensors` dependencies in `requirements.txt`, the three pinned AST model artifacts identified in `config\ast_audio_perception.json`, and the separately licensed samples described in [AST_AUDIO_REVIEW.md](AST_AUDIO_REVIEW.md). The model was loaded from Safetensors with remote code disabled. `scripts\prepare_audio_demo_samples.py` and `scripts\prepare_drone_audio_samples.py` retrieve small source subsets; the Commons scream and speech files and the AST model must be obtained from their documented sources. Check existing files before downloading or overwriting them. A clean-machine reproduction of the entire optional evaluation has not been verified.
+
 ## Validate and replay
 
 ```cmd
@@ -62,3 +80,6 @@ The configured fire/smoke inference throttle defaults to 2 Hz; it is independent
 ```
 
 For full payload checks call `preflight(load_config(path), deep=True)`. Automatic video synchronization can take time and creates a pair-specific cache under `outputs/synchronization`. Preview controls: SPACE pauses/resumes, N advances while paused, Q or ESC exits. For application code use a context manager around `build_pipeline(...)` to ensure resources close on errors.
+# Optional staged speech demonstration
+
+Install the pinned direct dependencies in `requirements.txt` after reviewing their licenses. The optional faster-whisper dependency adds CTranslate2, ONNX Runtime and PyAV; use CPU INT8 and retain the existing CUDA PyTorch installation. Commands for the pinned model, Windows voice synthesis and evaluation are in [SPEECH_PERCEPTION.md](SPEECH_PERCEPTION.md). Model acquisition requires network access. The recordings are staged and not evidence of real distress.

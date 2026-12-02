@@ -1,0 +1,13 @@
+{
+  "model_path": "models/audio/whisper_base_ct2",
+  "model_revision": "ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66",
+  "model_sha256": "d01c3014881c9c6f3133c182f3d2887eb6ca1c789a7538c5c007196857a0a6a9",
+  "language": "en",
+  "periodic_seconds": 5.0,
+  "minimum_interval_seconds": 3.0,
+  "min_avg_logprob": -0.8,
+  "max_no_speech_probability": 0.4,
+  "max_compression_ratio": 2.4,
+  "distress_phrases": ["help me", "i am trapped", "i am injured", "cannot get out", "send rescue", "need rescue"],
+  "negative_phrases": ["do not need help", "dont need help", "not trapped", "no one is trapped", "only a drill", "this is a drill", "not injured"]
+}

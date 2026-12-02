@@ -1,0 +1,10 @@
+{
+  "model_path": "models/audio/ast_audioset",
+  "model_sha256": "79035191dbd2263b338beb72f52c963c2da578b327b6e980670ea372e732d452",
+  "config_sha256": "a93d525511d77e8ecc933d09674b85099815bbbb417c228a4edd655e252fb9ff",
+  "preprocessor_sha256": "8d04ba5a9c6fca5d39d0de2b1fd05ecf79deb589fbba279728bbebac39934231",
+  "model_revision": "76516f20c86ec66e559eb81b47c608d4580763dd",
+  "device": "cuda",
+  "context_seconds": 5.0,
+  "thresholds": {"Speech": 0.2, "Shout": 0.2, "Screaming": 0.2, "Cough": 0.2, "Explosion": 0.2, "Fire": 0.2, "Crackle": 0.2, "Siren": 0.2, "Helicopter": 0.2, "Engine": 0.2, "Glass": 0.2, "Shatter": 0.2, "Breaking": 0.2}
+}

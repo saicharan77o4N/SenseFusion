@@ -152,6 +152,23 @@ FIRE-02 follow-up: experimental 640-pixel tiled inference found low-confidence f
 
 ENV-03 update: Step 19 validates gross finite and physical ranges in the perception layer; upstream CSV acquisition does not enforce all physical ranges, so the historical issue remains open for end-to-end coverage. Demonstration thresholds are not exposure limits and missing or stale values do not establish safety.
 
+| ID | Subsystem | Description | Priority | Status | Planned resolution milestone / verification |
+|---|---|---|---|---|---|
+| ENV-07 | Environmental perception | Trends compare window endpoints and can be sensitive to noise; robust regression is not implemented. | P2 | Open | Evaluate alternative trend estimators against representative sensor data. |
+| ENV-08 | Environmental perception | Experimental severity rules have no hysteresis and may chatter near thresholds. | P2 | Open | Evaluate alert persistence and hysteresis during integration. |
+| ENV-09 | Environmental perception | A sensor identity change requires a fresh detector and trend history; replacement is not handled automatically. | P2 | Open | Define and test replay restart and sensor replacement handling. |
+| ENV-10 | Environmental perception | Freshness relies on the upstream acquisition state and configured maximum age. | P1 | Open | Validate freshness policy end to end during integration; related to ENV-04. |
+| ENV-11 | Environmental perception | Physical consistency across different gas concentrations is not checked. | P2 | Open | Define and validate cross-gas constraints with suitable measurement context. |
+| AUD-13 | Acoustic perception | In the small ESC-50 and synthetic mix evaluation, several cough, fire, engine and helicopter examples did not meet the configured thresholds; the mixed recording is dominated by unrelated top labels. | P1 | Open | Evaluate on independent annotated real rescue-domain audio and characterize interference. |
+| AUD-14 | Acoustic perception | YAMNet class thresholds are provisional and uncalibrated; overlapping and coarse labels do not establish real-world event identity. | P1 | Open | Calibrate and validate thresholds on independent labeled data before operational interpretation. |
+| AUD-15 | Acoustic perception | The AST NumPy preprocessing fallback reports an empty mel filter; parity with the original model's training frontend is unverified. | P1 | Mitigated | Centering now matches the original loader; five inputs agree with the official TorchAudio 2.11.1 Python Kaldi reference within 3.59e-5 in normalized features and 2.0e-5 in scores. Both filter banks have empty filter 3. Broader validation remains open. |
+| AUD-16 | Acoustic evaluation | No validated independent calls-for-help, actual explosion or structural-failure set was obtained; scream variants and proxy recordings do not establish these categories. | P1 | Open | Obtain appropriately licensed independent labeled recordings and evaluate held-out sources. |
+| AUD-17 | Acoustic perception | The overlap and gap heuristic can merge distinct acoustic events or split one event; scores and temporal grouping are uncalibrated. | P1 | Open | Validate event boundaries and grouping against independent timestamped annotations. |
+
+AUD-13/14 AST follow-up: AST improved some cough and glass matches while missing several other events, including all three drone clips and the three clean pitched scream variants at 0.20. The model comparisons used different context lengths and the inputs and controls are not independent; no existing issue is resolved. See `docs/AST_AUDIO_REVIEW.md`.
+
+AUD-13/14 follow-up: controlled mixes with one engine source showed cough suppression at -10 to 0 dB, non-monotonic fire scores and zero target triggers in 486 correlated engine-only windows. A 0.10 threshold recovered the three clean fire clips, while three-window causal means sometimes suppressed fire peaks. This small dependent sample does not establish false-alarm rates or safe thresholds; both issues remain open. See `docs/AUDIO_ROBUSTNESS_REVIEW.md`.
+
 THERM-04 investigation: -22.788565 and -40.558937 °C occur as the minimum in seven and six images; 293 values exceed 500 °C in five images. The experimental reader preserves all float values; the detector separately flags these patterns, without asserting actual saturation or invalidity. Resolution requires authoritative metadata or calibration evidence.
 
 THERM-01/03 investigation: DJI's illustrated Rainbow 1 and Arctic palettes resemble portions of the seven sampled colour distributions, but the chart does not identify this recording's palette or establish a reliable colour-to-heat ordering. Green/cyan colour-only masks include scene-wide speckles; they are not hotspot evidence. Default candidates remain withheld. See `docs/THERMAL_PALETTE_REVIEW.md`; original palette metadata and independent heat references remain necessary.
@@ -226,3 +243,11 @@ These entries are based on the present code and local manifests, not a substitut
 | ACQ-09 | Dependencies | Pinned acquisition packages and local CUDA build have not been installed and tested in a fresh environment. | Medium | Open | Reproducibility follow-up | Create a clean environment, run pip check, tests and replay. |
 | ACQ-10 | Preflight | Standard preflight does not fully decode all video/audio payloads or hash every LiDAR scan; deep checks are optional and expensive. | Low | Open | Data validation policy; milestone unassigned | Run `deep=True` on a representative clean dataset. |
 | ACQ-11 | Dataset preparation | Newer College transfer budget is per invocation; reruns fetch archive indexes again. | Low | Open | Dataset preparation follow-up | Audit cumulative transfer accounting if a multi-run cap is required. |
+# Step 20 targeted follow-up
+
+| ID | Subsystem | Description | Priority | Status | Planned resolution milestone | Verification |
+|---|---|---|---|---|---|---|
+| AUD-18 | Speech perception | VAD and transcription can hallucinate, omit speech or misinterpret negation; narrow English phrase cues and staged controls do not establish distress or generalization. | P1 | Open | Independent speech evaluation | One cough produced rejected low-confidence text; 7 staged utterances and engine/silence controls were evaluated. See `SPEECH_PERCEPTION.md`. |
+| AUD-19 | Speech perception | Whisper produced a segment ending beyond its causal five-second input, and periodic window boundaries can truncate speech. | P1 | Mitigated | Improve and evaluate causal segment handling | Out-of-range segments are rejected with partial status; boundary effects and independent validation remain open. |
+
+AUD-13/14 remain open: a causal noise-reduction comparison failed to recover mixed cough/fire and weakened glass and explosion-proxy scores; changing production thresholds is unsupported. Additional short backgrounds produced no cough/fire scores above 0.10, but are too few for calibration. Generic Vehicle is distinct from Engine. AUD-16 remains open: Windows TTS phrases and simulated mixes are not independent real rescue calls. See `SPEECH_PERCEPTION.md`.

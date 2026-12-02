@@ -18,6 +18,8 @@ data/**/*
 *.pth
 *.onnx
 *.tflite
+*.safetensors
+/models/audio/whisper_base_ct2/model.bin
 
 # Credentials
 .env

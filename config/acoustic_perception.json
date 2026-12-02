@@ -1,0 +1,15 @@
+{
+  "ast_inference_hz": 1.0,
+  "ast_min_context_seconds": 5.0,
+  "event_gap_seconds": 2.0,
+  "rules": {
+    "cough": {"ast": {"Cough": 0.2}, "yamnet": {"Cough": 0.2}},
+    "scream": {"ast": {"Screaming": 0.2}, "yamnet": {"Screaming": 0.2}},
+    "speech": {"ast": {"Speech": 0.2, "Shout": 0.2}, "yamnet": {"Speech": 0.2, "Shout": 0.2}},
+    "explosion_like": {"ast": {"Explosion": 0.2, "Fireworks": 0.2}, "yamnet": {"Explosion": 0.2, "Fireworks": 0.2}},
+    "glass_like": {"ast": {"Glass": 0.2, "Shatter": 0.2}, "yamnet": {"Glass": 0.2, "Shatter": 0.2}},
+    "fire_crackle": {"yamnet": {"Fire": 0.2, "Crackle": 0.2}},
+    "siren": {"ast": {"Siren": 0.2}, "yamnet": {"Siren": 0.2, "Police car (siren)": 0.2, "Ambulance (siren)": 0.2, "Fire engine, fire truck (siren)": 0.2}},
+    "machinery": {"yamnet": {"Engine": 0.2, "Light engine (high frequency)": 0.2, "Medium engine (mid frequency)": 0.2, "Heavy engine (low frequency)": 0.2, "Helicopter": 0.2}}
+  }
+}

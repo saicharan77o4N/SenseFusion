@@ -46,6 +46,15 @@ Step 18 radiometric extension: the independent 24-pair FLAME 3 sample is read lo
 
 Step 19 adds independent explainable demonstration rules and causal trends for simulated environmental measurements. The 186-row evaluation remains separate from real video conditions and is not an occupational exposure or safety assessment. All 89 tests and `pip check` passed in the project environment. Occupational reference types and demo rules are documented in [ENVIRONMENT_PERCEPTION.md](ENVIRONMENT_PERCEPTION.md).
 
+Step 20 adds YAMNet acoustic classification using the official 521-class TFLite artifact and LiteRT CPU. An exploratory 18-clip and simulated-mix evaluation found multiple missed classes and interference; it does not establish rescue-domain performance. All 92 tests and `pip check` passed in the project environment. No audio inference reads the synthetic event annotations.
+
+Step 20 follow-up adds a separate experimental 527-class AST backend and a simulated demo audio track. AST and YAMNet show complementary but inconsistent results on a small, partly related sample. Real calls-for-help, actual explosions and structural failures were not independently evaluated; broader frontend validation, licensing of mixed audio and real-world performance remain open. See [AST_AUDIO_REVIEW.md](AST_AUDIO_REVIEW.md).
+
+Step 20 integration adds class-specific, independently routed YAMNet and AST evidence with causal five-second AST context, a configurable 1 Hz rate, and provisional overlap/gap event IDs. The AST frontend has limited numerical agreement with the official TorchAudio Kaldi reference after waveform centering; the common empty mel filter remains present. Both simulated recordings were evaluated; detection gaps and false speech remain. All 98 tests and `pip check` passed. This is an experimental demonstration, not verified rescue perception.
+
 ## Step 15 acquisition checkpoint
 
 Documentation, dependency inventory, the relocated ESC-50 preparation script and Open3D ignore rules were committed in `8755fd6`. The historical issue register was merged with provisional findings; status evidence is recorded in [ISSUE_REGISTER.md](ISSUE_REGISTER.md). The existing 68-test suite and `pip check` passed at that checkpoint. Clean-environment reproduction and the remaining engineering issues are still open. Acquisition is implemented for two independent experiments.
+# Step 20 targeted speech follow-up
+
+Optional CPU Whisper/VAD transcription adds periodic checks and conservative staged-English phrase cues alongside the existing acoustic detectors. Noise suppression and threshold changes were not adopted after the limited tests showed missed events and regressions. Seven staged utterances and separate controls were evaluated, but independent real rescue speech remains untested. See [SPEECH_PERCEPTION.md](SPEECH_PERCEPTION.md). All 103 unit tests and `pip check` passed in the existing environment.

@@ -1,0 +1,21 @@
+# Exploratory acoustic robustness evaluation
+
+Run from the project root with `.conda-env\python.exe -B scripts\evaluate_audio_robustness.py`. Results and per-window scores are written to ignored `outputs/audio_robustness/results.json`. The script uses the unchanged production YAMNet detector and official model, three ESC-50 clips each for cough, crackling fire and glass breaking, and the mission's `engine/1-18527-A-44.wav` as the sole background source. Inputs are downmixed and resampled to 16 kHz using the existing antialiasing routine; resampling overshoot is clipped to [-1, 1]. Noise is scaled using whole-clip RMS for -10, -5, 0, 5, 10 and 20 dB SNR, and a common gain prevents clipping without altering the SNR. The corresponding engine-only signal at the same gain is the control. Full-window SNR can differ from whole-clip SNR, especially for sparse coughs and glass impacts. Nine overlapping 1-second windows per 5-second clip feed the model's causal 0.975-second input. The three-window causal mean averages each target class over the current and up to two previous windows; startup uses the available 1 or 2. Windows overlap and are not independent.
+
+At threshold 0.20, individual-window clip-level matches (at least one matching window, out of three clips) were:
+
+| Category | Clean | -10 dB | -5 dB | 0 dB | 5 dB | 10 dB | 20 dB |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Cough | 1 | 0 | 0 | 0 | 1 | 1 | 2 |
+| Fire/crackle | 1 | 1 | 3 | 3 | 2 | 1 | 1 |
+| Glass/shatter/breaking | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
+
+For clean fire, threshold 0.10 yielded 3/3 clips while 0.15, 0.20 and 0.30 yielded 1/3. For clean cough all four thresholds yielded 1/3. Clean glass yielded 3/3 at 0.10 and 2/3 at the other thresholds. At all tested thresholds, the target classes produced zero triggers across 486 correlated engine-only windows (54 controls × 9 overlapping windows); the largest target score was 0.01953. This covers only one engine recording at different gains, not a representative false-alarm test.
+
+At 0.20, the causal mean did not improve the number of matched clean clips: cough 1/3, fire 1/3, glass 2/3. It increased matched clean glass windows from 6/27 to 10/27, but at -5 and 0 dB reduced fire clip matches from 3/3 to 2/3, illustrating smoothing of brief peaks. These window counts include persistence after earlier evidence and should not be treated as additional independent events. Full threshold/SNR combinations are in the JSON.
+
+The two previously missed clean cough recordings had maximum `Cough` scores 0.0156 and 0.0820; their common top classes included `Silence`, `Plop`, `Beatboxing` and `Speech`. The two missed clean fire clips peaked at 0.1484 in `Fire` or `Crackle`; their top labels included `Fire`, `Outside, rural or natural`, `Rodents, rats, mice` and `Typing`. The missed clean glass clip peaked at 0.1484 for broad `Breaking`; top labels included `Silence` and `Gunshot, gunfire`. The mapped labels are coarse; `Breaking` alone does not establish glass breakage.
+
+In the existing mission evaluation, the maximum mapped engine score was 0.1484, fire/crackle 0.0820 and the two cough-event scores 0.0000 and 0.0039. `Vehicle`, `Tick-tock` and `Clock` dominated many overlapping windows, and `Speech` appeared in one cough interval. The mission contains mixed sources, gain and looping; these observations do not isolate a single cause. The controlled experiment suggests both low clean scores and interference matter for cough. Fire scores changed non-monotonically with mixture and gain, so a simple monotonic noise explanation is not supported. Engine may map to the broader `Vehicle` class, but that class does not establish an engine event.
+
+Keep YAMNet as an experimental baseline, not a dependable operational detector. A lower fire threshold and short aggregation are candidates for further validation, not production changes. Test diverse independent engine and non-engine negatives, labeled real events, different gains and locations, and temporal event boundaries before selecting thresholds or aggregation. The synthetic mission, its source clips and the mixed controls are related, and these outcomes do not establish accuracy, generalization or field safety. No audio label confirms distress, a survivor, fire, or a structural collapse.
