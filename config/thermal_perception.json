@@ -1,0 +1,11 @@
+{
+  "palette_mode": "unverified",
+  "palette_provenance": "Unknown false-colour video palette; no verified heat ordering or radiometric metadata.",
+  "ordered_palette_bgr": [],
+  "max_color_distance": 45.0,
+  "threshold": 0.8,
+  "min_area_pixels": 25,
+  "morphology_kernel": 3,
+  "inference_hz": 5.0,
+  "exclude_rectangles_normalized": []
+}

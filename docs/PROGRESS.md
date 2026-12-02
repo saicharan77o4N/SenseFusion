@@ -5,7 +5,7 @@
 | Day | Planned focus | Status |
 |---|---|---|
 | 1 | Infrastructure and sensor acquisition | Acquisition foundation implemented |
-| 2 | Acquisition completion and AI perception | Acquisition/configuration and initial RGB person detection implemented; other perception planned |
+| 2 | Acquisition completion and AI perception | Acquisition, RGB detection and uncertainty-aware thermal display analysis implemented; fusion and validation remain planned |
 | 3 | Sensor health, adaptive fusion, failure injection and uncertainty | Planned |
 | 4 | Navigation, mapping and rescue intelligence | Planned; recorded navigation acquisition exists |
 | 5 | Dashboard and system integration | Planned |
@@ -39,6 +39,10 @@ The initial repository and environment were established in `b0d54dd`; `a3c7db0` 
 YOLO11n RGB person detection, offline mocked tests and a CUDA smoke test are implemented in the current working tree; commit pending. The acquisition code remains independent of inference. Detection is not survivor identification and an empty detection set is not evidence that nobody is present.
 
 Step 17 fire/smoke review: a pinned dual-class FireWatch ONNX model is integrated experimentally through OpenCV CPU inference after comparing two dual-class ONNX exports. Small visible flames were missed in the sampled frames; independent labeled validation remains open. See [candidate review](FIRE_SMOKE_REVIEW.md). No third-party PyTorch checkpoint was loaded.
+
+Step 18 adds thermal quality diagnostics and optional caller-supplied palette segmentation. The supplied video has no verified palette mapping, so default processing withholds hotspot candidates. This is not a validated thermal fire detector.
+
+Step 18 radiometric extension: the independent 24-pair FLAME 3 sample is read losslessly as float32 and processed with explicit measurement-quality masks. Exploratory 60, 80, 100 and 150 °C thresholds each produced regions in 12/12 Fire-labeled images and 0/12 No Fire images; this is a small image-level comparison, not pixel-level accuracy or generalization. All 83 tests and `pip check` passed in the project environment. Unknown no-data and saturation conventions, capture timing and scene-level labels remain open.
 
 ## Step 15 acquisition checkpoint
 

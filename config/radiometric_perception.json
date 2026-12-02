@@ -1,0 +1,8 @@
+{
+  "threshold_c": 80.0,
+  "approximate_saturation_c": 500.0,
+  "questionable_values_c": [-40.558937072753906, -22.788564682006836],
+  "questionable_atol_c": 0.00001,
+  "min_area_pixels": 4,
+  "morphology_kernel": 3
+}

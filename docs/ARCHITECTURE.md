@@ -4,6 +4,10 @@ The mission configurations are separate entry points. Their timestamps and physi
 
 `RGBDetector` accepts a `SensorFrame`, makes an inference-safe copy, and returns structured detections or explicit skipped/unavailable/error states. Inference is throttled by each sensor's estimated playback timestamps. CUDA allocator memory is reported as process-level allocated and cumulative peak values, not total device consumption. It is an initial person detector, not a survivor classifier; no detections do not establish absence.
 
+`ThermalDetector` emits structured display-quality diagnostics and processing states. The supplied recording's palette and heat ordering are unverified, so the default mode withholds hotspot candidates and emits an empty diagnostic mask; an empty mask is not evidence of a cool scene. A caller may configure an ordered BGR lookup table, provenance and non-scene exclusion rectangles for experimental relative-intensity segmentation; that ordering is caller asserted, not verified. No absolute temperature, fire/survivor classification, or RGB spatial registration is inferred.
+
+The independent FLAME 3 still-image path uses `read_radiometric_tiff` to retain single-channel float32 Celsius values, source identity, provenance and the caller-provided timestamp text. `RadiometricDetector` exposes disjoint valid, questionable and above-approximate-range masks, thresholded components and quality statistics. The questionable minimum-value flags and 500 °C approximate limit are configurable research assumptions, not verified calibration; above-range values may contribute to candidate geometry but are excluded from exact-temperature statistics. It does not alter the false-colour detector or combine datasets.
+
 ```text
 Fire:       VideoSensor x2 -> ReplayEngine -> AcquisitionPipeline
             + NumericSensor gas/temperature -> EnvironmentPipeline
