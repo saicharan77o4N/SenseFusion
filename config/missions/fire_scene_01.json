@@ -1,0 +1,9 @@
+{
+  "schema_version": 1, "mission_id": "fire_scene_01", "mission_type": "fire", "project_root": "../..",
+  "paths": {"rgb": "data/rgb/fire_scene_01.mp4", "thermal": "data/thermal/fire_scene_01.mp4", "gas": "data/gas/fire_scene_01.csv", "temperature": "data/temperature/fire_scene_01.csv", "audio": "data/audio/fire_scene_01.wav"},
+  "playback": {"speed": 1.0, "real_time": false},
+  "synchronization": {"mode": "automatic", "manual_offset": 0.0, "tolerance": 0.02, "estimation": {"sampling_rate": 10, "analysis_duration": 180, "window_duration": 20}},
+  "freshness": {"gas_seconds": 2.0, "temperature_seconds": 2.0, "audio_seconds": 1.0},
+  "audio": {"window_seconds": 1.0, "hop_seconds": 0.5, "offset_seconds": 0.0, "provenance": {"data_source": "simulated"}},
+  "provenance": "Video recordings with simulated environmental readings and mission audio; capture alignment is unverified."
+}

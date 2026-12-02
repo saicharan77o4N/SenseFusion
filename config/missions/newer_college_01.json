@@ -1,0 +1,7 @@
+{
+  "schema_version": 1, "mission_id": "newer_college_01", "mission_type": "navigation", "project_root": "../..",
+  "paths": {"lidar_manifest": "data/trajectories/newer_college/manifest.json", "imu": "data/trajectories/newer_college/imu/ouster_imu.csv", "gps": "data/trajectories/newer_college/gps/simulated_gps.csv"},
+  "playback": {"speed": 1.0, "real_time": false}, "freshness": {"gps_ns": 300000000},
+  "coordinate_frames": {"lidar": "os1_lidar", "gps": "Newer College reference coordinate frame (RS_C1 pose; transformation unverified)"},
+  "provenance": "Independent Newer College navigation experiment; GPS is reference-derived simulation; not synchronized with the fire mission."
+}

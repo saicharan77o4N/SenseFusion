@@ -30,7 +30,7 @@ class NavigationPipeline:
     This independent recording is not synchronized with the fire mission.
     """
 
-    def __init__(self, manifest_path, imu_path, *, playback_speed=1.0, real_time=False, gps_path=None, gps_max_age_ns=None):
+    def __init__(self, manifest_path, imu_path, *, playback_speed=1.0, real_time=False, gps_path=None, gps_max_age_ns=None, project_root=None):
         if not math.isfinite(playback_speed) or playback_speed <= 0:
             raise ValueError("Playback speed must be finite and positive")
         self.lidar = None
@@ -42,7 +42,7 @@ class NavigationPipeline:
         self.playback_speed = playback_speed
         self.real_time = real_time
         try:
-            self.lidar = LidarSensor(manifest_path)
+            self.lidar = LidarSensor(manifest_path) if project_root is None else LidarSensor(manifest_path, project_root=project_root)
             self.imu = ImuSensor(imu_path, self.lidar.origin_ns)
             if gps_path is not None:
                 self.gps = GpsSensor(gps_path, self.lidar.origin_ns, max_age_ns=gps_max_age_ns)

@@ -65,8 +65,9 @@ def _pcd_range(path: Path, expected_count: int) -> Optional[int]:
 class LidarSensor:
     """Load one scan at a time from a prepared dataset manifest."""
 
-    def __init__(self, manifest_path, *, sensor_id="lidar", coordinate_frame="os1_lidar"):
+    def __init__(self, manifest_path, *, sensor_id="lidar", coordinate_frame="os1_lidar", project_root=None):
         self.manifest_path = Path(manifest_path)
+        self.project_root = Path(project_root) if project_root is not None else None
         manifest = json.loads(self.manifest_path.read_text(encoding="utf-8"))
         self.entries = manifest.get("scans", [])
         if not self.entries:
@@ -94,6 +95,8 @@ class LidarSensor:
             return None
         entry = self.entries[self._index]
         path = Path(entry["path"])
+        if self.project_root is not None and not path.is_absolute():
+            path = self.project_root / path
         if not path.is_file():
             raise FileNotFoundError(f"Missing LiDAR scan: {path}")
         cloud = o3d.io.read_point_cloud(str(path), remove_nan_points=False, remove_infinite_points=False)
