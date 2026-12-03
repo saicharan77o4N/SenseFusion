@@ -61,6 +61,7 @@ class FusionEngine:
         self._last_time = None
         self._last_revision = {}
         self._last_epochs = {}
+        self._last_recovery_generations = {}
         self._epoch_boundaries = {}
         self._last_sensors = {}
 
@@ -263,6 +264,21 @@ class FusionEngine:
         self._last_time = now
         components = obs.components
         prior_executions = dict(self._executions)
+        recovery = getattr(obs,'recovery',None)
+        for entry in (() if recovery is None else recovery.observations):
+            key = (entry.modality,entry.metric)
+            previous = self._last_recovery_generations.get(key)
+            if previous is not None and previous != entry.generation:
+                if entry.modality == 'gas' and entry.metric is not None:
+                    for cache_key, ev in list(self.cache.items()):
+                        if ev.modality == 'gas' and ev.semantic == entry.metric:
+                            del self.cache[cache_key]; self._executions.pop(cache_key,None)
+                    record = self.execution_cache.get('environment_gas')
+                    if record is not None:
+                        self.execution_cache['environment_gas'] = replace(record,eligible_metrics=tuple(x for x in record.eligible_metrics if x != entry.metric))
+                elif entry.modality != 'gas':
+                    self._clear(modality=entry.modality)
+            self._last_recovery_generations[key] = entry.generation
         for modality, epoch in getattr(obs, 'stream_epochs', ()):
             if modality in self._last_epochs and self._last_epochs[modality] != epoch:
                 self._clear(modality=modality)

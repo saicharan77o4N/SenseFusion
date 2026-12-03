@@ -25,18 +25,19 @@ class SyntheticSource:
     def __init__(self):
         self.fusion=FusionEngine(); self.health=SensorHealthMonitor()
         self.detector=EnvironmentDetector(); self.scorer=ReliabilityScorer.from_file()
-    def read(self, now, values):
+    def read(self, now, values, *, source_timestamp=None):
+        stamp = now if source_timestamp is None else source_timestamp
         if values is None: gas=temp=None; state='unavailable'; age=None
         else:
-            gas=SensorReading('gas',now,{k:values[k] for k in ('co_ppm','h2s_ppm','oxygen_percent')},{'source':'synthetic_holdout'})
-            temp=SensorReading('temperature',now,{'temperature_c':values['temperature_c']},{'source':'synthetic_holdout'})
-            state='current'; age=0.
+            gas=SensorReading('gas',stamp,{k:values[k] for k in ('co_ppm','h2s_ppm','oxygen_percent')},{'source':'synthetic_holdout'})
+            temp=SensorReading('temperature',stamp,{'temperature_c':values['temperature_c']},{'source':'synthetic_holdout'})
+            state='current'; age=now-stamp
         env=EnvironmentalObservation(MultimodalObservation(now,{}),gas,temp,age,age,state,state)
         mission=MissionObservation(env,None,None,'unavailable',False)
         evidence=self.detector.process(env)
         components={'environment':ComponentResult('success',evidence=evidence),
-                    'environment_gas':ComponentResult(state,now if gas else None,evidence={k:evidence.metrics[k] for k in ('co_ppm','h2s_ppm','oxygen_percent')}),
-                    'environment_temperature':ComponentResult(state,now if temp else None,evidence={'temperature_c':evidence.metrics['temperature_c']})}
+                    'environment_gas':ComponentResult(state,stamp if gas else None,evidence={k:evidence.metrics[k] for k in ('co_ppm','h2s_ppm','oxygen_percent')}),
+                    'environment_temperature':ComponentResult(state,stamp if temp else None,evidence={'temperature_c':evidence.metrics['temperature_c']})}
         health=self.health.assess_mission(mission,now,components)
         perception=PerceptionObservation(now,mission,components,health,reliability=self.scorer.assess(health))
         return FusedObservation(perception,self.fusion.assess(perception))

@@ -44,6 +44,7 @@ class PerceptionObservation:
                           'Missing evidence does not establish absence of a hazard')
     reliability: object = None
     stream_epochs: tuple = ()
+    recovery: object = None
 
 
 class PerceptionPipeline:

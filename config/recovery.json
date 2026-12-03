@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "requirements": {
+    "rgb": {"distinct_samples": 3, "healthy_seconds": 0.4, "max_sample_gap_seconds": 1.0},
+    "thermal": {"distinct_samples": 3, "healthy_seconds": 0.4, "max_sample_gap_seconds": 1.0},
+    "audio": {"distinct_samples": 3, "healthy_seconds": 1.0, "max_sample_gap_seconds": 2.0},
+    "gas": {"distinct_samples": 3, "healthy_seconds": 2.0, "max_sample_gap_seconds": 5.0},
+    "temperature": {"distinct_samples": 3, "healthy_seconds": 2.0, "max_sample_gap_seconds": 5.0}
+  },
+  "calibration": {
+    "record_capacity": 128,
+    "minimum_comparisons": 3,
+    "timestamp_tolerance_seconds": 0.000001,
+    "max_match_delay_seconds": 10.0,
+    "max_adjustment": {"co_ppm": 10.0, "h2s_ppm": 5.0, "oxygen_percent": 2.0, "temperature_c": 5.0}
+  }
+}

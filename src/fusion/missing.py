@@ -144,7 +144,7 @@ class MissingSensorEngine:
             self._sensor[metric] = sensor
         if getattr(env,modality+'_state',None) != 'current': return None
         r = self._physical_reliability(perception,modality,sensor,metric)
-        if r is None or r.eligibility != Eligibility.ELIGIBLE or r.score is None or r.score <= 0: return None
+        if r is None or r.eligibility != Eligibility.ELIGIBLE or r.score is None: return None
         for ev in assessment.measurements:
             if not isinstance(ev,Evidence) or ev.origin != 'observed' or ev.semantic != metric or ev.measurement_status != 'current' or ev.sensor_id != sensor: continue
             stamp, value = ev.source_timestamp_seconds, ev.measurement
@@ -285,7 +285,7 @@ class MissingSensorEngine:
                 continue
             source = assessments[source_task]
             direct_state, unavailable = self._direct_state(fused,target,target_assessment) if only_missing else ('not_required',True)
-            candidates = [c for c in source.contributions if c.eligible and c.evidence.origin == 'observed' and c.evidence.polarity is EvidencePolarity.POSITIVE and c.evidence.semantic in semantics and c.age_seconds < self.config['cross_modal_max_age_seconds']]
+            candidates = [c for c in source.contributions if c.eligible and c.weight > 0 and c.evidence.origin == 'observed' and c.evidence.polarity is EvidencePolarity.POSITIVE and c.evidence.semantic in semantics and c.age_seconds < self.config['cross_modal_max_age_seconds']]
             if target_assessment is not None and target_assessment.disagreement:
                 candidates = []
                 reason = 'target_evidence_conflict'

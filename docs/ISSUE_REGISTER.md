@@ -285,6 +285,20 @@ PIPE-01 remains open: bounded scheduling can still omit speech windows. PIPE-02 
 
 ## Step 26 missing-sensor findings
 
+## Step 27 recovery and recalibration findings
+
+| Issue ID | Subsystem | Description | Priority | Status | Planned resolution milestone | Verification |
+|---|---|---|---|---|---|---|
+| REC-01 | Recovery | Sample-count, duration, gap and signal-quality rules are provisional; actual sensor cadences and failure/recovery behavior are not field validated. | P1 | Open | Step 28 | Evaluate independent recorded and live sensor interruptions at representative rates. |
+| CAL-01 | Recalibration | Comparisons require later eligible observations at exactly the predicted target time; different sampling cadences may leave few or no matches. | P1 | Open | Step 28 | Measure match rates on real streams and evaluate any alternative matching policy without future leakage. |
+| CAL-02 | Recalibration | Bounded same-sensor MAE expansion is heuristic, and three correlated synthetic matches do not calibrate uncertainty or establish interval coverage. | P1 | Open | Step 28 | Test prediction error and empirical range coverage on independent datasets. |
+
+Step 27 verification: issued prediction records retain the adjusted uncertainty actually returned, and inconsistent decision timestamps are rejected. The synthetic recovery evaluator, 221 unit tests and `pip check` pass; the open issues above remain unresolved.
+
+Step 27 final correction: recovery watermarks remain monotonic when a whole reliability report or an individual record disappears. A same-sensor measurement seen without reliability is retained as a watermark and cannot count on a later poll. Full recovery-to-recalibration pipeline regressions match three compatible delayed CO observations (MAE/RMSE 2 ppm); an ordinary later return with a different source timestamp produces no comparison. All 225 unit tests and `pip check` pass. CAL-01 remains open because practical match rates are unknown.
+
+REL-02 update: sustained distinct-sample recovery and a bounded causal recalibration prototype are implemented in Step 27; field validation, practical matching rates and calibration remain open under REC-01 and CAL-01/02. Prior status is retained below as historical context.
+
 | Issue ID | Subsystem | Description | Priority | Status | Planned resolution milestone | Verification |
 |---|---|---|---|---|---|
 | FUS-06 | Fusion execution cache | Successful executions on unavailable, invalid or unusable inputs could be cached and later counted as coverage after recovery without new inference, including a partially invalid gas stream. | P1 | Resolved in Step 26 scope | Step 26 regression | Execution admission checks current sensor eligibility and usability; gas records retain individual eligible metric identities. Blackout/recovery and partial-gas tests pass. |
