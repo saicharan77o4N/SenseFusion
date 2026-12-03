@@ -285,6 +285,16 @@ PIPE-01 remains open: bounded scheduling can still omit speech windows. PIPE-02 
 
 ## Step 26 missing-sensor findings
 
+## Step 29 navigation health findings
+
+| Issue ID | Subsystem | Description | Priority | Status | Planned resolution milestone | Verification |
+|---|---|---|---|---|---|---|
+| NAV-HEALTH-01 | Navigation health | Thresholds, repeated-scan warnings, position-jump checks and recovery weights are provisional and cannot diagnose hardware failures or real GNSS quality. | P1 | Open | Independent sensor validation | Validate representative sensors, motion and disruptions; simulated GPS is not recorded GNSS. |
+| NAV-HEALTH-02 | LiDAR | Original zero-range count is available but per-point original range is not; finite nonzero XYZ is only a geometric proxy for valid returns. | P1 | Open | Acquisition extension | Preserve and validate original per-point ranges before using return counts operationally. |
+| NAV-HEALTH-03 | Navigation injection | GPS stale injection uses explicit upstream stale state, manual control history is unbounded, and intervals use playback time; stale detection and hardware faults are not independently validated. | P2 | Open | Navigation integration | Test real timestamps and bounded context-aware manual controls. |
+| NAV-HEALTH-04 | Sensor frames | GPS, LiDAR and IMU frames and capture synchronization are not verified as aligned; no poses are inferred by health monitoring. | P1 | Open | Navigation integration | Validate calibration and synchronization against independent references. |
+| NAV-HEALTH-05 | Navigation correctness | Repeated polling could erase GPS jump or LiDAR repeated-content warnings, all-zero scans remained eligible, and IMU sample filtering could overwrite upstream states. | P1 | Resolved in focused Step 29 correction | Regression coverage | Warning persistence, zero-point eligibility, upstream IMU states and independent GPS freshness boundaries have targeted tests; all eight failure replays completed, 245 unit tests passed and `pip check` found no broken requirements. |
+
 ## Step 28 comparative evaluation findings
 
 | Issue ID | Subsystem | Description | Priority | Status | Planned resolution milestone | Verification |

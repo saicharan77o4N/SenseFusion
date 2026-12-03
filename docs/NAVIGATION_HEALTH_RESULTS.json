@@ -1,0 +1,687 @@
+{
+  "clean": {
+    "scenario": "clean",
+    "observations": 100,
+    "duration_ns": 9900201728,
+    "counts": {
+      "gps": {
+        "normal": 100,
+        "eligibility_eligible": 100,
+        "quality_unknown": 3,
+        "quality_healthy": 97
+      },
+      "lidar": {
+        "normal": 100,
+        "eligibility_eligible": 100,
+        "quality_healthy": 100
+      },
+      "imu": {
+        "normal": 100,
+        "eligibility_unknown": 1,
+        "quality_unknown": 1,
+        "eligibility_eligible": 99,
+        "quality_healthy": 99
+      }
+    },
+    "warnings": {},
+    "clean_unexpected_warnings": [],
+    "missed_warnings": [],
+    "restoration": {},
+    "lidar_nonzero_points": {
+      "min": 28039,
+      "median": 28940.5,
+      "max": 29243
+    },
+    "lidar_valid_ratio": {
+      "min": 0.4278411865234375,
+      "median": 0.44159698486328125,
+      "max": 0.4462127685546875
+    },
+    "lidar_reported_zero_range_returns": {
+      "min": 36293,
+      "median": 36595.5,
+      "max": 37497
+    },
+    "imu_batch_samples": {
+      "min": 10,
+      "median": 10,
+      "max": 10
+    },
+    "imu_max_gap_ns": {
+      "min": 10003907,
+      "median": 10027357,
+      "max": 10209802
+    },
+    "pipeline_latency_ms": {
+      "median": 27.7035,
+      "p95": 32.7394
+    },
+    "health_latency_ms": {
+      "median": 6.2029,
+      "p95": 8.4479
+    }
+  },
+  "gps_disconnect": {
+    "scenario": "gps_disconnect",
+    "observations": 100,
+    "duration_ns": 9900201728,
+    "counts": {
+      "gps": {
+        "normal": 68,
+        "eligibility_eligible": 80,
+        "quality_unknown": 23,
+        "quality_healthy": 77,
+        "unavailable": 20,
+        "eligibility_ineligible": 20,
+        "recovering": 10,
+        "restored": 2
+      },
+      "lidar": {
+        "normal": 100,
+        "eligibility_eligible": 100,
+        "quality_healthy": 100
+      },
+      "imu": {
+        "normal": 100,
+        "eligibility_unknown": 1,
+        "quality_unknown": 1,
+        "eligibility_eligible": 99,
+        "quality_healthy": 99
+      }
+    },
+    "warnings": {
+      "gps": {
+        "delay_ns": 247552,
+        "states": [
+          "unavailable",
+          "unknown",
+          "unknown",
+          "unknown"
+        ],
+        "base": 0.0,
+        "effective": 0.0
+      }
+    },
+    "clean_unexpected_warnings": [],
+    "missed_warnings": [],
+    "restoration": {
+      "gps": {
+        "delay_ns": 1000091904,
+        "state": "restored",
+        "factor": 1.0
+      }
+    },
+    "lidar_nonzero_points": {
+      "min": 28039,
+      "median": 28940.5,
+      "max": 29243
+    },
+    "lidar_valid_ratio": {
+      "min": 0.4278411865234375,
+      "median": 0.44159698486328125,
+      "max": 0.4462127685546875
+    },
+    "lidar_reported_zero_range_returns": {
+      "min": 36293,
+      "median": 36595.5,
+      "max": 37497
+    },
+    "imu_batch_samples": {
+      "min": 10,
+      "median": 10,
+      "max": 10
+    },
+    "imu_max_gap_ns": {
+      "min": 10003907,
+      "median": 10027357,
+      "max": 10209802
+    },
+    "pipeline_latency_ms": {
+      "median": 27.6574,
+      "p95": 33.6299
+    },
+    "health_latency_ms": {
+      "median": 5.96815,
+      "p95": 8.4711
+    }
+  },
+  "gps_stale": {
+    "scenario": "gps_stale",
+    "observations": 100,
+    "duration_ns": 9900201728,
+    "counts": {
+      "gps": {
+        "normal": 68,
+        "eligibility_eligible": 80,
+        "quality_unknown": 3,
+        "quality_healthy": 97,
+        "unavailable": 20,
+        "eligibility_ineligible": 20,
+        "recovering": 10,
+        "restored": 2
+      },
+      "lidar": {
+        "normal": 100,
+        "eligibility_eligible": 100,
+        "quality_healthy": 100
+      },
+      "imu": {
+        "normal": 100,
+        "eligibility_unknown": 1,
+        "quality_unknown": 1,
+        "eligibility_eligible": 99,
+        "quality_healthy": 99
+      }
+    },
+    "warnings": {
+      "gps": {
+        "delay_ns": 247552,
+        "states": [
+          "healthy",
+          "stale",
+          "healthy",
+          "healthy"
+        ],
+        "base": 0.0,
+        "effective": 0.0
+      }
+    },
+    "clean_unexpected_warnings": [],
+    "missed_warnings": [],
+    "restoration": {
+      "gps": {
+        "delay_ns": 1000091904,
+        "state": "restored",
+        "factor": 1.0
+      }
+    },
+    "lidar_nonzero_points": {
+      "min": 28039,
+      "median": 28940.5,
+      "max": 29243
+    },
+    "lidar_valid_ratio": {
+      "min": 0.4278411865234375,
+      "median": 0.44159698486328125,
+      "max": 0.4462127685546875
+    },
+    "lidar_reported_zero_range_returns": {
+      "min": 36293,
+      "median": 36595.5,
+      "max": 37497
+    },
+    "imu_batch_samples": {
+      "min": 10,
+      "median": 10,
+      "max": 10
+    },
+    "imu_max_gap_ns": {
+      "min": 10003907,
+      "median": 10027357,
+      "max": 10209802
+    },
+    "pipeline_latency_ms": {
+      "median": 28.98135,
+      "p95": 37.7896
+    },
+    "health_latency_ms": {
+      "median": 6.33075,
+      "p95": 8.8544
+    }
+  },
+  "lidar_disconnect": {
+    "scenario": "lidar_disconnect",
+    "observations": 100,
+    "duration_ns": 9900201728,
+    "counts": {
+      "gps": {
+        "normal": 100,
+        "eligibility_eligible": 100,
+        "quality_unknown": 3,
+        "quality_healthy": 97
+      },
+      "lidar": {
+        "normal": 76,
+        "eligibility_eligible": 80,
+        "quality_healthy": 80,
+        "unavailable": 20,
+        "eligibility_ineligible": 20,
+        "quality_unknown": 20,
+        "recovering": 3,
+        "restored": 1
+      },
+      "imu": {
+        "normal": 100,
+        "eligibility_unknown": 1,
+        "quality_unknown": 1,
+        "eligibility_eligible": 99,
+        "quality_healthy": 99
+      }
+    },
+    "warnings": {
+      "lidar": {
+        "delay_ns": 247552,
+        "states": [
+          "unavailable",
+          "unknown",
+          "unknown",
+          "unknown"
+        ],
+        "base": 0.0,
+        "effective": 0.0
+      }
+    },
+    "clean_unexpected_warnings": [],
+    "missed_warnings": [],
+    "restoration": {
+      "lidar": {
+        "delay_ns": 300058624,
+        "state": "restored",
+        "factor": 1.0
+      }
+    },
+    "lidar_nonzero_points": {
+      "min": 28492,
+      "median": 28954.5,
+      "max": 29136
+    },
+    "lidar_valid_ratio": {
+      "min": 0.43475341796875,
+      "median": 0.44181060791015625,
+      "max": 0.444580078125
+    },
+    "lidar_reported_zero_range_returns": {
+      "min": 36400,
+      "median": 36581.5,
+      "max": 37044
+    },
+    "imu_batch_samples": {
+      "min": 10,
+      "median": 10,
+      "max": 10
+    },
+    "imu_max_gap_ns": {
+      "min": 10003907,
+      "median": 10027357,
+      "max": 10209802
+    },
+    "pipeline_latency_ms": {
+      "median": 31.229599999999998,
+      "p95": 40.7589
+    },
+    "health_latency_ms": {
+      "median": 7.0283,
+      "p95": 9.9406
+    }
+  },
+  "lidar_density": {
+    "scenario": "lidar_density",
+    "observations": 100,
+    "duration_ns": 9900201728,
+    "counts": {
+      "gps": {
+        "normal": 100,
+        "eligibility_eligible": 100,
+        "quality_unknown": 3,
+        "quality_healthy": 97
+      },
+      "lidar": {
+        "normal": 100,
+        "eligibility_eligible": 100,
+        "quality_healthy": 80,
+        "quality_degraded": 20
+      },
+      "imu": {
+        "normal": 100,
+        "eligibility_unknown": 1,
+        "quality_unknown": 1,
+        "eligibility_eligible": 99,
+        "quality_healthy": 99
+      }
+    },
+    "warnings": {
+      "lidar": {
+        "delay_ns": 247552,
+        "states": [
+          "healthy",
+          "healthy",
+          "healthy",
+          "degraded"
+        ],
+        "base": 0.6,
+        "effective": 0.6
+      }
+    },
+    "clean_unexpected_warnings": [],
+    "missed_warnings": [],
+    "restoration": {
+      "lidar": {
+        "delay_ns": 121600,
+        "state": "normal",
+        "factor": 1.0
+      }
+    },
+    "lidar_nonzero_points": {
+      "min": 208,
+      "median": 28868.0,
+      "max": 29136
+    },
+    "lidar_valid_ratio": {
+      "min": 0.003173828125,
+      "median": 0.44049072265625,
+      "max": 0.444580078125
+    },
+    "lidar_reported_zero_range_returns": {
+      "min": 36400,
+      "median": 36581.5,
+      "max": 37044
+    },
+    "imu_batch_samples": {
+      "min": 10,
+      "median": 10,
+      "max": 10
+    },
+    "imu_max_gap_ns": {
+      "min": 10003907,
+      "median": 10027357,
+      "max": 10209802
+    },
+    "pipeline_latency_ms": {
+      "median": 30.024549999999998,
+      "p95": 56.3581
+    },
+    "health_latency_ms": {
+      "median": 6.5823,
+      "p95": 16.9222
+    }
+  },
+  "imu_disconnect": {
+    "scenario": "imu_disconnect",
+    "observations": 100,
+    "duration_ns": 9900201728,
+    "counts": {
+      "gps": {
+        "normal": 100,
+        "eligibility_eligible": 100,
+        "quality_unknown": 3,
+        "quality_healthy": 97
+      },
+      "lidar": {
+        "normal": 100,
+        "eligibility_eligible": 100,
+        "quality_healthy": 100
+      },
+      "imu": {
+        "normal": 75,
+        "eligibility_unknown": 1,
+        "quality_unknown": 22,
+        "eligibility_eligible": 78,
+        "quality_healthy": 78,
+        "unavailable": 21,
+        "eligibility_ineligible": 21,
+        "recovering": 3,
+        "restored": 1
+      }
+    },
+    "warnings": {
+      "imu": {
+        "delay_ns": 247552,
+        "states": [
+          "unavailable",
+          "unknown",
+          "unknown",
+          "unknown"
+        ],
+        "base": 0.0,
+        "effective": 0.0
+      }
+    },
+    "clean_unexpected_warnings": [],
+    "missed_warnings": [],
+    "restoration": {
+      "imu": {
+        "delay_ns": 400066304,
+        "state": "restored",
+        "factor": 1.0
+      }
+    },
+    "lidar_nonzero_points": {
+      "min": 28039,
+      "median": 28940.5,
+      "max": 29243
+    },
+    "lidar_valid_ratio": {
+      "min": 0.4278411865234375,
+      "median": 0.44159698486328125,
+      "max": 0.4462127685546875
+    },
+    "lidar_reported_zero_range_returns": {
+      "min": 36293,
+      "median": 36595.5,
+      "max": 37497
+    },
+    "imu_batch_samples": {
+      "min": 10,
+      "median": 10.0,
+      "max": 10
+    },
+    "imu_max_gap_ns": {
+      "min": 10003907,
+      "median": 10023293.0,
+      "max": 10169674
+    },
+    "pipeline_latency_ms": {
+      "median": 33.157849999999996,
+      "p95": 40.8762
+    },
+    "health_latency_ms": {
+      "median": 7.17255,
+      "p95": 10.555
+    }
+  },
+  "imu_missing": {
+    "scenario": "imu_missing",
+    "observations": 100,
+    "duration_ns": 9900201728,
+    "counts": {
+      "gps": {
+        "normal": 100,
+        "eligibility_eligible": 100,
+        "quality_unknown": 3,
+        "quality_healthy": 97
+      },
+      "lidar": {
+        "normal": 100,
+        "eligibility_eligible": 100,
+        "quality_healthy": 100
+      },
+      "imu": {
+        "normal": 76,
+        "eligibility_unknown": 1,
+        "quality_unknown": 21,
+        "eligibility_eligible": 79,
+        "quality_healthy": 79,
+        "unavailable": 20,
+        "eligibility_ineligible": 20,
+        "recovering": 3,
+        "restored": 1
+      }
+    },
+    "warnings": {
+      "imu": {
+        "delay_ns": 100227840,
+        "states": [
+          "unavailable",
+          "unknown",
+          "unknown",
+          "unknown"
+        ],
+        "base": 0.0,
+        "effective": 0.0
+      }
+    },
+    "clean_unexpected_warnings": [],
+    "missed_warnings": [],
+    "restoration": {
+      "imu": {
+        "delay_ns": 400066304,
+        "state": "restored",
+        "factor": 1.0
+      }
+    },
+    "lidar_nonzero_points": {
+      "min": 28039,
+      "median": 28940.5,
+      "max": 29243
+    },
+    "lidar_valid_ratio": {
+      "min": 0.4278411865234375,
+      "median": 0.44159698486328125,
+      "max": 0.4462127685546875
+    },
+    "lidar_reported_zero_range_returns": {
+      "min": 36293,
+      "median": 36595.5,
+      "max": 37497
+    },
+    "imu_batch_samples": {
+      "min": 10,
+      "median": 10,
+      "max": 10
+    },
+    "imu_max_gap_ns": {
+      "min": 10003907,
+      "median": 10023337,
+      "max": 10169674
+    },
+    "pipeline_latency_ms": {
+      "median": 30.1645,
+      "p95": 39.9458
+    },
+    "health_latency_ms": {
+      "median": 6.68975,
+      "p95": 10.0445
+    }
+  },
+  "simultaneous": {
+    "scenario": "simultaneous",
+    "observations": 100,
+    "duration_ns": 9900201728,
+    "counts": {
+      "gps": {
+        "normal": 68,
+        "eligibility_eligible": 80,
+        "quality_unknown": 23,
+        "quality_healthy": 77,
+        "unavailable": 20,
+        "eligibility_ineligible": 20,
+        "recovering": 10,
+        "restored": 2
+      },
+      "lidar": {
+        "normal": 100,
+        "eligibility_eligible": 100,
+        "quality_healthy": 80,
+        "quality_degraded": 20
+      },
+      "imu": {
+        "normal": 75,
+        "eligibility_unknown": 1,
+        "quality_unknown": 22,
+        "eligibility_eligible": 78,
+        "quality_healthy": 78,
+        "unavailable": 21,
+        "eligibility_ineligible": 21,
+        "recovering": 3,
+        "restored": 1
+      }
+    },
+    "warnings": {
+      "gps": {
+        "delay_ns": 247552,
+        "states": [
+          "unavailable",
+          "unknown",
+          "unknown",
+          "unknown"
+        ],
+        "base": 0.0,
+        "effective": 0.0
+      },
+      "lidar": {
+        "delay_ns": 247552,
+        "states": [
+          "healthy",
+          "healthy",
+          "healthy",
+          "degraded"
+        ],
+        "base": 0.6,
+        "effective": 0.6
+      },
+      "imu": {
+        "delay_ns": 247552,
+        "states": [
+          "unavailable",
+          "unknown",
+          "unknown",
+          "unknown"
+        ],
+        "base": 0.0,
+        "effective": 0.0
+      }
+    },
+    "clean_unexpected_warnings": [],
+    "missed_warnings": [],
+    "restoration": {
+      "lidar": {
+        "delay_ns": 121600,
+        "state": "normal",
+        "factor": 1.0
+      },
+      "imu": {
+        "delay_ns": 400066304,
+        "state": "restored",
+        "factor": 1.0
+      },
+      "gps": {
+        "delay_ns": 1000091904,
+        "state": "restored",
+        "factor": 1.0
+      }
+    },
+    "lidar_nonzero_points": {
+      "min": 208,
+      "median": 28868.0,
+      "max": 29136
+    },
+    "lidar_valid_ratio": {
+      "min": 0.003173828125,
+      "median": 0.44049072265625,
+      "max": 0.444580078125
+    },
+    "lidar_reported_zero_range_returns": {
+      "min": 36400,
+      "median": 36581.5,
+      "max": 37044
+    },
+    "imu_batch_samples": {
+      "min": 10,
+      "median": 10.0,
+      "max": 10
+    },
+    "imu_max_gap_ns": {
+      "min": 10003907,
+      "median": 10023293.0,
+      "max": 10169674
+    },
+    "pipeline_latency_ms": {
+      "median": 31.914450000000002,
+      "p95": 50.0201
+    },
+    "health_latency_ms": {
+      "median": 6.9016,
+      "p95": 9.8027
+    }
+  }
+}

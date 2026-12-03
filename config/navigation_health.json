@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "sensor_ids": {"gps": "simulated_gps", "lidar": "lidar", "imu": "ouster_imu"},
+  "max_age_ns": {"gps": 300000000, "lidar": 200000000, "imu": 100000000},
+  "gps_max_speed_m_s": 30.0,
+  "lidar_min_points": 1000,
+  "lidar_min_valid_ratio": 0.1,
+  "lidar_min_extent_m": 0.1,
+  "imu_min_samples": 1,
+  "imu_max_gap_ns": 30000000,
+  "imu_max_acceleration_m_s2": 100.0,
+  "imu_max_angular_velocity_rad_s": 20.0,
+  "quality_penalty": {"gps": 0.2, "lidar": 0.4, "imu": 0.3},
+  "stability_penalty": {"gps": 0.1, "lidar": 0.2, "imu": 0.0},
+  "recovery": {
+    "gps": {"samples": 3, "healthy_ns": 1000000000, "max_gap_ns": 2000000000},
+    "lidar": {"samples": 3, "healthy_ns": 200000000, "max_gap_ns": 500000000},
+    "imu": {"samples": 3, "healthy_ns": 200000000, "max_gap_ns": 500000000}
+  }
+}
