@@ -281,6 +281,16 @@ PIPE-01 remains open: bounded scheduling can still omit speech windows. PIPE-02 
 
 ## Step 24 failure-injection limitations
 
+## Step 25 fusion limitations
+
+| Issue ID | Subsystem | Description | Priority | Status | Planned resolution milestone | Verification |
+|---|---|---|---|---|---|---|
+| FUS-01 | Fusion | Fixed weights, linear freshness and simple per-modality maxima are provisional engineering heuristics, not calibrated probabilities or validated fusion accuracy. | P1 | Open | Step 28 | Compare with independent annotated multimodal recordings and baselines. |
+| FUS-02 | Fusion | Sampled brightness/contrast gates can miss small features or exclude useful imagery; FLAME 2 palette ordering and cross-modal spatial alignment remain unverified. | P1 | Open | Independent sensor and timing validation | Evaluate usability and spatial/timing registration against independent references; HEALTH-01/02 and PIPE-02 remain open. |
+| FUS-03 | Fusion | Stream-transition barriers conservatively discard evidence at the transition timestamp; missing modalities are not reconstructed and recovery ramp-up is not implemented. | P2 | Open | Steps 26–27 | Study continuity, recovery and missing-sensor inference separately. |
+| FUS-04 | Fusion | Speech phrase cues, palette candidates and environmental rule triggers use unit indicators rather than model probabilities; unavailable negative evidence cannot establish absence. | P1 | Open | Step 28 | Validate task-specific interpretations and measured confidence independently. |
+| FUS-05 | Fusion correctness | Same-category boxes could overwrite stronger candidates; repeated results, empty execution coverage, provenance and environmental eligibility required correction. | P1 | Resolved in Step 25 correction | Focused correctness review | Individual boxes, bounded deduplication, age-decayed independent execution records, input contract validation and current-versus-historical measurements have regression coverage. The deduplication window remains bounded. |
+
 | Issue ID | Subsystem | Description | Priority | Status | Planned resolution milestone | Verification |
 |---|---|---|---|---|---|---|
 | INJECT-01 | Failure evaluation | A synthetic noise-interference example was not flagged by existing signal-quality checks; stale warnings use the explicit injected delivery state, and no injected example establishes real-world detection coverage. | P1 | Open | Independent sensor evaluation | Evaluate representative labeled recordings and noise conditions without using injection labels in health scoring. |

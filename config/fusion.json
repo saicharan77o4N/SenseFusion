@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "max_age_seconds": 2.0,
+  "cache_capacity": 128,
+  "history_capacity": 256,
+  "conflict_window_seconds": 0.5,
+  "rgb_black_max_mean": 0.0,
+  "thermal_min_contrast": 0.0,
+  "expected_modalities": {
+    "person": ["rgb"],
+    "fire": ["rgb", "audio"],
+    "smoke": ["rgb"],
+    "thermal_hazard": ["thermal"],
+    "distress": ["audio"],
+    "explosion_like": ["audio"],
+    "gas_co": ["gas"],
+    "gas_h2s": ["gas"],
+    "gas_oxygen": ["gas"],
+    "temperature_hazard": ["temperature"]
+  }
+}

@@ -6,7 +6,7 @@
 |---|---|---|
 | 1 | Infrastructure and sensor acquisition | Acquisition foundation implemented |
 | 2 | Acquisition completion and AI perception | Acquisition, RGB detection and uncertainty-aware thermal display analysis implemented; fusion and validation remain planned |
-| 3 | Sensor health, adaptive fusion, failure injection and uncertainty | Health, provisional reliability and controlled playback injection implemented; fusion and uncertainty remain planned |
+| 3 | Sensor health, adaptive fusion, failure injection and uncertainty | Health, provisional reliability, controlled injection and prototype fusion implemented; uncertainty validation remains planned |
 | 4 | Navigation, mapping and rescue intelligence | Planned; recorded navigation acquisition exists |
 | 5 | Dashboard and system integration | Planned |
 | 6 | Evaluation, testing and presentation | Planned; acquisition unit tests exist |
@@ -60,6 +60,10 @@ Documentation, dependency inventory, the relocated ESC-50 preparation script and
 ## Step 21 streaming perception
 
 ## Day 3, Step 22: sensor health monitoring
+
+Step 25 adds an optional explainable fusion wrapper with fixed modality denominators, bounded causal caching, content-revision and stream-transition invalidation, conservative image usability gates and separate gas metrics. In a 5,000-observation repeated synthetic benchmark, fusion-only median/p95 was 0.1594/0.3200 ms healthy, 0.1398/0.2990 ms black RGB and 0.1118/0.2508 ms missing RGB. All 167 tests and `pip check` passed. Scores are provisional support, not probabilities. Synthetic tests are not comparative validation; cross-modal reconstruction, sustained recovery and broader evaluation remain scheduled for Steps 26–28.
+
+The focused Step 25 correction retains individual boxes, deduplicates repeated physical measurements, validates inference input provenance, separates current environmental values from historical values, and caches successful executions independently with age-decayed coverage. All 176 tests and `pip check` passed. The 5,000-observation fusion-only benchmark measured 0.2004/0.4226 ms median/p95 healthy, 0.1876/0.4210 ms black and 0.1255/0.3339 ms missing. These are synthetic repeated-observation timings, not end-to-end performance.
 
 Step 24 adds optional deterministic mission failure injection with separate evaluation metadata, manual controls and shared microphone handling. A synthetic one-second-cadence experiment detected RGB/thermal frozen content after 2 seconds, audio clipping after 1 second and the other tested non-noise warnings at the first sampled failure observation. The stale warning uses the injected delivery state rather than independent detection. Injected audio noise was not flagged by current health checks. In one 500-observation run on 192x128 images and 16 kHz audio, RGB blur plus audio noise injection took 1.0765 ms median / 1.4441 ms p95, versus 0.0008 / 0.0013 ms for disabled-path direct access; this is transformation-only overhead, not end-to-end model latency. All 149 tests and `pip check` passed. Audio recovery can wait for a clean context window. See the issue register for limits.
 

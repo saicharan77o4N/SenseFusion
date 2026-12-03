@@ -1,6 +1,6 @@
 """Causal composition of existing fire-mission acquisition and detectors."""
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import json
 import math
 from pathlib import Path
@@ -29,6 +29,8 @@ class ComponentResult:
     error: str | None = None
     audio_generation: int | None = None
     source_start_timestamp_seconds: float | None = None
+    measurement_id: str | None = None
+    content_revision: str | None = None
 
 
 @dataclass(frozen=True)
@@ -41,6 +43,7 @@ class PerceptionObservation:
                           'Environmental and audio streams may be simulated',
                           'Missing evidence does not establish absence of a hazard')
     reliability: object = None
+    stream_epochs: tuple = ()
 
 
 class PerceptionPipeline:
@@ -88,6 +91,8 @@ class PerceptionPipeline:
         self._audio_generation = 0
         self._future_generation = 0
         self._future_start = None
+        self._future_identity = None
+        self._future_revision = None
         self._last_yam = None; self._future = None; self._future_time = None
         self._executor = None; self._ast_audio = ast_audio; self._speech_audio = speech_audio
         self._reader_errors = {}; self.final_speech_result = None
@@ -216,6 +221,8 @@ class PerceptionPipeline:
                 frame = frame_map.get(key)
                 source = None if frame is None else frame.timestamp_seconds + (offset if key == 'thermal' else 0)
                 results[name] = self._invoke(name, lambda d, f=frame, m=method: getattr(d,m)(f), source, now)
+                if frame is not None:
+                    results[name] = replace(results[name], measurement_id=f'{getattr(frame,"sensor_id",key)}|{getattr(frame,"frame_index","")}|{frame.timestamp_seconds}', content_revision=getattr(frame,'content_revision',''))
             env, readings = self._environment(mission.environment,now)
             results['environment'] = self._invoke('environment', lambda d:d.process(env), None, now)
             for name, (_, state, age, stamp) in readings.items():
@@ -258,7 +265,9 @@ class PerceptionPipeline:
                     mission_start = start + source - source_end if all(isinstance(x, (int, float)) and math.isfinite(x) for x in (start, source, source_end)) else None
                     results[name] = ComponentResult(status,
                         source,time.monotonic(),None if source is None else now-source,result,result.error,
-                        self._audio_generation if self.failure_injector is not None else None, mission_start)
+                        self._audio_generation if self.failure_injector is not None else None, mission_start,
+                        getattr(getattr(selection if name == 'yamnet' else ast, 'window', None), 'window_id', None),
+                        getattr(getattr(selection if name == 'yamnet' else ast, 'window', None), 'content_revision', None))
                 if ast_error is not None: results['ast'] = ComponentResult('error',error=ast_error)
                 if results['yamnet'].status == 'success' and selection is not None and selection.window is not None:
                     self._last_yam = selection.window.mission_end_timestamp
@@ -282,7 +291,8 @@ class PerceptionPipeline:
                 reliability = self.reliability_scorer.assess(health, now)
             except Exception as exc:
                 reliability = ReliabilityReport(now, (), (f'reliability_assessment_error: {type(exc).__name__}: {exc}',))
-            return PerceptionObservation(now, mission, results, health, reliability=reliability)
+            epochs = self.injection_state.stream_generations if self.injection_state is not None else ()
+            return PerceptionObservation(now, mission, results, health, reliability=reliability, stream_epochs=epochs)
         except BaseException:
             self.close(); raise
 
@@ -298,16 +308,16 @@ class PerceptionPipeline:
                     self._future = None
                 return ComponentResult('superseded', self._future_time, age_seconds=now-self._future_time,
                                        error='microphone failure generation changed', audio_generation=self._future_generation,
-                                       source_start_timestamp_seconds=self._future_start)
+                                       source_start_timestamp_seconds=self._future_start, measurement_id=self._future_identity, content_revision=self._future_revision)
             if not self._future.done(): return ComponentResult('pending',self._future_time,age_seconds=now-self._future_time,
-                audio_generation=self._future_generation, source_start_timestamp_seconds=self._future_start)
+                audio_generation=self._future_generation, source_start_timestamp_seconds=self._future_start, measurement_id=self._future_identity, content_revision=self._future_revision)
             future, source = self._future, self._future_time
             self._future = None
             try:
                 value, completed = future.result()
                 age = now-source
                 return ComponentResult('stale' if age>self.speech_max_age else value.status,source,completed,age,value,value.error,
-                    self._future_generation, self._future_start)
+                    self._future_generation, self._future_start, self._future_identity, self._future_revision)
             except Exception as exc:
                 return ComponentResult('error',source,time.monotonic(),now-source,error=f'{type(exc).__name__}: {exc}')
         selected = self._speech_audio.read_at(now) if self._speech_audio is not None else None
@@ -319,12 +329,15 @@ class PerceptionPipeline:
         self._future_time = selected.window.mission_end_timestamp
         self._future_start = getattr(selected.window, 'mission_start_timestamp', None)
         self._future_generation = self._audio_generation
+        self._future_identity = getattr(selected.window, 'window_id', None)
+        self._future_revision = getattr(selected.window, 'content_revision', None)
         def transcribe():
             value = self._detectors['speech'].process(now,selected,speech_hint=hint)
             return value, time.monotonic()
         self._future = self._executor.submit(transcribe)
         return ComponentResult('pending',self._future_time,age_seconds=selected.age_seconds,
-                               audio_generation=self._future_generation, source_start_timestamp_seconds=self._future_start)
+                               audio_generation=self._future_generation, source_start_timestamp_seconds=self._future_start,
+                               measurement_id=self._future_identity, content_revision=self._future_revision)
 
     def close(self):
         if self._closed: return
@@ -349,12 +362,14 @@ class PerceptionPipeline:
                     if self._future_generation != self._audio_generation:
                         self.final_speech_result = ComponentResult('superseded', source, completed, age,
                             error='microphone failure generation changed', audio_generation=self._future_generation,
-                            source_start_timestamp_seconds=self._future_start)
+                            source_start_timestamp_seconds=self._future_start, measurement_id=self._future_identity, content_revision=self._future_revision)
                     else:
                         self.final_speech_result = ComponentResult('stale' if age>self.speech_max_age else value.status,
-                            source,completed,age,value,value.error,self._future_generation,self._future_start)
+                            source,completed,age,value,value.error,self._future_generation,self._future_start,self._future_identity,self._future_revision)
                 except Exception as exc:
-                    self.final_speech_result = ComponentResult('error',self._future_time,error=f'{type(exc).__name__}: {exc}')
+                    self.final_speech_result = ComponentResult('error',self._future_time,error=f'{type(exc).__name__}: {exc}',
+                        audio_generation=self._future_generation, source_start_timestamp_seconds=self._future_start,
+                        measurement_id=self._future_identity, content_revision=self._future_revision)
                 self._future = None
         for resource in (self._ast_audio,self._speech_audio,self.mission):
             if resource is not None:

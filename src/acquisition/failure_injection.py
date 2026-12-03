@@ -75,6 +75,7 @@ class InjectionState:
     active: tuple
     restorations: tuple
     audio_generation: int
+    stream_generations: tuple = ()
 
 
 class FailureInjector:
@@ -184,7 +185,7 @@ class FailureInjector:
             self._last_modes[modality] = current
         self._last_time = now
         active = tuple(ActiveFailure(m, mode, self._generation[m], now) for m, mode in self._last_modes.items() if mode is not None)
-        self._last_state = InjectionState(now, active, tuple(events), self._generation['audio'])
+        self._last_state = InjectionState(now, active, tuple(events), self._generation['audio'], tuple(sorted(self._generation.items())))
         return self._last_state
 
     def apply_mission(self, mission, now, *, thermal_offset=0.0):

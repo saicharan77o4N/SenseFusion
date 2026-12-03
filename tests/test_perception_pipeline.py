@@ -1,4 +1,5 @@
 import json
+from dataclasses import replace
 from pathlib import Path
 import tempfile
 import threading
@@ -139,6 +140,23 @@ class PerceptionPipelineTests(unittest.TestCase):
         release.set(); pipeline.close()
         self.assertEqual(pipeline.final_speech_result.status, 'superseded')
         self.assertIsNone(pipeline.final_speech_result.evidence)
+        self.assertEqual(pipeline.final_speech_result.measurement_id, '1')
+        self.assertEqual(pipeline.final_speech_result.content_revision, '')
+
+    def test_final_speech_retains_input_identity_and_revision(self):
+        class Speech:
+            def process(self, *args, **kwargs): return SimpleNamespace(status='success', error=None)
+        class Reader:
+            def read_at(self, now):
+                w = replace(synthetic_mission(now).audio, content_revision='rev-1')
+                return AudioSelection(w, 0., 'new', True)
+            def close(self): pass
+        ds={k:Detector() for k in ('person','fire','thermal','environment')}; ds['speech']=Speech()
+        pipeline=PerceptionPipeline(Mission([synthetic_mission(1)]),self.config(True),detectors=ds,speech_audio=Reader())
+        self.assertEqual(pipeline.read().components['speech'].status,'pending')
+        pipeline.close()
+        self.assertEqual(pipeline.final_speech_result.measurement_id,'1')
+        self.assertEqual(pipeline.final_speech_result.content_revision,'rev-1')
 
     def test_same_timestamp_manual_pulse_supersedes_speech_and_both_acoustic_inputs(self):
         started, release = threading.Event(), threading.Event()
