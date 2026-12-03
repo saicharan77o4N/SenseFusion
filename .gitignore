@@ -39,3 +39,8 @@ logs/
 # Open3D-generated screenshots and camera state at project root
 /ScreenCamera_*.json
 /ScreenCapture_*.png
+
+# Downloaded model artifacts and metadata
+/models/audio/ast_audioset/
+/models/audio/whisper_base_ct2/
+/models/audio/yamnet_label_list.txt
