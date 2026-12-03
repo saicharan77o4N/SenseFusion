@@ -61,6 +61,8 @@ Documentation, dependency inventory, the relocated ESC-50 preparation script and
 
 ## Day 3, Step 22: sensor health monitoring
 
+Step 23 adds stateless provisional reliability observations with hard current-evidence gates, independent gas metric outputs and separate detector execution scores. `scripts/evaluate_sensor_reliability.py` evaluates synthetic cases and scorer-only latency: 5,000 synthetic reports per scenario measured 0.1145 ms median / 0.1803 ms p95 healthy and 0.1183 ms / 0.1802 ms degraded on the test machine. All 141 unit tests and `pip check` passed. Scores are engineering weights rather than calibrated probabilities; recovery ramp-up and fusion are not implemented.
+
 Step 22.8 adds causal timing and acquisition-contract checks, stream-specific freshness, per-modality isolation, and bounded latest-measurement caching. In a synthetic 500-pair run with 1920x1080 RGB, 640x512 thermal and one-second 16 kHz audio, new observations took 6.855 ms median / 8.742 ms p95 and repeated polls 0.128 ms median / 0.247 ms p95 on this machine. All 133 tests and `pip check` passed. Full-frame hashing, static-scene ambiguity and non-operational thresholds remain limitations.
 
 Added a conservative, bounded-memory sensor-health layer for the existing mission and perception interfaces. It separately reports physical stream availability/freshness, data validity/quality/stability, and AI execution state without changing any detector behavior. Thresholds are provisional in `config/sensor_health.json`; `scripts/evaluate_sensor_health.py` measures its synthetic-observation overhead. It does not infer smoke, physical hardware failure, or real-world sensor health from simple signal statistics.

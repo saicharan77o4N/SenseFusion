@@ -53,6 +53,7 @@ class PerceptionPipelineTests(unittest.TestCase):
             self.assertEqual(item.components['thermal'].status,'unavailable')
             self.assertIsNone(item.components['environment'].source_timestamp_seconds)
             self.assertEqual(item.health.timestamp_seconds, 1.01)
+            self.assertEqual(item.reliability.timestamp_seconds, 1.01)
             self.assertTrue(any(observation.sensor_id == 'person' for observation in item.health.observations))
             self.assertIsNone(p.read())
         self.assertTrue(mission.closed)
@@ -63,6 +64,17 @@ class PerceptionPipelineTests(unittest.TestCase):
         with PerceptionPipeline(mission,self.config(),detectors=ds):
             self.assertEqual(ds['fire'].interval,.5)
             self.assertEqual(ds['person'].interval,.2)
+
+    def test_health_failure_keeps_perception_and_unknown_reliability(self):
+        class BrokenHealth:
+            def assess_mission(self, *args, **kwargs): raise RuntimeError('health failed')
+        ds = {k: Detector() for k in ('person', 'fire', 'thermal', 'environment')}
+        with PerceptionPipeline(Mission([observation(1)]), self.config(), detectors=ds, health_monitor=BrokenHealth()) as pipeline:
+            item = pipeline.read()
+            self.assertIsNone(item.health)
+            self.assertEqual(item.reliability.observations, ())
+            self.assertIn('health_report_unavailable', item.reliability.reasons)
+            self.assertEqual(item.components['person'].status, 'unavailable')
 
     def test_speech_worker_cleanup(self):
         class Speech:

@@ -279,6 +279,13 @@ PIPE-01 remains open: bounded scheduling can still omit speech windows. PIPE-02 
 
 ## Step 22 sensor-health limitations
 
+Step 23 corrects upstream `invalid`, `failed` and `error` acquisition states so these cannot appear available to reliability scoring. HEALTH-01 through HEALTH-04 remain open; resolving HEALTH-05 within Step 22.8 scope does not validate physical synchronization, threshold calibration, static-scene interpretation or cache identity assumptions.
+
+| Issue ID | Subsystem | Description | Priority | Status | Planned resolution milestone | Verification |
+|---|---|---|---|---|---|---|
+| REL-01 | Reliability | Fixed demonstration weights and health-state penalties are not calibrated to empirical error rates or certified sensor performance. Unknown quality factors are neutral and separately exposed, so a score of 1 does not mean all aspects were assessed. | P1 | Open | Independent sensor evaluation | Calibrate and validate with representative instruments and data. |
+| REL-02 | Reliability | Recovery is stateless and immediately eligible when gates permit it; sustained recovery, hysteresis and recalibration are not implemented. | P2 | Open | Step 27 | Evaluate recovery trajectories without counting repeated polling as new evidence. |
+
 HEALTH-05 (P1, resolved within Step 22.8 scope): Causal source/decision timing, age consistency, modality freshness, per-modality isolation and bounded latest-measurement caching have targeted regression coverage. The full suite and `pip check` pass. Synthetic 1080p RGB / 640x512 thermal / 16 kHz audio monitoring took 6.855 ms median for new measurements and 0.128 ms for repeated polls. This is not a real-time guarantee. Exact new-frame hashing remains costly, IDs must identify immutable measurements, and sampled quality metrics and static-scene ambiguity remain open under HEALTH-01/02. Sustained recovery and reliability ramp-up remain for Step 27.
 
 | Issue ID | Subsystem | Description | Priority | Status | Planned resolution milestone | Verification |

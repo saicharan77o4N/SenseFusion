@@ -10,7 +10,7 @@ from types import SimpleNamespace
 import numpy as np
 
 from src.acquisition.audio_sensor import AudioSelection, AudioSensor
-from src.sensor_health import SensorHealthMonitor
+from src.sensor_health import SensorHealthMonitor, ReliabilityScorer, ReliabilityReport
 from .rgb_detector import RGBDetector
 from .fire_detector import FireDetector
 from .thermal_detector import ThermalDetector
@@ -38,6 +38,7 @@ class PerceptionObservation:
     limitations: tuple = ('Playback alignment is estimated, not verified capture synchronization',
                           'Environmental and audio streams may be simulated',
                           'Missing evidence does not establish absence of a hazard')
+    reliability: object = None
 
 
 class PerceptionPipeline:
@@ -50,7 +51,7 @@ class PerceptionPipeline:
     pair a slightly later frame within tolerance, so the decision timestamp is
     the latest adjusted frame time, not necessarily its grouping timestamp.
     """
-    def __init__(self, mission, config_path=None, *, detectors=None, ast_audio=None, speech_audio=None, health_monitor=None):
+    def __init__(self, mission, config_path=None, *, detectors=None, ast_audio=None, speech_audio=None, health_monitor=None, reliability_scorer=None):
         root = Path(__file__).resolve().parents[2]
         path = Path(config_path) if config_path else root / 'config/perception_pipeline.json'
         cfg = json.loads(path.read_text(encoding='utf-8'))
@@ -73,10 +74,13 @@ class PerceptionPipeline:
                 if health_config.pop('schema_version', None) != 1 or not isinstance(health_config.pop('description', None), str):
                     raise ValueError('Unsupported sensor health configuration')
                 health_monitor = SensorHealthMonitor.from_mapping(health_config)
+            if reliability_scorer is None:
+                reliability_scorer = ReliabilityScorer.from_file()
         except BaseException:
             mission.close()
             raise
         self.health_monitor = health_monitor
+        self.reliability_scorer = reliability_scorer
         self._last_yam = None; self._future = None; self._future_time = None
         self._executor = None; self._ast_audio = ast_audio; self._speech_audio = speech_audio
         self._reader_errors = {}; self.final_speech_result = None
@@ -252,7 +256,11 @@ class PerceptionPipeline:
                 health = self.health_monitor.assess_mission(mission, now, results, thermal_offset=offset, max_ages=maximums)
             except Exception:
                 health = None
-            return PerceptionObservation(now, mission, results, health)
+            try:
+                reliability = self.reliability_scorer.assess(health, now)
+            except Exception as exc:
+                reliability = ReliabilityReport(now, (), (f'reliability_assessment_error: {type(exc).__name__}: {exc}',))
+            return PerceptionObservation(now, mission, results, health, reliability=reliability)
         except BaseException:
             self.close(); raise
 

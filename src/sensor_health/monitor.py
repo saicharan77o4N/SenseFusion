@@ -115,10 +115,11 @@ class SensorHealthMonitor:
 
     def _base(self, sensor_id, modality, value, timestamp, now, age, provenance):
         upstream = self._freshness_settings.get(modality, (None, None))[1]
-        available = value is not None and upstream != 'unavailable'
+        available = value is not None and upstream not in ('unavailable', 'invalid', 'failed', 'error')
+        upstream_state = {'invalid': HealthState.INVALID, 'failed': HealthState.FAILED, 'error': HealthState.FAILED}.get(upstream)
         yield self._observation(sensor_id, modality, HealthDomain.PHYSICAL_SENSOR, HealthAspect.AVAILABILITY,
-                                HealthState.HEALTHY if available else HealthState.UNAVAILABLE, now, age, provenance,
-                                "sample_present" if available else "sample_missing")
+                                upstream_state or (HealthState.HEALTHY if available else HealthState.UNAVAILABLE), now, age, provenance,
+                                ('upstream_' + upstream) if upstream_state else ("sample_present" if available else "sample_missing"))
         if not available:
             yield self._observation(sensor_id, modality, HealthDomain.PHYSICAL_SENSOR, HealthAspect.FRESHNESS,
                                     HealthState.UNKNOWN, now, age, provenance, "no_measurement_timestamp")

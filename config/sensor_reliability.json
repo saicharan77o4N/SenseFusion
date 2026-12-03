@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "description": "Provisional engineering trust weights, not calibrated probabilities or certified sensor health.",
+  "weights": {
+    "rgb": {"quality": 0.4, "stability": 0.2},
+    "thermal": {"quality": 0.4, "stability": 0.2},
+    "audio": {"quality": 0.4, "stability": 0.2},
+    "gas": {"quality": 0.0, "stability": 0.0},
+    "temperature": {"quality": 0.0, "stability": 0.0}
+  }
+}
