@@ -285,6 +285,15 @@ PIPE-01 remains open: bounded scheduling can still omit speech windows. PIPE-02 
 
 ## Step 26 missing-sensor findings
 
+## Step 30 LiDAR odometry findings
+
+| Issue ID | Subsystem | Description | Priority | Status | Planned resolution milestone | Verification |
+|---|---|---|---|---|---|---|
+| LODOM-01 | LiDAR odometry | Reference poses describe RS_C1; the required reference-to-LiDAR transform and conventions are not established, so reference trajectory error and drift are not measured. | P1 | Open | Calibration validation | Verify frame transforms and timestamps before independent trajectory comparison. |
+| LODOM-02 | LiDAR odometry | Scan-to-scan ICP thresholds and reciprocal consistency are provisional; repetitive geometry, uncorrected scan motion and degenerate scenes can yield misleading registration. | P1 | Open | Independent trajectory validation | Evaluate diverse labeled recordings and motion compensation. |
+| LODOM-03 | LiDAR odometry | Gaps or rejection begin separate local segments with unknown relative alignment; no loop closure or global localization exists. | P1 | Open | Future navigation integration | Evaluate explicit relocalization without silently bridging outages. |
+| LODOM-04 | LiDAR odometry | Identical scans at advancing timestamps could be accepted as zero motion, and repeated polling could advertise continuity without a new registration. | P1 | Resolved in focused Step 30 correction | Regression and controlled replay | Health stability warnings or repeated content now yield ambiguous motion and break continuity; 20 frozen observations were rejected in the separate recorded-scan replay. All 257 unit tests and `pip check` passed. Real stationary scenes remain indistinguishable from frozen content. |
+
 ## Step 29 navigation health findings
 
 | Issue ID | Subsystem | Description | Priority | Status | Planned resolution milestone | Verification |

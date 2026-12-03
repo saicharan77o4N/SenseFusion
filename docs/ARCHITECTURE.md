@@ -71,6 +71,12 @@ Automatic video alignment computes grayscale, edge, and optical-flow motion feat
 
 ## Navigation experiment
 
+### LiDAR relative odometry
+
+`LidarOdometryPipeline` optionally wraps monitored navigation observations. It removes invalid/zero XYZ points, downsamples, and registers each eligible new scan against the previous usable scan with configurable point-to-point or point-to-plane ICP. `T_previous_current` maps current points into the previous scan frame, and `T_segment_current = T_segment_previous @ T_previous_current`. Results retain health reliability separately from registration quality. Missing, stale, revised, out-of-order, geometrically insufficient or rejected scans break continuity; the next usable scan begins an independent identity segment. No GPS, IMU motion or reference pose is read. See [LIDAR_ODOMETRY_EVALUATION.md](LIDAR_ODOMETRY_EVALUATION.md) and `config/lidar_odometry.json`.
+
+Advancing timestamps with repeated scan content or a degraded temporal-stability assessment produce an ambiguous-motion rejection and break the local segment; a stationary scene may produce the same warning. Repeated polling is not a new registration and does not advertise continuity.
+
 ### Navigation stream health
 
 `NavigationHealthPipeline` optionally wraps the existing navigation acquisition pipeline, with `NavigationFailureInjector` applied before health assessment when explicitly supplied. The monitor never opens reference poses or failure schedules. It retains exact integer nanosecond source and decision timestamps and reports independent GPS, LiDAR and IMU availability, freshness, validity, quality, temporal stability and provisional reliability. GPS is a reference-derived simulated Cartesian stream; its coordinate frame is not assumed aligned with LiDAR or IMU. Its acquisition contract has no physical ID, so `config/navigation_health.json` supplies a stable ID. An unexpected GPS position speed is a quality warning, not proof of failure; no GNSS satellite or dilution metadata is invented.

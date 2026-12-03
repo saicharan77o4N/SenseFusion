@@ -1,0 +1,590 @@
+{
+  "dataset": "Newer College 2020 Ouster OS1-64 short experiment, 100 scans",
+  "acquisition_and_health": {
+    "wall_seconds": 3.7155246999973315,
+    "observation_ms": {
+      "n": 100,
+      "median": 25.0142,
+      "p95": 30.281184999999997
+    }
+  },
+  "reference": "Stereo RS_C1 to LiDAR transform and conventions unverified; reference trajectory is not read and drift is not measured.",
+  "tuning": [
+    {
+      "configuration": {
+        "schema_version": 1,
+        "method": "point_to_point",
+        "voxel_size_m": 0.3,
+        "max_correspondence_m": 0.8,
+        "min_points": 100,
+        "min_geometry_variance_m2": 0.01,
+        "normal_radius_m": 1.0,
+        "normal_max_neighbors": 30,
+        "max_iterations": 20,
+        "min_fitness": 0.25,
+        "max_rmse_m": 0.6,
+        "max_translation_m": 3.0,
+        "max_rotation_rad": 0.6,
+        "max_interval_ns": 300000000
+      },
+      "observations": 20,
+      "statuses": {
+        "initialized": 1,
+        "reason:new_local_segment": 1,
+        "accepted": 19
+      },
+      "preprocessing_ms": {
+        "n": 20,
+        "median": 8.594899999999999,
+        "p95": 12.49454
+      },
+      "registration_ms": {
+        "n": 19,
+        "median": 10.0511,
+        "p95": 18.335079999999998
+      },
+      "processing_ms": {
+        "n": 20,
+        "median": 25.53445,
+        "p95": 53.79876
+      },
+      "fitness": {
+        "n": 19,
+        "median": 0.998603785293205,
+        "p95": 0.9989313389634895
+      },
+      "rmse_m": {
+        "n": 19,
+        "median": 0.11089702807264402,
+        "p95": 0.11719998503057596
+      },
+      "inverse_consistency": [
+        {
+          "translation_m": 0.0013560172547291477,
+          "rotation_rad": 5.555395112311379e-05
+        },
+        {
+          "translation_m": 0.0030356046880274986,
+          "rotation_rad": 0.00011507770769430901
+        },
+        {
+          "translation_m": 0.0019020321974765487,
+          "rotation_rad": 5.370775403513681e-05
+        },
+        {
+          "translation_m": 0.0033711176924830326,
+          "rotation_rad": 6.335854586345918e-05
+        },
+        {
+          "translation_m": 0.003644788483685002,
+          "rotation_rad": 9.936239544353523e-05
+        }
+      ],
+      "trajectory": []
+    },
+    {
+      "configuration": {
+        "schema_version": 1,
+        "method": "point_to_point",
+        "voxel_size_m": 0.3,
+        "max_correspondence_m": 1.5,
+        "min_points": 100,
+        "min_geometry_variance_m2": 0.01,
+        "normal_radius_m": 1.0,
+        "normal_max_neighbors": 30,
+        "max_iterations": 20,
+        "min_fitness": 0.25,
+        "max_rmse_m": 0.6,
+        "max_translation_m": 3.0,
+        "max_rotation_rad": 0.6,
+        "max_interval_ns": 300000000
+      },
+      "observations": 20,
+      "statuses": {
+        "initialized": 1,
+        "reason:new_local_segment": 1,
+        "accepted": 19
+      },
+      "preprocessing_ms": {
+        "n": 20,
+        "median": 8.64815,
+        "p95": 15.77591
+      },
+      "registration_ms": {
+        "n": 19,
+        "median": 10.0458,
+        "p95": 19.824129999999997
+      },
+      "processing_ms": {
+        "n": 20,
+        "median": 26.05805,
+        "p95": 40.567965
+      },
+      "fitness": {
+        "n": 19,
+        "median": 0.9993839519482519,
+        "p95": 1.0
+      },
+      "rmse_m": {
+        "n": 19,
+        "median": 0.11617333479892482,
+        "p95": 0.12104085043240455
+      },
+      "inverse_consistency": [
+        {
+          "translation_m": 0.0010579338254415086,
+          "rotation_rad": 7.126938929836066e-05
+        },
+        {
+          "translation_m": 0.0033195600378631614,
+          "rotation_rad": 9.191892376365178e-05
+        },
+        {
+          "translation_m": 0.001885036465104926,
+          "rotation_rad": 8.38834502032161e-05
+        },
+        {
+          "translation_m": 0.002328422327938081,
+          "rotation_rad": 5.66307098952994e-05
+        },
+        {
+          "translation_m": 0.0034949522595108034,
+          "rotation_rad": 9.364184680966714e-05
+        }
+      ],
+      "trajectory": []
+    },
+    {
+      "configuration": {
+        "schema_version": 1,
+        "method": "point_to_point",
+        "voxel_size_m": 0.5,
+        "max_correspondence_m": 0.8,
+        "min_points": 100,
+        "min_geometry_variance_m2": 0.01,
+        "normal_radius_m": 1.0,
+        "normal_max_neighbors": 30,
+        "max_iterations": 20,
+        "min_fitness": 0.25,
+        "max_rmse_m": 0.6,
+        "max_translation_m": 3.0,
+        "max_rotation_rad": 0.6,
+        "max_interval_ns": 300000000
+      },
+      "observations": 20,
+      "statuses": {
+        "initialized": 1,
+        "reason:new_local_segment": 1,
+        "accepted": 19
+      },
+      "preprocessing_ms": {
+        "n": 20,
+        "median": 8.00435,
+        "p95": 9.019115000000001
+      },
+      "registration_ms": {
+        "n": 19,
+        "median": 10.2074,
+        "p95": 17.428329999999995
+      },
+      "processing_ms": {
+        "n": 20,
+        "median": 25.916249999999998,
+        "p95": 33.119345
+      },
+      "fitness": {
+        "n": 19,
+        "median": 0.9978986691571329,
+        "p95": 0.9984559995077181
+      },
+      "rmse_m": {
+        "n": 19,
+        "median": 0.16624848180690247,
+        "p95": 0.18906469162666786
+      },
+      "inverse_consistency": [
+        {
+          "translation_m": 0.0023050364479025587,
+          "rotation_rad": 0.00022934734739063522
+        },
+        {
+          "translation_m": 0.00850609493039699,
+          "rotation_rad": 0.00031067817936853396
+        },
+        {
+          "translation_m": 0.0041932238670808605,
+          "rotation_rad": 0.00010920537793517065
+        },
+        {
+          "translation_m": 0.0076214141582405725,
+          "rotation_rad": 0.00019984050365958941
+        },
+        {
+          "translation_m": 0.0020009739939642847,
+          "rotation_rad": 7.904458850513653e-05
+        }
+      ],
+      "trajectory": []
+    },
+    {
+      "configuration": {
+        "schema_version": 1,
+        "method": "point_to_point",
+        "voxel_size_m": 0.5,
+        "max_correspondence_m": 1.5,
+        "min_points": 100,
+        "min_geometry_variance_m2": 0.01,
+        "normal_radius_m": 1.0,
+        "normal_max_neighbors": 30,
+        "max_iterations": 20,
+        "min_fitness": 0.25,
+        "max_rmse_m": 0.6,
+        "max_translation_m": 3.0,
+        "max_rotation_rad": 0.6,
+        "max_interval_ns": 300000000
+      },
+      "observations": 20,
+      "statuses": {
+        "initialized": 1,
+        "reason:new_local_segment": 1,
+        "accepted": 19
+      },
+      "preprocessing_ms": {
+        "n": 20,
+        "median": 7.37435,
+        "p95": 8.882190000000001
+      },
+      "registration_ms": {
+        "n": 19,
+        "median": 8.6423,
+        "p95": 14.960129999999992
+      },
+      "processing_ms": {
+        "n": 20,
+        "median": 22.28915,
+        "p95": 26.123540000000002
+      },
+      "fitness": {
+        "n": 19,
+        "median": 0.999090702432371,
+        "p95": 1.0
+      },
+      "rmse_m": {
+        "n": 19,
+        "median": 0.16961801304450128,
+        "p95": 0.19442771716471954
+      },
+      "inverse_consistency": [
+        {
+          "translation_m": 0.0027147499941609504,
+          "rotation_rad": 0.0002496475447300166
+        },
+        {
+          "translation_m": 0.008315709328498977,
+          "rotation_rad": 0.0003233247212270266
+        },
+        {
+          "translation_m": 0.00396198303365503,
+          "rotation_rad": 0.00010309280689009135
+        },
+        {
+          "translation_m": 0.006144636501074435,
+          "rotation_rad": 0.00015009489003930103
+        },
+        {
+          "translation_m": 0.0029905591798297703,
+          "rotation_rad": 7.970318414256432e-05
+        }
+      ],
+      "trajectory": []
+    },
+    {
+      "configuration": {
+        "schema_version": 1,
+        "method": "point_to_plane",
+        "voxel_size_m": 0.3,
+        "max_correspondence_m": 0.8,
+        "min_points": 100,
+        "min_geometry_variance_m2": 0.01,
+        "normal_radius_m": 1.0,
+        "normal_max_neighbors": 30,
+        "max_iterations": 20,
+        "min_fitness": 0.25,
+        "max_rmse_m": 0.6,
+        "max_translation_m": 3.0,
+        "max_rotation_rad": 0.6,
+        "max_interval_ns": 300000000
+      },
+      "observations": 20,
+      "statuses": {
+        "initialized": 1,
+        "reason:new_local_segment": 1,
+        "accepted": 19
+      },
+      "preprocessing_ms": {
+        "n": 20,
+        "median": 15.1957,
+        "p95": 20.315500000000032
+      },
+      "registration_ms": {
+        "n": 19,
+        "median": 8.9381,
+        "p95": 11.879869999999999
+      },
+      "processing_ms": {
+        "n": 20,
+        "median": 31.0638,
+        "p95": 46.73610000000002
+      },
+      "fitness": {
+        "n": 19,
+        "median": 0.998603785293205,
+        "p95": 0.9989469104365508
+      },
+      "rmse_m": {
+        "n": 19,
+        "median": 0.11116965586082292,
+        "p95": 0.11847491771250565
+      },
+      "inverse_consistency": [
+        {
+          "translation_m": 0.006597889707070527,
+          "rotation_rad": 0.00045422524534575114
+        },
+        {
+          "translation_m": 0.008274606945971479,
+          "rotation_rad": 0.000611792462992407
+        },
+        {
+          "translation_m": 0.00382201851969232,
+          "rotation_rad": 0.00044159111835825323
+        },
+        {
+          "translation_m": 0.006135082810074135,
+          "rotation_rad": 0.00017105736204151297
+        },
+        {
+          "translation_m": 0.004919331692327678,
+          "rotation_rad": 0.0002633959271458091
+        }
+      ],
+      "trajectory": []
+    },
+    {
+      "configuration": {
+        "schema_version": 1,
+        "method": "point_to_plane",
+        "voxel_size_m": 0.3,
+        "max_correspondence_m": 1.5,
+        "min_points": 100,
+        "min_geometry_variance_m2": 0.01,
+        "normal_radius_m": 1.0,
+        "normal_max_neighbors": 30,
+        "max_iterations": 20,
+        "min_fitness": 0.25,
+        "max_rmse_m": 0.6,
+        "max_translation_m": 3.0,
+        "max_rotation_rad": 0.6,
+        "max_interval_ns": 300000000
+      },
+      "observations": 20,
+      "statuses": {
+        "initialized": 1,
+        "reason:new_local_segment": 1,
+        "accepted": 19
+      },
+      "preprocessing_ms": {
+        "n": 20,
+        "median": 15.6353,
+        "p95": 19.067725
+      },
+      "registration_ms": {
+        "n": 19,
+        "median": 9.3848,
+        "p95": 13.77541999999998
+      },
+      "processing_ms": {
+        "n": 20,
+        "median": 32.33985,
+        "p95": 41.320625
+      },
+      "fitness": {
+        "n": 19,
+        "median": 0.9993839519482519,
+        "p95": 1.0
+      },
+      "rmse_m": {
+        "n": 19,
+        "median": 0.11668481123872751,
+        "p95": 0.12201173009403503
+      },
+      "inverse_consistency": [
+        {
+          "translation_m": 0.012015685575931056,
+          "rotation_rad": 0.0008764040034015571
+        },
+        {
+          "translation_m": 0.010846071656754195,
+          "rotation_rad": 0.0005980371001372432
+        },
+        {
+          "translation_m": 0.008255304367681937,
+          "rotation_rad": 0.0005551383854345737
+        },
+        {
+          "translation_m": 0.00533221264247189,
+          "rotation_rad": 0.00027146604034752403
+        },
+        {
+          "translation_m": 0.007512017496614504,
+          "rotation_rad": 0.0004167806979726451
+        }
+      ],
+      "trajectory": []
+    },
+    {
+      "configuration": {
+        "schema_version": 1,
+        "method": "point_to_plane",
+        "voxel_size_m": 0.5,
+        "max_correspondence_m": 0.8,
+        "min_points": 100,
+        "min_geometry_variance_m2": 0.01,
+        "normal_radius_m": 1.0,
+        "normal_max_neighbors": 30,
+        "max_iterations": 20,
+        "min_fitness": 0.25,
+        "max_rmse_m": 0.6,
+        "max_translation_m": 3.0,
+        "max_rotation_rad": 0.6,
+        "max_interval_ns": 300000000
+      },
+      "observations": 20,
+      "statuses": {
+        "initialized": 1,
+        "reason:new_local_segment": 1,
+        "accepted": 19
+      },
+      "preprocessing_ms": {
+        "n": 20,
+        "median": 12.12115,
+        "p95": 14.50914
+      },
+      "registration_ms": {
+        "n": 19,
+        "median": 6.2256,
+        "p95": 15.41738
+      },
+      "processing_ms": {
+        "n": 20,
+        "median": 24.9113,
+        "p95": 38.85251
+      },
+      "fitness": {
+        "n": 19,
+        "median": 0.9978986691571329,
+        "p95": 0.9984559995077181
+      },
+      "rmse_m": {
+        "n": 19,
+        "median": 0.16807597077204295,
+        "p95": 0.19122558963835218
+      },
+      "inverse_consistency": [
+        {
+          "translation_m": 0.008410238169614897,
+          "rotation_rad": 0.0005695263161497745
+        },
+        {
+          "translation_m": 0.011935922095702253,
+          "rotation_rad": 0.0005539944312449895
+        },
+        {
+          "translation_m": 0.005194966681310062,
+          "rotation_rad": 0.0006285405310488213
+        },
+        {
+          "translation_m": 0.013880931055630904,
+          "rotation_rad": 0.00042648902859042967
+        },
+        {
+          "translation_m": 0.011838189632315484,
+          "rotation_rad": 0.0007746482945071633
+        }
+      ],
+      "trajectory": []
+    },
+    {
+      "configuration": {
+        "schema_version": 1,
+        "method": "point_to_plane",
+        "voxel_size_m": 0.5,
+        "max_correspondence_m": 1.5,
+        "min_points": 100,
+        "min_geometry_variance_m2": 0.01,
+        "normal_radius_m": 1.0,
+        "normal_max_neighbors": 30,
+        "max_iterations": 20,
+        "min_fitness": 0.25,
+        "max_rmse_m": 0.6,
+        "max_translation_m": 3.0,
+        "max_rotation_rad": 0.6,
+        "max_interval_ns": 300000000
+      },
+      "observations": 20,
+      "statuses": {
+        "initialized": 1,
+        "reason:new_local_segment": 1,
+        "accepted": 19
+      },
+      "preprocessing_ms": {
+        "n": 20,
+        "median": 12.83775,
+        "p95": 13.825985
+      },
+      "registration_ms": {
+        "n": 19,
+        "median": 6.1984,
+        "p95": 10.764889999999992
+      },
+      "processing_ms": {
+        "n": 20,
+        "median": 26.1553,
+        "p95": 37.894450000000006
+      },
+      "fitness": {
+        "n": 19,
+        "median": 0.999090702432371,
+        "p95": 1.0
+      },
+      "rmse_m": {
+        "n": 19,
+        "median": 0.17078100853244763,
+        "p95": 0.19660036456009677
+      },
+      "inverse_consistency": [
+        {
+          "translation_m": 0.015320930773919451,
+          "rotation_rad": 0.001068482125050359
+        },
+        {
+          "translation_m": 0.013156745586486369,
+          "rotation_rad": 0.0007412726997528248
+        },
+        {
+          "translation_m": 0.011389406964452752,
+          "rotation_rad": 0.0008835273971978647
+        },
+        {
+          "translation_m": 0.01256860990045566,
+          "rotation_rad": 0.0005191548840262351
+        },
+        {
+          "translation_m": 0.015781356452908197,
+          "rotation_rad": 0.0007807528950813864
+        }
+      ],
+      "trajectory": []
+    }
+  ]
+}
