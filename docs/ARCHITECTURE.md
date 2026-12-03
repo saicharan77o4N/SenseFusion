@@ -44,6 +44,16 @@ Automatic video alignment computes grayscale, edge, and optical-flow motion feat
 ## Ownership and limitations
 
 Pipelines own their child readers and release them on close, exhaustion, initialization failure, or runtime failure. Use `with` or call `close()`. LiDAR, IMU, GPS, numeric and audio inputs are streamed; manifest entries and one LiDAR scan or observation batch remain in memory. CSV data is validated as read, unless preflight scans it first. Missing files and malformed readings raise errors; no zero replacement or interpolation of live measurements is performed. Replay pacing uses a monotonic clock. The OpenCV preview implements its own pacing with replay pacing disabled.
+
+## Sensor health monitoring
+
+Step 22.8 checks finite, causal, nondecreasing decision and source timestamps, nonnegative consistent ages, frame indices and audio window metadata; invalid timing does not advance content history. Thermal timestamps use the applied playback offset. Acquisition freshness states and per-stream maximum ages take precedence over the monitor's fallback age. Assessments are isolated per modality. A single cached result per sensor/modality reuses quality statistics for the latest measurement ID while freshness is recalculated on every poll. The cache assumes acquisition measurement IDs identify immutable contents; callers must create a new ID for changed data. Recovery is held on repeated polling until a distinct measurement arrives; this is not a reliability ramp.
+
+Image quality statistics use a bounded 128-by-128 stride sample, which can miss small or periodic features and is sensitive to aliasing. Exact full-frame fingerprints on distinct frames avoid treating changes outside that sample as identical, at a measurable cost; identical frames in a static scene still do not establish hardware failure. Replay timestamp alignment is not verified physical synchronization.
+
+`src/sensor_health` adds independent typed observations for availability, freshness, validity, signal quality, temporal stability and AI execution. Each keeps a sensor ID, decision timestamp, measurement age, provenance, metrics and explicit reasons. `PerceptionPipeline` attaches a `SensorHealthReport` to every `PerceptionObservation`; it is observational and does not change model weights, thresholds, scheduling or fusion.
+
+RGB checks use provisional brightness, contrast and finite-difference blur proxies; thermal uses frame validity and contrast; audio checks finite mono samples, energy and clipping; gas and temperature check freshness, finite values and provisional ranges. Rolling content fingerprints have bounded causal history and only flag possible repeated frames/buffers as *data quality* degradation, never as physical failure. Quiet audio, repeated valid values, absent detections and skipped inference are explicitly not automatic failures. YAMNet, AST and Whisper are AI consumers of the one `audio` physical modality. GPS, LiDAR and IMU are intentionally left as extensible modality interfaces pending navigation integration. These statistics cannot reliably diagnose smoke, hardware failure, or real-world sensor health.
 # Optional staged speech cues
 
 ## Streaming multimodal perception

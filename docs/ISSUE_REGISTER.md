@@ -276,3 +276,14 @@ Step 21 verification: the complete 5,568-observation replay reported 927 person,
 | PIPE-09 | Cleanup and metrics | A failing close could prevent other resource cleanup; benchmark matches, episodes and model calls were not distinguished. | P2 | Resolved | Step 21 review | Cleanup attempts every resource and reports errors; benchmark counts matches, episode IDs and completed inference separately. |
 
 PIPE-01 remains open: bounded scheduling can still omit speech windows. PIPE-02 remains open: adjusted playback timestamps are not verified capture timestamps. The final speech result must be consumed after end of stream; it is not an earlier mission decision.
+
+## Step 22 sensor-health limitations
+
+HEALTH-05 (P1, resolved within Step 22.8 scope): Causal source/decision timing, age consistency, modality freshness, per-modality isolation and bounded latest-measurement caching have targeted regression coverage. The full suite and `pip check` pass. Synthetic 1080p RGB / 640x512 thermal / 16 kHz audio monitoring took 6.855 ms median for new measurements and 0.128 ms for repeated polls. This is not a real-time guarantee. Exact new-frame hashing remains costly, IDs must identify immutable measurements, and sampled quality metrics and static-scene ambiguity remain open under HEALTH-01/02. Sustained recovery and reliability ramp-up remain for Step 27.
+
+| Issue ID | Subsystem | Description | Priority | Status | Planned resolution milestone | Verification |
+|---|---|---|---|---|---|---|
+| HEALTH-01 | Sensor health | Brightness, contrast, blur, clipping, energy and repeated-buffer checks are provisional stream-quality indicators. They cannot reliably identify smoke, physical hardware faults, or real-world sensor health. | P1 | Open | Field validation | Compare against instrumented failures and independently labeled operating conditions. |
+| HEALTH-02 | Sensor health | Frozen-content warnings can arise from valid static scenes, replay artifacts or intentionally repeated data; they are reported only as data-quality degradation. | P2 | Open | Navigation and field integration | Validate temporal criteria by modality and acquisition cadence. |
+| HEALTH-03 | Sensor health | Plausible gas/temperature ranges and freshness thresholds are configurable demonstration bounds, not calibration, exposure limits or safety policy. | P1 | Open | Sensor validation | Set bounds from sensor specifications and verified deployment context. |
+| HEALTH-04 | Sensor health | GPS, LiDAR and IMU health adapters are reserved for navigation integration and are not implemented in this step. | P2 | Open | Navigation integration | Define modality-specific validity, rate and frame-consistency checks. |

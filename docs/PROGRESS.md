@@ -59,6 +59,12 @@ Documentation, dependency inventory, the relocated ESC-50 preparation script and
 
 ## Step 21 streaming perception
 
+## Day 3, Step 22: sensor health monitoring
+
+Step 22.8 adds causal timing and acquisition-contract checks, stream-specific freshness, per-modality isolation, and bounded latest-measurement caching. In a synthetic 500-pair run with 1920x1080 RGB, 640x512 thermal and one-second 16 kHz audio, new observations took 6.855 ms median / 8.742 ms p95 and repeated polls 0.128 ms median / 0.247 ms p95 on this machine. All 133 tests and `pip check` passed. Full-frame hashing, static-scene ambiguity and non-operational thresholds remain limitations.
+
+Added a conservative, bounded-memory sensor-health layer for the existing mission and perception interfaces. It separately reports physical stream availability/freshness, data validity/quality/stability, and AI execution state without changing any detector behavior. Thresholds are provisional in `config/sensor_health.json`; `scripts/evaluate_sensor_health.py` measures its synthetic-observation overhead. It does not infer smoke, physical hardware failure, or real-world sensor health from simple signal statistics.
+
 The fire-mission coordinator composes the existing detectors and an optional bounded speech worker without changing their models or thresholds. A full 5,568-observation replay completed 185.75 seconds of video in 175.98 seconds including model loading (1.06×) on the test machine. FireWatch's 263 ms median inference is the main synchronous cost. One benchmark run does not guarantee real-time operation; delayed speech can become stale or be dropped. Separate staged demos remain simulated. All 108 unit tests and `pip check` passed. See `outputs/perception_pipeline/results.json` for the local benchmark and [ARCHITECTURE.md](ARCHITECTURE.md) for timestamp semantics.
 
 The Step 21 correctness review removed the AST peak-memory reset, isolated auxiliary readers, corrected scheduling and aggregate statuses, retained final speech results and separated gas/temperature timing. The repeat full replay took 188.56 seconds including model load for 185.75 seconds of mission time (0.985×); mission-wide CUDA peak allocation was 414,492,160 bytes. The final speech task was reported as skipped. All 120 tests and `pip check` passed. Bounded speech admission and unverified physical synchronization remain limitations.

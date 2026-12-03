@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "description": "Provisional stream-quality checks, not certified hardware diagnostics or scene understanding.",
+  "max_history": 16,
+  "stale_after_seconds": 2.0,
+  "rgb_brightness_min": 8.0,
+  "rgb_brightness_max": 247.0,
+  "rgb_contrast_min": 5.0,
+  "rgb_blur_variance_min": 8.0,
+  "thermal_contrast_min": 2.0,
+  "audio_clip_fraction_max": 0.02,
+  "audio_quiet_rms": 0.001,
+  "frozen_repeats": 3,
+  "gas_ranges": {"co_ppm": [0.0, 1000000.0], "h2s_ppm": [0.0, 1000000.0], "oxygen_percent": [0.0, 100.0]},
+  "temperature_range": [-273.15, 1000.0]
+}

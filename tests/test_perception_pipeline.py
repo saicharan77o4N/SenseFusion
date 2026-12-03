@@ -52,6 +52,8 @@ class PerceptionPipelineTests(unittest.TestCase):
             self.assertEqual(item.components['fire'].status,'success')
             self.assertEqual(item.components['thermal'].status,'unavailable')
             self.assertIsNone(item.components['environment'].source_timestamp_seconds)
+            self.assertEqual(item.health.timestamp_seconds, 1.01)
+            self.assertTrue(any(observation.sensor_id == 'person' for observation in item.health.observations))
             self.assertIsNone(p.read())
         self.assertTrue(mission.closed)
 
