@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "history_capacity": 16,
+  "minimum_samples": 3,
+  "max_horizon_seconds": 3.0,
+  "max_history_age_seconds": 10.0,
+  "max_inter_sample_gap_seconds": 2.0,
+  "method": "persistence",
+  "uncertainty_by_metric": {
+    "co_ppm": {"floor": 0.5, "growth_per_second": 0.3},
+    "h2s_ppm": {"floor": 0.1, "growth_per_second": 0.1},
+    "oxygen_percent": {"floor": 0.05, "growth_per_second": 0.05},
+    "temperature_c": {"floor": 0.2, "growth_per_second": 0.15}
+  },
+  "cross_modal_max_age_seconds": 2.0,
+  "rule_strength": 0.5,
+  "cross_modal_rules": [
+    {"target":"human_presence", "observed_task":"person", "source_task":"distress", "semantics":["scream","phrase_cue"], "rule_id":"audio_distress_to_person", "only_when_unavailable":true},
+    {"target":"combustion_activity", "observed_task":"fire", "source_task":"fire", "semantics":["fire_crackle"], "rule_id":"crackle_to_combustion", "only_when_unavailable":false},
+    {"target":"thermal_hazard", "observed_task":"thermal_hazard", "source_task":"fire", "semantics":["fire"], "rule_id":"rgb_fire_to_thermal", "only_when_unavailable":true},
+    {"target":"combustion_environment", "observed_task":null, "source_task":"smoke", "semantics":["smoke"], "rule_id":"smoke_to_environment", "only_when_unavailable":false}
+  ],
+  "ranges": {"co_ppm": [0, 1000000], "h2s_ppm": [0, 1000000], "oxygen_percent": [0, 100], "temperature_c": [-273.15, 1000]}
+}

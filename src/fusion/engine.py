@@ -20,6 +20,7 @@ class _ExecutionRecord:
     timestamp: float
     score: float
     method: str = ''
+    eligible_metrics: tuple = ()
 
 
 DETECTOR_TASKS = {'person': {'person'}, 'fire': {'fire','smoke'}, 'thermal': {'thermal_hazard'},
@@ -121,14 +122,30 @@ class FusionEngine:
             if source_start is not None and source_end is not None and mission_start is not None:
                 duration_valid = (all(isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x) for x in (source_start, source_end, mission_start)) and
                     source_end >= source_start and math.isclose(source_end-source_start, stamp-mission_start, rel_tol=0, abs_tol=1e-6))
-            if detector == 'speech' and (source_start is None or source_end is None or mission_start is None):
+            if source_start is None or source_end is None or mission_start is None:
                 duration_valid = False
             return (isinstance(identity, str) and bool(identity) and isinstance(revision, str) and
                     evidence_id == identity and
                     ((detector == 'speech' and evidence_end is None) or
                      (isinstance(evidence_end, (int,float)) and not isinstance(evidence_end, bool) and math.isfinite(evidence_end) and math.isclose(stamp, evidence_end, rel_tol=0, abs_tol=1e-6))) and duration_valid)
         reading = getattr(obs.mission.environment, modality, None)
-        return reading is not None and stamp == getattr(reading, 'timestamp_seconds', None)
+        return (reading is not None and isinstance(getattr(component,'evidence',None), dict) and
+                stamp == getattr(reading, 'timestamp_seconds', None))
+
+    def _eligible_execution_metrics(self, obs, modality, sensor, component):
+        names = ('co_ppm','h2s_ppm','oxygen_percent') if modality == 'gas' else ('temperature_c',)
+        reading = getattr(obs.mission.environment, modality, None)
+        values = getattr(reading, 'measurements', {})
+        accepted = []
+        for name in names:
+            reliability = self._reliability(obs, modality, sensor, name if modality == 'gas' else None)
+            metric = component.evidence.get(name)
+            if (reliability is not None and reliability.eligibility == Eligibility.ELIGIBLE and metric is not None and
+                    getattr(metric,'state',None) == 'current' and getattr(metric,'sensor_id',None) == sensor and
+                    getattr(metric,'timestamp_seconds',None) == getattr(reading,'timestamp_seconds',None) and
+                    getattr(metric,'measurement',None) == values.get(name)):
+                accepted.append(name)
+        return tuple(accepted)
 
     @staticmethod
     def _sensor_id(obs, modality):
@@ -157,6 +174,13 @@ class FusionEngine:
         matches = [r for r in report.observations if r.domain == HealthDomain.AI_DETECTOR and r.sensor_id == name]
         if len(matches) != 1 or matches[0].eligibility != Eligibility.ELIGIBLE: return None
         return matches[0].score
+
+    def _input_eligible(self, obs, modality, sensor):
+        if not sensor: return False
+        metrics = ('co_ppm','h2s_ppm','oxygen_percent') if modality == 'gas' else (None,)
+        eligible = any((r is not None and r.eligibility == Eligibility.ELIGIBLE) for r in
+                       (self._reliability(obs, modality, sensor, metric) for metric in metrics))
+        return eligible and self._usability(obs, modality)[0]
 
     def _usability(self, obs, modality):
         if modality not in ('rgb','thermal'): return True, ''
@@ -271,16 +295,20 @@ class FusionEngine:
             elif status in ('success','current', 'partial', 'no_speech'):
                 self._clear(detector=detector, keep_execution=True)
                 score = self._execution(obs, detector)
-                if score is not None and self._valid_input(obs, detector, component):
-                    modality = DETECTOR_MODALITY[detector]
-                    sensor = self._sensor_id(obs, modality)
+                modality = DETECTOR_MODALITY[detector]
+                sensor = self._sensor_id(obs, modality)
+                if score is not None and self._valid_input(obs, detector, component) and self._input_eligible(obs, modality, sensor):
                     stamp = component.source_timestamp_seconds
                     identity = getattr(component,'measurement_id',None) or f'{sensor}|{stamp}'
                     revision = getattr(component,'content_revision',None) or ''
-                    if stamp > self._epoch_boundaries.get(modality, -math.inf) and now - stamp < self.config['max_age_seconds']:
+                    eligible_metrics = self._eligible_execution_metrics(obs,modality,sensor,component) if modality in ('gas','temperature') else ()
+                    if ((modality not in ('gas','temperature') or eligible_metrics) and
+                            stamp > self._epoch_boundaries.get(modality, -math.inf) and now - stamp < self.config['max_age_seconds']):
                         self.execution_cache[detector] = _ExecutionRecord(detector,modality,sensor,identity,revision,stamp,score,
-                            getattr(getattr(component,'evidence',None),'method',''))
+                            getattr(getattr(component,'evidence',None),'method',''),eligible_metrics)
                         self.execution_cache.move_to_end(detector)
+                    else:
+                        self.execution_cache.pop(detector, None)
                 else:
                     self.execution_cache.pop(detector, None)
             else:
@@ -321,7 +349,7 @@ class FusionEngine:
         # strongest score regardless of detector output order.
         candidates = {}
         for ev in fresh:
-            if not isinstance(ev, Evidence): continue
+            if not isinstance(ev, Evidence) or ev.origin != 'observed': continue
             key = (self._key(ev), ev.measurement_id, ev.content_revision)
             old = candidates.get(key)
             if old is None or (ev.model_score if ev.model_score is not None else -1) > (old.model_score if old.model_score is not None else -1):
@@ -329,7 +357,7 @@ class FusionEngine:
         fresh = list(candidates.values())
         accepted = set()
         for ev in fresh:
-            if not isinstance(ev,Evidence) or ev.task not in self.config['expected_modalities'] or ev.modality not in self.config['expected_modalities'][ev.task]: continue
+            if not isinstance(ev,Evidence) or ev.origin != 'observed' or ev.task not in self.config['expected_modalities'] or ev.modality not in self.config['expected_modalities'][ev.task]: continue
             if isinstance(ev.source_timestamp_seconds,bool) or not isinstance(ev.source_timestamp_seconds,(int,float)) or not math.isfinite(ev.source_timestamp_seconds) or ev.source_timestamp_seconds > now: continue
             if now - ev.source_timestamp_seconds >= self.config['max_age_seconds']: continue
             if ev.source_timestamp_seconds <= self._epoch_boundaries.get(ev.modality, -math.inf): continue
@@ -411,7 +439,8 @@ class FusionEngine:
                 usable, unusable_reason = self._usability(obs, modality)
                 names = {'person':('person',), 'fire':('fire','yamnet','ast'), 'smoke':('fire',), 'thermal_hazard':('thermal',), 'distress':('yamnet','ast','speech'), 'explosion_like':('yamnet','ast'), 'gas_co':('environment_gas',), 'gas_h2s':('environment_gas',), 'gas_oxygen':('environment_gas',), 'temperature_hazard':('environment_temperature',)}[task]
                 modality_names = [n for n in names if (modality == 'rgb' and n in ('person','fire')) or (modality == 'thermal' and n == 'thermal') or (modality == 'audio' and n in ('yamnet','ast','speech')) or (modality == 'gas' and n == 'environment_gas') or (modality == 'temperature' and n == 'environment_temperature')]
-                records = [self.execution_cache[n] for n in modality_names if n in self.execution_cache and self.execution_cache[n].sensor_id == sensor]
+                records = [self.execution_cache[n] for n in modality_names if n in self.execution_cache and self.execution_cache[n].sensor_id == sensor and
+                           (metric is None or metric in self.execution_cache[n].eligible_metrics)]
                 executions = [record.score * max(0., 1. - (now-record.timestamp)/self.config['max_age_seconds']) for record in records]
                 unverified_thermal = task == 'thermal_hazard' and not any(r.method == 'ordered_lut' for r in records)
                 if unverified_thermal:

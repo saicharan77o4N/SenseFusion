@@ -283,6 +283,18 @@ PIPE-01 remains open: bounded scheduling can still omit speech windows. PIPE-02 
 
 ## Step 25 fusion limitations
 
+## Step 26 missing-sensor findings
+
+| Issue ID | Subsystem | Description | Priority | Status | Planned resolution milestone | Verification |
+|---|---|---|---|---|---|
+| FUS-06 | Fusion execution cache | Successful executions on unavailable, invalid or unusable inputs could be cached and later counted as coverage after recovery without new inference, including a partially invalid gas stream. | P1 | Resolved in Step 26 scope | Step 26 regression | Execution admission checks current sensor eligibility and usability; gas records retain individual eligible metric identities. Blackout/recovery and partial-gas tests pass. |
+| MISS-01 | Reconstruction | Synthetic persistence/trend comparisons are small and not independent real-world validation. A sudden change during an outage can make persistence dangerously wrong; ranges are heuristic, not calibrated prediction intervals. | P1 | Open | Step 28 | Evaluate on independently recorded time series with realistic missingness and report error and coverage. |
+| MISS-02 | Cross-modal inference | Scream, staged phrase, fire-crackle, RGB fire and smoke cues are semantically ambiguous and do not confirm people, combustion, temperature, gas identity or location. | P1 | Open | Step 28 | Evaluate on independent labeled rescue-domain data; retain provenance and uncertainty. |
+| MISS-03 | Reconstruction | Abrupt changes, noisy two-point trends, long gaps and sensor replacement can defeat estimates; no sustained recovery, calibration or feedback policy is implemented. | P2 | Open | Step 27 | Assess recovery and prediction-versus-observation recalibration separately. |
+| MISS-04 | Reconstruction correctness | Old or discontinuous observations, undifferentiated uncertainty units, ambiguous direct states and conflict propagation needed additional safeguards. | P1 | Resolved in Step 26 correction scope | Focused review | Configurable history age and sample gaps, per-metric uncertainty, explicit direct states and conflict abstention have deterministic regressions. Real-world calibration remains open under MISS-01/03. |
+| FUS-07 | Fusion correctness | An inferred-origin candidate could suppress an observed candidate during deduplication before being rejected. | P1 | Resolved in Step 26 correction scope | Focused review | Inferred-origin inputs are removed before candidate deduplication; regression verifies observed evidence survives. |
+| DET-REV-01 | Detector input revision | RGB throttling and YAMNet, AST and Whisper duplicate checks do not force reinference merely because content revision changes under the same physical ID. Mocked-backend tests show skipped/repeated outputs do not return old detections, scores or cues; fusion invalidates incompatible cached evidence. | P1 | Open | Real-model failure-transition evaluation | Verify all real detector/reader combinations, asynchronous boundaries and recovery on representative recorded missions; do not assume revised inputs were freshly inferred. |
+
 | Issue ID | Subsystem | Description | Priority | Status | Planned resolution milestone | Verification |
 |---|---|---|---|---|---|---|
 | FUS-01 | Fusion | Fixed weights, linear freshness and simple per-modality maxima are provisional engineering heuristics, not calibrated probabilities or validated fusion accuracy. | P1 | Open | Step 28 | Compare with independent annotated multimodal recordings and baselines. |

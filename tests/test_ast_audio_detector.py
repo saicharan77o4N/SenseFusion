@@ -1,4 +1,5 @@
 import json
+from dataclasses import replace
 import unittest
 from unittest.mock import patch
 from pathlib import Path
@@ -42,6 +43,18 @@ class ASTTests(unittest.TestCase):
         self.assertEqual(self.detector.process(self.selection(samples=np.zeros(10,np.float32))).status,'invalid')
         with patch.object(Runner,'__call__',return_value=np.full(527,np.nan)):
             self.assertEqual(self.detector.process(self.selection()).status,'error')
+
+    def test_revised_same_window_is_repeated_without_old_scores(self):
+        selected=self.selection()
+        self.assertEqual(self.detector.process(selected).status,'success')
+        revised=replace(selected,window=replace(selected.window,content_revision='failure',samples=np.ones(16000,np.float32)))
+        result=self.detector.process(revised)
+        self.assertEqual(result.status,'repeated')
+        self.assertEqual(result.raw_scores,())
+        self.assertEqual(self.runner.calls,1)
+        self.assertEqual(self.detector.process(selected).status,'repeated')
+        fresh=replace(selected,window=replace(selected.window,window_id='next',start_timestamp=1.,end_timestamp=2.))
+        self.assertEqual(self.detector.process(fresh).status,'success')
 
 
 if __name__=='__main__': unittest.main()

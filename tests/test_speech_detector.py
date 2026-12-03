@@ -1,4 +1,5 @@
 import types
+from dataclasses import replace
 import unittest
 import numpy as np
 
@@ -39,6 +40,17 @@ class SpeechTests(unittest.TestCase):
         self.model.no_speech=.99
         r=self.detector.process(2,self.selection())
         self.assertFalse(r.possible_distress);self.assertFalse(r.segments[0].accepted)
+
+    def test_revision_of_same_window_returns_repeated_without_old_cue(self):
+        selected=self.selection()
+        self.assertTrue(self.detector.process(2,selected).possible_distress)
+        revised=replace(selected,window=replace(selected.window,content_revision='failure',samples=np.ones(32000,np.float32)))
+        result=self.detector.process(2,revised)
+        self.assertEqual(result.status,'repeated')
+        self.assertFalse(result.possible_distress)
+        self.assertEqual(self.model.calls,1)
+        self.assertEqual(self.detector.process(2,selected).status,'repeated')
+        self.assertEqual(self.detector.process(5,self.selection(5,ident='next'),speech_hint=True).status,'success')
     def test_negation_split_across_segments(self):
         def split(a,**kwargs):
             def segment(text,start,end):return types.SimpleNamespace(text=text,start=start,end=end,avg_logprob=-.2,no_speech_prob=.05,compression_ratio=1.)

@@ -1,6 +1,7 @@
 """Offline detector tests with a mocked model and no CUDA requirement."""
 
 import hashlib
+from dataclasses import replace
 import json
 import tempfile
 import unittest
@@ -67,6 +68,18 @@ class DetectorTests(unittest.TestCase):
             result = detector.infer(frame)
             self.assertEqual(result.status, "success")
             self.assertEqual(result.detections, ())
+
+    def test_revised_same_frame_is_throttled_without_old_detections(self):
+        with patch('src.perception.rgb_detector.YOLO',return_value=self.model), patch('src.perception.rgb_detector.torch.cuda.is_available',return_value=False):
+            detector=RGBDetector(self.path)
+            frame=SensorFrame('rgb',0,0.,np.ones((20,20,3),dtype=np.uint8))
+            self.assertEqual(detector.infer(frame).status,'success')
+            revised=replace(frame,frame=np.zeros_like(frame.frame),content_revision='failure')
+            result=detector.infer(revised)
+            self.assertEqual(result.status,'skipped')
+            self.assertEqual(result.detections,())
+            self.assertEqual(detector.infer(frame).status,'skipped')
+            self.assertEqual(detector.infer(replace(frame,frame_index=1,timestamp_seconds=.2)).status,'success')
 
     def test_checksum_and_cuda_policy(self):
         self.config["sha256"] = "0" * 64

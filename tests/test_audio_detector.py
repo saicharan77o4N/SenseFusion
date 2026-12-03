@@ -1,4 +1,5 @@
 import unittest
+from dataclasses import replace
 import numpy as np
 
 from src.acquisition.audio_sensor import AudioWindow, AudioSelection
@@ -58,6 +59,18 @@ class AudioDetectorTests(unittest.TestCase):
         self.assertEqual(self.detector.process(self.select(start=1)).status,'success')
         self.assertEqual(self.detector.process(self.select(ident='a',start=2)).status,'invalid')
         self.assertEqual(self.detector.process(self.select(ident='b',start=0)).status,'invalid')
+
+    def test_revised_same_window_does_not_reinfer_or_return_old_scores(self):
+        first=self.select()
+        self.assertEqual(self.detector.process(first).status,'success')
+        revised=replace(first,window=replace(first.window,content_revision='failure',samples=np.ones(16000,np.float32)))
+        result=self.detector.process(revised)
+        self.assertEqual(result.status,'repeated')
+        self.assertEqual(result.raw_scores,())
+        self.assertEqual(self.detector.interpreter.calls,1)
+        self.assertEqual(self.detector.process(first).status,'repeated')  # restoration, same ID
+        fresh=self.select(ident='b',start=1)
+        self.assertEqual(self.detector.process(fresh).status,'success')
 
 
 if __name__ == '__main__': unittest.main()

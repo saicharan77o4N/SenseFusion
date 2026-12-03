@@ -32,6 +32,7 @@ class Evidence:
     bbox_xyxy: Optional[Tuple[float, float, float, float]] = None
     measurement_status: Optional[str] = None
     measurement_age_seconds: Optional[float] = None
+    origin: str = 'observed'
 
 
 @dataclass(frozen=True)

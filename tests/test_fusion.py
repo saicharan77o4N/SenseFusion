@@ -164,6 +164,30 @@ class FusionTests(unittest.TestCase):
         self.assertIsNone(assessment(engine.assess(bad), 'person').support)
         recovered = item(1.75, status='skipped', revision='')
         self.assertIsNone(assessment(engine.assess(recovered), 'person').support)
+        self.assertEqual(assessment(engine.assess(recovered), 'person').coverage, 0.)
+
+    def test_unusable_success_never_becomes_cached_execution_after_recovery(self):
+        engine=FusionEngine()
+        black=item(1.,status='success',image=np.zeros((32,32,3),dtype=np.uint8))
+        self.assertEqual(assessment(engine.assess(black),'person').coverage,0.)
+        self.assertNotIn('person',engine.execution_cache)
+        recovered=item(1.5,status='skipped')
+        result=assessment(engine.assess(recovered),'person')
+        self.assertEqual(result.coverage,0.)
+        self.assertIsNone(result.support)
+        fresh=item(2.,status='success')
+        self.assertGreater(assessment(engine.assess(fresh),'person').coverage,0.)
+
+    def test_failure_epoch_rejects_old_success_until_fresh_input(self):
+        engine=FusionEngine()
+        engine.assess(item(1.))
+        recovered=item(1.5,status='success',epoch=1)
+        recovered.components['person']=replace(recovered.components['person'],source_timestamp_seconds=1.,measurement_id='rgb|10|1.0')
+        result=assessment(engine.assess(recovered),'person')
+        self.assertEqual(result.coverage,0.)
+        self.assertIsNone(result.support)
+        result=assessment(engine.assess(item(2.,status='success',epoch=1)),'person')
+        self.assertEqual(result.coverage,1.)
 
     def test_thermal_palette_and_informationless_gate(self):
         obs = item()
@@ -238,6 +262,26 @@ class FusionTests(unittest.TestCase):
         self.assertIn('unknown_health_factors', oxygen.uncertainty)
         self.assertIn('uncalibrated_support', h2s.uncertainty)
 
+    def test_invalid_metric_cannot_gain_cached_execution_coverage_on_recovery(self):
+        obs=item(1.)
+        gas=replace(obs.mission.environment.gas,measurements={'co_ppm':float('nan'),'h2s_ppm':10.,'oxygen_percent':21.})
+        env=replace(obs.mission.environment,gas=gas); mission=replace(obs.mission,environment=env)
+        result=EnvironmentDetector().process(env)
+        components=dict(obs.components)
+        components['environment']=ComponentResult('success',evidence=result)
+        components['environment_gas']=ComponentResult('partial',1.,evidence={k:result.metrics[k] for k in ('co_ppm','h2s_ppm','oxygen_percent')})
+        health=SensorHealthMonitor().assess_mission(mission,1.,components)
+        obs=replace(obs,mission=mission,components=components,health=health,reliability=ReliabilityScorer.from_file().assess(health))
+        engine=FusionEngine(); engine.assess(obs)
+        recovered=item(1.5)
+        recovered.components['environment']=ComponentResult('skipped')
+        recovered.components['environment_gas']=ComponentResult('skipped')
+        health=SensorHealthMonitor().assess_mission(recovered.mission,1.5,recovered.components)
+        recovered=replace(recovered,health=health,reliability=ReliabilityScorer.from_file().assess(health))
+        report=engine.assess(recovered)
+        self.assertEqual(assessment(report,'gas_co').coverage,0.)
+        self.assertAlmostEqual(assessment(report,'gas_h2s').coverage,.75)
+
     def test_invalid_environment_value_is_only_historical(self):
         obs = item()
         gas = replace(obs.mission.environment.gas, measurements={'co_ppm':1000001., 'h2s_ppm':10., 'oxygen_percent':21.})
@@ -298,14 +342,24 @@ class FusionTests(unittest.TestCase):
         self.assertIsNone(result.support)
         self.assertEqual(len(engine.history),0)
 
+    def test_inferred_candidate_cannot_shadow_observed_before_dedup(self):
+        obs=item()
+        inferred=Evidence('person','rgb','rgb','person',1.,.99,EvidencePolarity.POSITIVE,'rgb|10|1.0',
+            semantic='person',model_provenance={'model':'test'},sensor_provenance={},origin='inferred',
+            detection_id='0:1,1,10,10',bbox_xyxy=(1.,1.,10.,10.))
+        result=assessment(FusionEngine().assess(obs,[inferred]),'person')
+        self.assertAlmostEqual(result.support,.8)
+        self.assertEqual(len(result.contributions),1)
+        self.assertEqual(result.contributions[0].evidence.origin,'observed')
+
     def test_audio_models_share_single_modality_support(self):
         obs = item()
         def match(model, score):
             return SimpleNamespace(category='fire_crackle',model=model,score=score,mission_window_end_seconds=1.,window_id=model,
                 model_sha256='digest',label='Fire',provenance={'source':'simulated'})
         obs.components['acoustic'] = ComponentResult('success', evidence=SimpleNamespace(matches=(match('yamnet',.8),match('ast',.6))))
-        obs.components['yamnet'] = ComponentResult('success', 1., evidence=SimpleNamespace(window_id='yamnet',mission_end_seconds=1.), measurement_id='yamnet',content_revision='')
-        obs.components['ast'] = ComponentResult('success', 1., evidence=SimpleNamespace(window_id='ast',mission_end_seconds=1.), measurement_id='ast',content_revision='')
+        obs.components['yamnet'] = ComponentResult('success', 1., evidence=SimpleNamespace(window_id='yamnet',mission_end_seconds=1.,source_start_seconds=0.,source_end_seconds=1.), measurement_id='yamnet',content_revision='',source_start_timestamp_seconds=0.)
+        obs.components['ast'] = ComponentResult('success', 1., evidence=SimpleNamespace(window_id='ast',mission_end_seconds=1.,source_start_seconds=0.,source_end_seconds=1.), measurement_id='ast',content_revision='',source_start_timestamp_seconds=0.)
         health = SensorHealthMonitor().assess_mission(obs.mission, 1., obs.components)
         obs = replace(obs, health=health, reliability=ReliabilityScorer.from_file().assess(health))
         fire = assessment(FusionEngine().assess(obs), 'fire')
