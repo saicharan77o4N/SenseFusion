@@ -21,6 +21,7 @@ class AudioWindow:
     samples: np.ndarray
     provenance: Mapping[str, str]
     timeline_offset: float
+    content_revision: str = ""
 
     @property
     def mission_start_timestamp(self) -> float:

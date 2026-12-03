@@ -134,17 +134,15 @@ class SensorHealthMonitor:
                                     state, now, age, provenance, "measurement_stale" if state is HealthState.STALE else "measurement_fresh")
 
     def _frozen(self, key, data, measurement_id):
-        if measurement_id is not None and self._last_ids.get(key) == measurement_id:
-            history = self._fingerprints[key]
-            repeats = 0
-            for item in reversed(history):
-                if item != history[-1]: break
-                repeats += 1
-            return repeats >= self.thresholds.frozen_repeats, repeats
-        self._last_ids[key] = measurement_id
         digest = hashlib.sha256(np.ascontiguousarray(data).tobytes()).hexdigest()
         history = self._fingerprints[key]
-        history.append(digest)
+        if measurement_id is not None and self._last_ids.get(key) == measurement_id and history:
+            # A content revision replaces the same physical measurement in the
+            # rolling history; it must not count as a new frame or window.
+            history[-1] = digest
+        else:
+            history.append(digest)
+        self._last_ids[key] = measurement_id
         repeats = 0
         for item in reversed(history):
             if item != digest: break
@@ -175,11 +173,12 @@ class SensorHealthMonitor:
             return tuple(output)
         cache_key = (sensor_id, modality)
         cached = self._cache.get(cache_key)
-        if cached is not None and cached[0] == measurement_id:
+        cache_identity = (measurement_id, getattr(frame, 'content_revision', ''))
+        if cached is not None and cached[0] == cache_identity:
             bad, reasons, metrics, frozen, repeats = cached[1]
         else:
             bad, reasons, metrics, frozen, repeats = self._frame_statistics(data, modality, cache_key, measurement_id)
-            self._cache[cache_key] = (measurement_id, (bad, reasons, metrics, frozen, repeats))
+            self._cache[cache_key] = (cache_identity, (bad, reasons, metrics, frozen, repeats))
         output.append(self._observation(sensor_id, modality, HealthDomain.DATA_QUALITY, HealthAspect.SIGNAL_QUALITY,
             HealthState.DEGRADED if bad else HealthState.HEALTHY, now, age_seconds, provenance, *reasons, metrics=metrics))
         output.append(self._observation(sensor_id, modality, HealthDomain.DATA_QUALITY, HealthAspect.TEMPORAL_STABILITY,
@@ -223,7 +222,8 @@ class SensorHealthMonitor:
                  and math.isclose(window.end_timestamp + window.timeline_offset, window.mission_end_timestamp, rel_tol=0, abs_tol=1e-6))
         cache_key = (sensor_id, 'audio')
         cached = self._cache.get(cache_key)
-        if valid and (cached is None or cached[0] != measurement_id):
+        cache_identity = (measurement_id, getattr(window, 'content_revision', ''))
+        if valid and (cached is None or cached[0] != cache_identity):
             valid = bool(np.isfinite(samples).all() and np.all(np.abs(samples) <= 1))
         output.append(self._observation(sensor_id, "audio", HealthDomain.DATA_QUALITY, HealthAspect.VALIDITY,
             HealthState.HEALTHY if valid and timing_valid else (HealthState.UNAVAILABLE if samples is None else HealthState.INVALID), now, age_seconds, provenance,
@@ -233,13 +233,13 @@ class SensorHealthMonitor:
                 output.append(self._observation(sensor_id, "audio", HealthDomain.DATA_QUALITY, aspect,
                     HealthState.UNKNOWN, now, age_seconds, provenance, "not_assessed_without_valid_audio"))
             return tuple(output)
-        if cached is not None and cached[0] == measurement_id:
+        if cached is not None and cached[0] == cache_identity:
             rms, clipping, frozen, repeats = cached[1]
         else:
             clipping = float(np.mean(np.abs(samples) >= 0.999))
             rms = float(np.sqrt(np.mean(np.square(samples, dtype=np.float64))))
             frozen, repeats = self._frozen(cache_key, samples, measurement_id)
-            self._cache[cache_key] = (measurement_id, (rms, clipping, frozen, repeats))
+            self._cache[cache_key] = (cache_identity, (rms, clipping, frozen, repeats))
         bad = clipping > self.thresholds.audio_clip_fraction_max
         # Quiet is reported but deliberately remains healthy.
         output.append(self._observation(sensor_id, "audio", HealthDomain.DATA_QUALITY, HealthAspect.SIGNAL_QUALITY,

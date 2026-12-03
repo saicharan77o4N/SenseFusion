@@ -6,7 +6,7 @@
 |---|---|---|
 | 1 | Infrastructure and sensor acquisition | Acquisition foundation implemented |
 | 2 | Acquisition completion and AI perception | Acquisition, RGB detection and uncertainty-aware thermal display analysis implemented; fusion and validation remain planned |
-| 3 | Sensor health, adaptive fusion, failure injection and uncertainty | Planned |
+| 3 | Sensor health, adaptive fusion, failure injection and uncertainty | Health, provisional reliability and controlled playback injection implemented; fusion and uncertainty remain planned |
 | 4 | Navigation, mapping and rescue intelligence | Planned; recorded navigation acquisition exists |
 | 5 | Dashboard and system integration | Planned |
 | 6 | Evaluation, testing and presentation | Planned; acquisition unit tests exist |
@@ -60,6 +60,10 @@ Documentation, dependency inventory, the relocated ESC-50 preparation script and
 ## Step 21 streaming perception
 
 ## Day 3, Step 22: sensor health monitoring
+
+Step 24 adds optional deterministic mission failure injection with separate evaluation metadata, manual controls and shared microphone handling. A synthetic one-second-cadence experiment detected RGB/thermal frozen content after 2 seconds, audio clipping after 1 second and the other tested non-noise warnings at the first sampled failure observation. The stale warning uses the injected delivery state rather than independent detection. Injected audio noise was not flagged by current health checks. In one 500-observation run on 192x128 images and 16 kHz audio, RGB blur plus audio noise injection took 1.0765 ms median / 1.4441 ms p95, versus 0.0008 / 0.0013 ms for disabled-path direct access; this is transformation-only overhead, not end-to-end model latency. All 149 tests and `pip check` passed. Audio recovery can wait for a clean context window. See the issue register for limits.
+
+The final Step 24 correction adds revision-aware quality caching and records same-timestamp manual transitions. The revised seven-observation synthetic clean baseline produced no unexpected degradation warnings; the audio noise example remains unflagged. All 154 tests and `pip check` passed. The latest transformation-only blur/noise benchmark measured 0.9757 ms median / 1.4029 ms p95 on the same synthetic dimensions; the disabled direct-access reference was 0.0009 / 0.0019 ms.
 
 Step 23 adds stateless provisional reliability observations with hard current-evidence gates, independent gas metric outputs and separate detector execution scores. `scripts/evaluate_sensor_reliability.py` evaluates synthetic cases and scorer-only latency: 5,000 synthetic reports per scenario measured 0.1145 ms median / 0.1803 ms p95 healthy and 0.1183 ms / 0.1802 ms degraded on the test machine. All 141 unit tests and `pip check` passed. Scores are engineering weights rather than calibrated probabilities; recovery ramp-up and fusion are not implemented.
 

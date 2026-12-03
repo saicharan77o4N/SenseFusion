@@ -11,6 +11,8 @@ import numpy as np
 
 from src.perception.perception_pipeline import PerceptionPipeline
 from src.acquisition.audio_sensor import AudioSelection, AudioWindow
+from src.acquisition.failure_injection import FailureInjector, FailureInterval, FailureMode
+from tests.test_failure_injection import mission as synthetic_mission
 
 
 class Detector:
@@ -75,6 +77,137 @@ class PerceptionPipelineTests(unittest.TestCase):
             self.assertEqual(item.reliability.observations, ())
             self.assertIn('health_report_unavailable', item.reliability.reasons)
             self.assertEqual(item.components['person'].status, 'unavailable')
+
+    def test_microphone_failure_shared_and_inflight_speech_superseded(self):
+        started, release = threading.Event(), threading.Event()
+        class Speech:
+            def process(self, *args, **kwargs):
+                started.set(); release.wait(timeout=3)
+                return SimpleNamespace(status='success', error=None)
+        class Reader:
+            def read_at(self, now):
+                w = synthetic_mission(now).audio
+                return AudioSelection(w, 0., 'new', True)
+            def close(self): pass
+        class Acoustic:
+            def __init__(self): self.config = {}; self.calls = []
+            def process(self, now, yam, ast):
+                self.calls.append((yam, ast))
+                def evidence(selection):
+                    return SimpleNamespace(status='success' if selection and selection.window else 'unavailable', mission_end_seconds=None, error=None)
+                return SimpleNamespace(yamnet=evidence(yam), ast=evidence(ast), matches=())
+        cfg = json.loads(Path(self.config(True)).read_text()); cfg['enabled']['acoustic'] = True
+        f = tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False)
+        json.dump(cfg, f); f.close(); self.addCleanup(Path(f.name).unlink, missing_ok=True)
+        ds = {k: Detector() for k in ('person', 'fire', 'thermal', 'environment')}
+        acoustic = Acoustic(); ds.update(acoustic=acoustic, speech=Speech())
+        injector = FailureInjector([FailureInterval('audio', FailureMode.UNAVAILABLE, 2, 3)])
+        pipeline = PerceptionPipeline(Mission([synthetic_mission(1), synthetic_mission(2), synthetic_mission(3)]),
+            f.name, detectors=ds, ast_audio=Reader(), speech_audio=Reader(), failure_injector=injector)
+        try:
+            self.assertEqual(pipeline.read().components['speech'].status, 'pending')
+            self.assertTrue(started.wait(1))
+            item = pipeline.read()
+            self.assertIsNone(item.mission.audio)
+            self.assertIsNone(acoustic.calls[-1][0].window)
+            self.assertIsNone(acoustic.calls[-1][1].window)
+            self.assertEqual(item.components['speech'].status, 'superseded')
+            release.set()
+            pipeline._future.result(timeout=1)
+            item = pipeline.read()
+            self.assertEqual(item.components['speech'].status, 'superseded')
+            self.assertIsNone(item.components['speech'].evidence)
+        finally:
+            release.set(); pipeline.close()
+
+    def test_manual_failure_supersedes_final_speech_result(self):
+        release = threading.Event()
+        class Speech:
+            def process(self, *args, **kwargs):
+                release.wait(timeout=2)
+                return SimpleNamespace(status='success', error=None)
+        class Reader:
+            def read_at(self, now): return AudioSelection(synthetic_mission(now).audio, 0., 'new', True)
+            def close(self): pass
+        ds = {k: Detector() for k in ('person', 'fire', 'thermal', 'environment')}
+        ds['speech'] = Speech()
+        injector = FailureInjector()
+        pipeline = PerceptionPipeline(Mission([synthetic_mission(1)]), self.config(True), detectors=ds,
+                                      speech_audio=Reader(), failure_injector=injector)
+        self.assertEqual(pipeline.read().components['speech'].status, 'pending')
+        injector.disable('audio', 1)
+        release.set(); pipeline.close()
+        self.assertEqual(pipeline.final_speech_result.status, 'superseded')
+        self.assertIsNone(pipeline.final_speech_result.evidence)
+
+    def test_same_timestamp_manual_pulse_supersedes_speech_and_both_acoustic_inputs(self):
+        started, release = threading.Event(), threading.Event()
+        class Speech:
+            def process(self, *args, **kwargs):
+                started.set(); release.wait(timeout=2)
+                return SimpleNamespace(status='success', error=None)
+        class Reader:
+            def read_at(self, now): return AudioSelection(synthetic_mission(now).audio, 0., 'new', True)
+            def close(self): pass
+        class Acoustic:
+            def __init__(self): self.config = {}; self.calls = []
+            def process(self, now, yam, ast):
+                self.calls.append((yam, ast))
+                def result(selection):
+                    return SimpleNamespace(status='success' if selection and selection.window else 'unavailable', mission_end_seconds=None, error=None)
+                return SimpleNamespace(yamnet=result(yam), ast=result(ast), matches=())
+        cfg = json.loads(Path(self.config(True)).read_text()); cfg['enabled']['acoustic'] = True
+        f = tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False)
+        json.dump(cfg, f); f.close(); self.addCleanup(Path(f.name).unlink, missing_ok=True)
+        detectors = {k: Detector() for k in ('person', 'fire', 'thermal', 'environment')}
+        acoustic = Acoustic(); detectors.update(acoustic=acoustic, speech=Speech())
+        injector = FailureInjector()
+        pipeline = PerceptionPipeline(Mission([synthetic_mission(1), synthetic_mission(1)]), f.name,
+            detectors=detectors, ast_audio=Reader(), speech_audio=Reader(), failure_injector=injector)
+        try:
+            self.assertEqual(pipeline.read().components['speech'].status, 'pending')
+            self.assertTrue(started.wait(1))
+            injector.disable('audio', 1); injector.enable('audio', 1)
+            item = pipeline.read()
+            self.assertEqual(item.components['speech'].status, 'superseded')
+            self.assertIsNone(item.components['speech'].evidence)
+            self.assertIsNone(acoustic.calls[-1][0].window)
+            self.assertIsNone(acoustic.calls[-1][1].window)
+        finally:
+            release.set(); pipeline.close()
+
+    def test_audio_transforms_reach_all_microphone_consumers(self):
+        class Reader:
+            def read_at(self, now): return AudioSelection(synthetic_mission(now).audio, 0., 'new', True)
+            def close(self): pass
+        class Speech:
+            def __init__(self): self.samples = None
+            def process(self, now, selection, **kwargs):
+                self.samples = selection.window.samples.copy()
+                return SimpleNamespace(status='success', error=None)
+        class Acoustic:
+            def __init__(self): self.config = {}; self.inputs = None
+            def process(self, now, yam, ast):
+                self.inputs = (yam.window.samples.copy(), ast.window.samples.copy())
+                def evidence(): return SimpleNamespace(status='success', mission_end_seconds=None, error=None)
+                return SimpleNamespace(yamnet=evidence(), ast=evidence(), matches=())
+        cfg = json.loads(Path(self.config(True)).read_text()); cfg['enabled']['acoustic'] = True
+        f = tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False)
+        json.dump(cfg, f); f.close(); self.addCleanup(Path(f.name).unlink, missing_ok=True)
+        for mode in (FailureMode.CLIPPING, FailureMode.NOISE):
+            with self.subTest(mode=mode):
+                acoustic, speech = Acoustic(), Speech()
+                detectors = {k: Detector() for k in ('person', 'fire', 'thermal', 'environment')}
+                detectors.update(acoustic=acoustic, speech=speech)
+                source = synthetic_mission(1)
+                injector = FailureInjector([FailureInterval('audio', mode, 0, 2)])
+                with PerceptionPipeline(Mission([source]), f.name, detectors=detectors, ast_audio=Reader(), speech_audio=Reader(), failure_injector=injector) as pipeline:
+                    item = pipeline.read()
+                    pipeline._future.result(timeout=2)
+                    np.testing.assert_array_equal(item.mission.audio.samples, acoustic.inputs[0])
+                    np.testing.assert_array_equal(acoustic.inputs[0], acoustic.inputs[1])
+                    np.testing.assert_array_equal(acoustic.inputs[0], speech.samples)
+                    self.assertFalse(np.array_equal(source.audio.samples, item.mission.audio.samples))
 
     def test_speech_worker_cleanup(self):
         class Speech:

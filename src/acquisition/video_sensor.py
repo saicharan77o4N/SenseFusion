@@ -16,6 +16,7 @@ class SensorFrame:
     frame_index: int
     timestamp_seconds: float
     frame: np.ndarray
+    content_revision: str = ""
 
 
 class VideoSensor:

@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "seed": 23,
+  "intervals": [
+    {"modality": "rgb", "mode": "blackout", "start_seconds": 2.0, "end_seconds": 5.0},
+    {"modality": "thermal", "mode": "low_contrast", "start_seconds": 3.0, "end_seconds": 6.0},
+    {"modality": "audio", "mode": "clipping", "start_seconds": 4.0, "end_seconds": 7.0},
+    {"modality": "gas", "mode": "stale", "start_seconds": 5.0, "end_seconds": 8.0},
+    {"modality": "temperature", "mode": "invalid", "start_seconds": 6.0, "end_seconds": 9.0}
+  ]
+}

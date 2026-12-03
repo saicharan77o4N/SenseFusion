@@ -279,6 +279,18 @@ PIPE-01 remains open: bounded scheduling can still omit speech windows. PIPE-02 
 
 ## Step 22 sensor-health limitations
 
+## Step 24 failure-injection limitations
+
+| Issue ID | Subsystem | Description | Priority | Status | Planned resolution milestone | Verification |
+|---|---|---|---|---|---|---|
+| INJECT-01 | Failure evaluation | A synthetic noise-interference example was not flagged by existing signal-quality checks; stale warnings use the explicit injected delivery state, and no injected example establishes real-world detection coverage. | P1 | Open | Independent sensor evaluation | Evaluate representative labeled recordings and noise conditions without using injection labels in health scoring. |
+| INJECT-02 | Failure injection | Unavailable audio overlapping a context window is withheld conservatively, including after restoration; in-flight speech across a microphone generation change is discarded. This can reduce coverage. | P2 | Open | Scheduling and field integration | Evaluate context recovery delays and operational scheduling under representative loads. |
+| INJECT-03 | Failure injection | Manual controls are serialized and their interval history grows with the number of toggles; navigation sensor adapters are interfaces only. | P2 | Open | Day 4 / dashboard integration | Add bounded retention with context-aware expiry and synchronization if needed; implement navigation adapters. |
+| INJECT-04 | Failure injection / health cache | Revised image or audio content could reuse cached quality for the original physical measurement, or change audio identity and fail causal validation. | P1 | Resolved in Step 24 correction | Step 24 verification | Explicit content revisions invalidate cached statistics while retaining measurement identity; tests cover repeated polls, restoration and rolling-history replacement. |
+| INJECT-05 | Failure injection / microphone | A manual disable and enable between observations at the same mission timestamp could hide the transition and retain pre-failure evidence. | P1 | Resolved in Step 24 correction | Step 24 verification | Manual transitions advance the failure generation, withhold old visual/audio samples and supersede in-flight speech; shared YAMNet/AST paths and final speech are tested. |
+
+Step 24 correction evaluation: seven consecutive clean synthetic observations with varying deterministic audio produced zero unexpected degradation warnings. One synthetic noise-interference case still produced no quality warning (INJECT-01). Explicit injected upstream stale state prevents stale input consumption; its warning does not establish independent stale detection. This remains an engineering demonstration, not a real-world fault-detection evaluation.
+
 Step 23 corrects upstream `invalid`, `failed` and `error` acquisition states so these cannot appear available to reliability scoring. HEALTH-01 through HEALTH-04 remain open; resolving HEALTH-05 within Step 22.8 scope does not validate physical synchronization, threshold calibration, static-scene interpretation or cache identity assumptions.
 
 | Issue ID | Subsystem | Description | Priority | Status | Planned resolution milestone | Verification |
