@@ -33,4 +33,3 @@ At nominal 10 Hz this 21 s interval needs about 210 scans, roughly **400 MB extr
 # Later calibration recovery and direction correction
 
 The original 2020 measured camera–Ouster IMU Kalibr text and YAML are now available; see [CAMERA_IMU_CALIBRATION_RECOVERY.md](CAMERA_IMU_CALIBRATION_RECOVERY.md). The loader direction discrepancy described historically above is now corrected; see [EXTRINSIC_CORRECTION_EVALUATION.md](EXTRINSIC_CORRECTION_EVALUATION.md). The original nominal results remain unchanged. Actual PCD frame identity and reference-export timing/frame questions remain open, so both nominal and measured-chain evaluations remain provisional.
-

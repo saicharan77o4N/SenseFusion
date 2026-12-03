@@ -26,4 +26,3 @@ The Step 30 LiDAR local trajectory has XYZ endpoint displacement `[0.16388, -0.0
 # Historical result notice
 
 The original numerical results below used the reversed IMU–LiDAR lever arm and are retained as historical records. The loader has since been corrected; see [EXTRINSIC_CORRECTION_EVALUATION.md](EXTRINSIC_CORRECTION_EVALUATION.md) for corrected results and unresolved scan-frame identity.
-

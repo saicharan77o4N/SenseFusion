@@ -40,4 +40,3 @@ All five synthetic predictions were available; the constant-orientation baseline
 # Historical result notice
 
 The original initialization and velocity results below used the reversed IMU–LiDAR lever arm. The corrected replay is documented in [EXTRINSIC_CORRECTION_EVALUATION.md](EXTRINSIC_CORRECTION_EVALUATION.md); the original results remain available for comparison.
-
