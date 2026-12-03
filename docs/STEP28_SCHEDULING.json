@@ -1,0 +1,47 @@
+{
+  "slice": "first 20 seconds of fire_scene_01",
+  "default": {
+    "observations": 605,
+    "mission_seconds": 20.02,
+    "processing_seconds": 23.622782200000074,
+    "initialization_seconds": 4.538982199999737,
+    "playback_speed_excluding_load": 0.8474869653583792,
+    "median_ms": 12.9245,
+    "p95_ms": 286.43281999999994,
+    "completed_inferences": {
+      "thermal": 101,
+      "person": 101,
+      "fire": 41,
+      "yamnet": 39,
+      "acoustic": 162,
+      "ast": 16
+    },
+    "load_errors": {}
+  },
+  "reduced": {
+    "observations": 605,
+    "mission_seconds": 20.02,
+    "processing_seconds": 16.196995199999947,
+    "initialization_seconds": 1.2722133999996004,
+    "playback_speed_excluding_load": 1.2360317301322696,
+    "median_ms": 11.9717,
+    "p95_ms": 29.9574,
+    "completed_inferences": {
+      "thermal": 101,
+      "person": 51,
+      "fire": 21,
+      "yamnet": 39,
+      "acoustic": 162,
+      "ast": 16
+    },
+    "load_errors": {}
+  },
+  "reduced_rates_hz": {
+    "person": 2.5,
+    "fire": 1.0,
+    "thermal": 5.0,
+    "yamnet": 2.0,
+    "ast": 1.0
+  },
+  "limitations": "Throughput experiment only; no accuracy or missed-event comparison. Default configuration unchanged."
+}

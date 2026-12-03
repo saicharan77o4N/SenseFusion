@@ -1,0 +1,138 @@
+{
+  "rgb": {
+    "first": "success",
+    "same_identity_revised": "skipped",
+    "revised_detections": 0,
+    "disconnected": "unavailable",
+    "restored": "success"
+  },
+  "yamnet": {
+    "first": "success",
+    "first_latency_ms": 1.6801999991002958,
+    "same_identity_revised": "repeated",
+    "revised_scores": 0,
+    "revised_segments": 0,
+    "disconnected": "unavailable",
+    "restored": "success"
+  },
+  "ast": {
+    "first": "success",
+    "first_latency_ms": 87.65019999918877,
+    "same_identity_revised": "repeated",
+    "revised_scores": 0,
+    "revised_segments": 0,
+    "disconnected": "unavailable",
+    "restored": "success"
+  },
+  "speech": {
+    "first": "success",
+    "first_latency_ms": 692.8025000015623,
+    "same_identity_revised": "repeated",
+    "revised_scores": 0,
+    "revised_segments": 0,
+    "disconnected": "unavailable",
+    "restored": "success"
+  },
+  "shared_reader_replay": {
+    "phase_statuses": {
+      "before": {
+        "yamnet": {
+          "unavailable": 35,
+          "success": 10,
+          "repeated": 139
+        },
+        "ast": {
+          "unavailable": 154,
+          "success": 1,
+          "skipped": 29
+        },
+        "speech": {
+          "unavailable": 154,
+          "pending": 15,
+          "no_speech": 1,
+          "repeated": 7,
+          "skipped": 7
+        }
+      },
+      "clipping": {
+        "yamnet": {
+          "unavailable": 16,
+          "success": 1,
+          "repeated": 13
+        },
+        "ast": {
+          "unavailable": 15,
+          "success": 1,
+          "skipped": 14
+        },
+        "speech": {
+          "unavailable": 15,
+          "pending": 8,
+          "skipped": 7
+        }
+      },
+      "disconnected": {
+        "yamnet": {
+          "unavailable": 30
+        },
+        "ast": {
+          "unavailable": 30
+        },
+        "speech": {
+          "superseded": 1,
+          "unavailable": 29
+        }
+      },
+      "restoring": {
+        "yamnet": {
+          "unavailable": 47,
+          "success": 11,
+          "repeated": 152
+        },
+        "ast": {
+          "unavailable": 165,
+          "success": 2,
+          "skipped": 43
+        },
+        "speech": {
+          "superseded": 1,
+          "unavailable": 164,
+          "pending": 23,
+          "skipped": 14,
+          "no_speech": 1,
+          "repeated": 7
+        }
+      }
+    },
+    "load_errors": {},
+    "reader_errors": {},
+    "final_speech_status": "skipped",
+    "speech_results": [
+      {
+        "decision_seconds": 5.038366666666667,
+        "status": "no_speech",
+        "source_seconds": 5.0,
+        "age_seconds": 0.03836666666666666
+      },
+      {
+        "decision_seconds": 7.007000000000001,
+        "status": "superseded",
+        "source_seconds": 6.5,
+        "age_seconds": 0.5070000000000006
+      },
+      {
+        "decision_seconds": 8.008000000000001,
+        "status": "superseded",
+        "source_seconds": 7.5,
+        "age_seconds": 0.5080000000000009
+      },
+      {
+        "decision_seconds": 14.047366666666667,
+        "status": "no_speech",
+        "source_seconds": 14.0,
+        "age_seconds": 0.047366666666667
+      }
+    ],
+    "limitation": "One real-model replay with simulated mission audio; phase counters do not prove all asynchronous transitions."
+  }
+}

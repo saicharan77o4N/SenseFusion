@@ -285,6 +285,15 @@ PIPE-01 remains open: bounded scheduling can still omit speech windows. PIPE-02 
 
 ## Step 26 missing-sensor findings
 
+## Step 28 comparative evaluation findings
+
+| Issue ID | Subsystem | Description | Priority | Status | Planned resolution milestone | Verification |
+|---|---|---|---|---|---|---|
+| EVAL-01 | Evaluation | FLAME 2 mission videos lack synchronized independent hazard and person labels; simulated audio and numerical data cannot establish real-world detection accuracy. | P1 | Open | Independent validation | Evaluate labeled synchronized multimodal missions, including missed and false events. |
+| EVAL-02 | Scheduling | Default full shared comparison processed 185.60 s in 225.30 s; a 20 s perception-only reduced-rate experiment improved throughput but did not assess missed events. | P1 | Open | Performance and event validation | Measure single-configuration deployment throughput and event recall at alternate rates. |
+
+Step 28 partial DET-REV-01 verification: actual RGB/YAMNet/AST/Whisper backends returned skipped/repeated without reused predictions on the same input with a changed revision; direct disconnection and new-input restoration were exercised. A real-model, speech-enabled replay observed shared audio unavailability and superseded in-flight results. Same-timestamp manual transitions and all timing combinations remain unverified. CAL-01 remains open: the full mission produced 0 compatible comparisons for 657 unique issued predictions. See [STEP28_COMPARISON.md](STEP28_COMPARISON.md).
+
 ## Step 27 recovery and recalibration findings
 
 | Issue ID | Subsystem | Description | Priority | Status | Planned resolution milestone | Verification |

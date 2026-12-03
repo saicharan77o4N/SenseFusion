@@ -1,0 +1,3147 @@
+{
+  "schema_version": 1,
+  "configuration": {
+    "config/missions/fire_scene_01.json": {
+      "sha256": "e5f154b13a68f7e8cabe43b0b0918939bd479a79048f5a2ddd1355e29dc4e460",
+      "settings": {
+        "schema_version": 1,
+        "mission_id": "fire_scene_01",
+        "mission_type": "fire",
+        "project_root": "../..",
+        "paths": {
+          "rgb": "data/rgb/fire_scene_01.mp4",
+          "thermal": "data/thermal/fire_scene_01.mp4",
+          "gas": "data/gas/fire_scene_01.csv",
+          "temperature": "data/temperature/fire_scene_01.csv",
+          "audio": "data/audio/fire_scene_01.wav"
+        },
+        "playback": {
+          "speed": 1.0,
+          "real_time": false
+        },
+        "synchronization": {
+          "mode": "automatic",
+          "manual_offset": 0.0,
+          "tolerance": 0.02,
+          "estimation": {
+            "sampling_rate": 10,
+            "analysis_duration": 180,
+            "window_duration": 20
+          }
+        },
+        "freshness": {
+          "gas_seconds": 2.0,
+          "temperature_seconds": 2.0,
+          "audio_seconds": 1.0
+        },
+        "audio": {
+          "window_seconds": 1.0,
+          "hop_seconds": 0.5,
+          "offset_seconds": 0.0,
+          "provenance": {
+            "data_source": "simulated"
+          }
+        },
+        "provenance": "Video recordings with simulated environmental readings and mission audio; capture alignment is unverified."
+      }
+    },
+    "config/perception_pipeline.json": {
+      "sha256": "7031aff46a9c3a2daecbb145a5e910d9dc86de27d94bde3bef2ca6e110860b49",
+      "settings": {
+        "schema_version": 1,
+        "enabled": {
+          "person": true,
+          "fire": true,
+          "thermal": true,
+          "environment": true,
+          "acoustic": true,
+          "speech": false
+        },
+        "rates_hz": {
+          "person": 5.0,
+          "fire": 2.0,
+          "thermal": 5.0,
+          "yamnet": 2.0,
+          "ast": 1.0
+        },
+        "speech_context_seconds": 5.0,
+        "speech_max_result_age_seconds": 5.0
+      }
+    },
+    "config/fusion.json": {
+      "sha256": "9f10c8617af4c5a3cdc7dd9efcc15ee40568f525eb309f53cec1e6ffce2bd2bd",
+      "settings": {
+        "schema_version": 1,
+        "max_age_seconds": 2.0,
+        "cache_capacity": 128,
+        "history_capacity": 256,
+        "conflict_window_seconds": 0.5,
+        "rgb_black_max_mean": 0.0,
+        "thermal_min_contrast": 0.0,
+        "expected_modalities": {
+          "person": [
+            "rgb"
+          ],
+          "fire": [
+            "rgb",
+            "audio"
+          ],
+          "smoke": [
+            "rgb"
+          ],
+          "thermal_hazard": [
+            "thermal"
+          ],
+          "distress": [
+            "audio"
+          ],
+          "explosion_like": [
+            "audio"
+          ],
+          "gas_co": [
+            "gas"
+          ],
+          "gas_h2s": [
+            "gas"
+          ],
+          "gas_oxygen": [
+            "gas"
+          ],
+          "temperature_hazard": [
+            "temperature"
+          ]
+        }
+      }
+    },
+    "config/missing_sensor.json": {
+      "sha256": "7fc43aee1f545663039c3ca7697609761662bab4df15e407fae7b2e7afffbed8",
+      "settings": {
+        "schema_version": 1,
+        "history_capacity": 16,
+        "minimum_samples": 3,
+        "max_horizon_seconds": 3.0,
+        "max_history_age_seconds": 10.0,
+        "max_inter_sample_gap_seconds": 2.0,
+        "method": "persistence",
+        "uncertainty_by_metric": {
+          "co_ppm": {
+            "floor": 0.5,
+            "growth_per_second": 0.3
+          },
+          "h2s_ppm": {
+            "floor": 0.1,
+            "growth_per_second": 0.1
+          },
+          "oxygen_percent": {
+            "floor": 0.05,
+            "growth_per_second": 0.05
+          },
+          "temperature_c": {
+            "floor": 0.2,
+            "growth_per_second": 0.15
+          }
+        },
+        "cross_modal_max_age_seconds": 2.0,
+        "rule_strength": 0.5,
+        "cross_modal_rules": [
+          {
+            "target": "human_presence",
+            "observed_task": "person",
+            "source_task": "distress",
+            "semantics": [
+              "scream",
+              "phrase_cue"
+            ],
+            "rule_id": "audio_distress_to_person",
+            "only_when_unavailable": true
+          },
+          {
+            "target": "combustion_activity",
+            "observed_task": "fire",
+            "source_task": "fire",
+            "semantics": [
+              "fire_crackle"
+            ],
+            "rule_id": "crackle_to_combustion",
+            "only_when_unavailable": false
+          },
+          {
+            "target": "thermal_hazard",
+            "observed_task": "thermal_hazard",
+            "source_task": "fire",
+            "semantics": [
+              "fire"
+            ],
+            "rule_id": "rgb_fire_to_thermal",
+            "only_when_unavailable": true
+          },
+          {
+            "target": "combustion_environment",
+            "observed_task": null,
+            "source_task": "smoke",
+            "semantics": [
+              "smoke"
+            ],
+            "rule_id": "smoke_to_environment",
+            "only_when_unavailable": false
+          }
+        ],
+        "ranges": {
+          "co_ppm": [
+            0,
+            1000000
+          ],
+          "h2s_ppm": [
+            0,
+            1000000
+          ],
+          "oxygen_percent": [
+            0,
+            100
+          ],
+          "temperature_c": [
+            -273.15,
+            1000
+          ]
+        }
+      }
+    },
+    "config/recovery.json": {
+      "sha256": "89698076ba8f72d779759c4a61ce60e14db6bf22e319b56a3511ca0353d4f291",
+      "settings": {
+        "schema_version": 1,
+        "requirements": {
+          "rgb": {
+            "distinct_samples": 3,
+            "healthy_seconds": 0.4,
+            "max_sample_gap_seconds": 1.0
+          },
+          "thermal": {
+            "distinct_samples": 3,
+            "healthy_seconds": 0.4,
+            "max_sample_gap_seconds": 1.0
+          },
+          "audio": {
+            "distinct_samples": 3,
+            "healthy_seconds": 1.0,
+            "max_sample_gap_seconds": 2.0
+          },
+          "gas": {
+            "distinct_samples": 3,
+            "healthy_seconds": 2.0,
+            "max_sample_gap_seconds": 5.0
+          },
+          "temperature": {
+            "distinct_samples": 3,
+            "healthy_seconds": 2.0,
+            "max_sample_gap_seconds": 5.0
+          }
+        },
+        "calibration": {
+          "record_capacity": 128,
+          "minimum_comparisons": 3,
+          "timestamp_tolerance_seconds": 1e-06,
+          "max_match_delay_seconds": 10.0,
+          "max_adjustment": {
+            "co_ppm": 10.0,
+            "h2s_ppm": 5.0,
+            "oxygen_percent": 2.0,
+            "temperature_c": 5.0
+          }
+        }
+      }
+    },
+    "config/sensor_health.json": {
+      "sha256": "e20bca0487b0d4488131d983da1b1dc384711aa3e7afa41d672f9bae37e27c2c",
+      "settings": {
+        "schema_version": 1,
+        "description": "Provisional stream-quality checks, not certified hardware diagnostics or scene understanding.",
+        "max_history": 16,
+        "stale_after_seconds": 2.0,
+        "rgb_brightness_min": 8.0,
+        "rgb_brightness_max": 247.0,
+        "rgb_contrast_min": 5.0,
+        "rgb_blur_variance_min": 8.0,
+        "thermal_contrast_min": 2.0,
+        "audio_clip_fraction_max": 0.02,
+        "audio_quiet_rms": 0.001,
+        "frozen_repeats": 3,
+        "gas_ranges": {
+          "co_ppm": [
+            0.0,
+            1000000.0
+          ],
+          "h2s_ppm": [
+            0.0,
+            1000000.0
+          ],
+          "oxygen_percent": [
+            0.0,
+            100.0
+          ]
+        },
+        "temperature_range": [
+          -273.15,
+          1000.0
+        ]
+      }
+    },
+    "config/sensor_reliability.json": {
+      "sha256": "db508be6e678dbebd1cb392f04eb3445adf2e3f285b8f7bb91553181a1ed6a2b",
+      "settings": {
+        "schema_version": 1,
+        "description": "Provisional engineering trust weights, not calibrated probabilities or certified sensor health.",
+        "weights": {
+          "rgb": {
+            "quality": 0.4,
+            "stability": 0.2
+          },
+          "thermal": {
+            "quality": 0.4,
+            "stability": 0.2
+          },
+          "audio": {
+            "quality": 0.4,
+            "stability": 0.2
+          },
+          "gas": {
+            "quality": 0.0,
+            "stability": 0.0
+          },
+          "temperature": {
+            "quality": 0.0,
+            "stability": 0.0
+          }
+        }
+      }
+    },
+    "config/perception.json": {
+      "sha256": "9d22461fdc406d3dd697970f9e14ae4ea98cde9c11dd3a4687ff469454ab9be8",
+      "settings": {
+        "model_path": "models/vision/yolo11n.pt",
+        "model_source": "https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11n.pt",
+        "model_version": "YOLO11n detection, Ultralytics assets v8.3.0",
+        "sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+        "classes": "COCO 80 classes; class ID 0 is person; full names supplied by model metadata",
+        "supported_classes": [
+          "person",
+          "bicycle",
+          "car",
+          "motorcycle",
+          "airplane",
+          "bus",
+          "train",
+          "truck",
+          "boat",
+          "traffic light",
+          "fire hydrant",
+          "stop sign",
+          "parking meter",
+          "bench",
+          "bird",
+          "cat",
+          "dog",
+          "horse",
+          "sheep",
+          "cow",
+          "elephant",
+          "bear",
+          "zebra",
+          "giraffe",
+          "backpack",
+          "umbrella",
+          "handbag",
+          "tie",
+          "suitcase",
+          "frisbee",
+          "skis",
+          "snowboard",
+          "sports ball",
+          "kite",
+          "baseball bat",
+          "baseball glove",
+          "skateboard",
+          "surfboard",
+          "tennis racket",
+          "bottle",
+          "wine glass",
+          "cup",
+          "fork",
+          "knife",
+          "spoon",
+          "bowl",
+          "banana",
+          "apple",
+          "sandwich",
+          "orange",
+          "broccoli",
+          "carrot",
+          "hot dog",
+          "pizza",
+          "donut",
+          "cake",
+          "chair",
+          "couch",
+          "potted plant",
+          "bed",
+          "dining table",
+          "toilet",
+          "tv",
+          "laptop",
+          "mouse",
+          "remote",
+          "keyboard",
+          "cell phone",
+          "microwave",
+          "oven",
+          "toaster",
+          "sink",
+          "refrigerator",
+          "book",
+          "clock",
+          "vase",
+          "scissors",
+          "teddy bear",
+          "hair drier",
+          "toothbrush"
+        ],
+        "license": "Ultralytics AGPL-3.0 or enterprise license; review applicable terms",
+        "license_url": "https://www.ultralytics.com/license",
+        "confidence": 0.25,
+        "image_size": 640,
+        "target_classes": [
+          0
+        ],
+        "inference_hz": 5.0,
+        "device": "cuda:0",
+        "allow_cpu_fallback": true
+      }
+    },
+    "config/fire_perception.json": {
+      "sha256": "604de7f26b78ac975975fa2ad7588ec5dac5d8ee0b70bcfe31dfd075db0d3992",
+      "settings": {
+        "model_path": "models/vision/firewatch_yolo11s.onnx",
+        "sha256": "1ab25ae6a26e711542e5b5e9670611476719532bc00ef1bd1a1657c01f24c2b4",
+        "model_source": "https://github.com/leskoont/firewatch/releases/download/v0.1.0/firewatch-yolo11s.onnx",
+        "model_version": "FireWatch YOLO11s v0.1.0 (beed9ae9d3cedf3101e73bdfda2b3772032f1e1a)",
+        "license": "AGPL-3.0; D-Fire dataset terms apply",
+        "class_names": [
+          "smoke",
+          "fire"
+        ],
+        "confidence": {
+          "smoke": 0.5,
+          "fire": 0.4
+        },
+        "image_size": 640,
+        "model_input_size": 640,
+        "iou_threshold": 0.7,
+        "inference_hz": 2.0,
+        "device": "cpu"
+      }
+    },
+    "config/thermal_perception.json": {
+      "sha256": "3a34c7c91d4ae82e9c293f9fcab011b69950c8cb8608c8d58373c41560b14eff",
+      "settings": {
+        "palette_mode": "unverified",
+        "palette_provenance": "Unknown false-colour video palette; no verified heat ordering or radiometric metadata.",
+        "ordered_palette_bgr": [],
+        "max_color_distance": 45.0,
+        "threshold": 0.8,
+        "min_area_pixels": 25,
+        "morphology_kernel": 3,
+        "inference_hz": 5.0,
+        "exclude_rectangles_normalized": []
+      }
+    },
+    "config/environment_perception.json": {
+      "sha256": "f16223cc1f42ac311130696b966141571ede2a133c52004a85ba93818068865c",
+      "settings": {
+        "description": "Experimental demonstration rules; not occupational exposure limits or safety certification.",
+        "trend_window_seconds": 10.0,
+        "trend_min_samples": 3,
+        "trend_min_span_seconds": 2.0,
+        "trend_max_samples": 256,
+        "metrics": {
+          "co_ppm": {
+            "units": "ppm",
+            "minimum": 0,
+            "maximum": 1000000,
+            "trend_delta": 1.0,
+            "rules": [
+              {
+                "id": "demo_co_warning",
+                "operator": ">=",
+                "value": 25,
+                "severity": "warning"
+              },
+              {
+                "id": "demo_co_critical",
+                "operator": ">=",
+                "value": 100,
+                "severity": "critical"
+              }
+            ]
+          },
+          "h2s_ppm": {
+            "units": "ppm",
+            "minimum": 0,
+            "maximum": 1000000,
+            "trend_delta": 0.2,
+            "rules": [
+              {
+                "id": "demo_h2s_warning",
+                "operator": ">=",
+                "value": 5,
+                "severity": "warning"
+              },
+              {
+                "id": "demo_h2s_critical",
+                "operator": ">=",
+                "value": 10,
+                "severity": "critical"
+              }
+            ]
+          },
+          "oxygen_percent": {
+            "units": "%",
+            "minimum": 0,
+            "maximum": 100,
+            "trend_delta": 0.1,
+            "rules": [
+              {
+                "id": "demo_o2_low_warning",
+                "operator": "<=",
+                "value": 20,
+                "severity": "warning"
+              },
+              {
+                "id": "demo_o2_low_critical",
+                "operator": "<=",
+                "value": 19,
+                "severity": "critical"
+              },
+              {
+                "id": "demo_o2_high_warning",
+                "operator": ">=",
+                "value": 23,
+                "severity": "warning"
+              },
+              {
+                "id": "demo_o2_high_critical",
+                "operator": ">=",
+                "value": 25,
+                "severity": "critical"
+              }
+            ]
+          },
+          "temperature_c": {
+            "units": "\u00b0C",
+            "minimum": -273.15,
+            "maximum": 1000,
+            "trend_delta": 1.0,
+            "rules": [
+              {
+                "id": "demo_temp_warning",
+                "operator": ">=",
+                "value": 40,
+                "severity": "warning"
+              },
+              {
+                "id": "demo_temp_critical",
+                "operator": ">=",
+                "value": 60,
+                "severity": "critical"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "config/audio_perception.json": {
+      "sha256": "9c6adaeb10bd31f07257aa5c21fa5277d5fbfda621ccd7d8ac92c9b13cdb3281",
+      "settings": {
+        "model_path": "models/audio/yamnet.tflite",
+        "model_sha256": "4d8b4a53282dc83ef04e3e7dbc4fbc98082e34e44ed798e16c3a0cdd4c584faf",
+        "model_source": "https://storage.googleapis.com/mediapipe-models/audio_classifier/yamnet/float32/1/yamnet.tflite",
+        "sample_rate": 16000,
+        "sample_count": 15600,
+        "thresholds": {
+          "Speech": 0.2,
+          "Screaming": 0.2,
+          "Cough": 0.2,
+          "Fire": 0.2,
+          "Crackle": 0.2,
+          "Siren": 0.2,
+          "Police car (siren)": 0.2,
+          "Ambulance (siren)": 0.2,
+          "Fire engine, fire truck (siren)": 0.2,
+          "Helicopter": 0.2,
+          "Engine": 0.2,
+          "Aircraft engine": 0.2,
+          "Light engine (high frequency)": 0.2,
+          "Medium engine (mid frequency)": 0.2,
+          "Heavy engine (low frequency)": 0.2,
+          "Glass": 0.2,
+          "Shatter": 0.2,
+          "Breaking": 0.2
+        }
+      }
+    },
+    "config/ast_audio_perception.json": {
+      "sha256": "e2d464ffb3fd24c463de9711aea753140ba9c231623e1edea9e2b9c55e97bf10",
+      "settings": {
+        "model_path": "models/audio/ast_audioset",
+        "model_sha256": "79035191dbd2263b338beb72f52c963c2da578b327b6e980670ea372e732d452",
+        "config_sha256": "a93d525511d77e8ecc933d09674b85099815bbbb417c228a4edd655e252fb9ff",
+        "preprocessor_sha256": "8d04ba5a9c6fca5d39d0de2b1fd05ecf79deb589fbba279728bbebac39934231",
+        "model_revision": "76516f20c86ec66e559eb81b47c608d4580763dd",
+        "device": "cuda",
+        "context_seconds": 5.0,
+        "thresholds": {
+          "Speech": 0.2,
+          "Shout": 0.2,
+          "Screaming": 0.2,
+          "Cough": 0.2,
+          "Explosion": 0.2,
+          "Fire": 0.2,
+          "Crackle": 0.2,
+          "Siren": 0.2,
+          "Helicopter": 0.2,
+          "Engine": 0.2,
+          "Glass": 0.2,
+          "Shatter": 0.2,
+          "Breaking": 0.2
+        }
+      }
+    },
+    "config/acoustic_perception.json": {
+      "sha256": "471b318721fd043d9af93c273aa89d6364620bce87907c08cb74e3e85e6ea9da",
+      "settings": {
+        "ast_inference_hz": 1.0,
+        "ast_min_context_seconds": 5.0,
+        "event_gap_seconds": 2.0,
+        "rules": {
+          "cough": {
+            "ast": {
+              "Cough": 0.2
+            },
+            "yamnet": {
+              "Cough": 0.2
+            }
+          },
+          "scream": {
+            "ast": {
+              "Screaming": 0.2
+            },
+            "yamnet": {
+              "Screaming": 0.2
+            }
+          },
+          "speech": {
+            "ast": {
+              "Speech": 0.2,
+              "Shout": 0.2
+            },
+            "yamnet": {
+              "Speech": 0.2,
+              "Shout": 0.2
+            }
+          },
+          "explosion_like": {
+            "ast": {
+              "Explosion": 0.2,
+              "Fireworks": 0.2
+            },
+            "yamnet": {
+              "Explosion": 0.2,
+              "Fireworks": 0.2
+            }
+          },
+          "glass_like": {
+            "ast": {
+              "Glass": 0.2,
+              "Shatter": 0.2
+            },
+            "yamnet": {
+              "Glass": 0.2,
+              "Shatter": 0.2
+            }
+          },
+          "fire_crackle": {
+            "yamnet": {
+              "Fire": 0.2,
+              "Crackle": 0.2
+            }
+          },
+          "siren": {
+            "ast": {
+              "Siren": 0.2
+            },
+            "yamnet": {
+              "Siren": 0.2,
+              "Police car (siren)": 0.2,
+              "Ambulance (siren)": 0.2,
+              "Fire engine, fire truck (siren)": 0.2
+            }
+          },
+          "machinery": {
+            "yamnet": {
+              "Engine": 0.2,
+              "Light engine (high frequency)": 0.2,
+              "Medium engine (mid frequency)": 0.2,
+              "Heavy engine (low frequency)": 0.2,
+              "Helicopter": 0.2
+            }
+          }
+        }
+      }
+    },
+    "config/speech_perception.json": {
+      "sha256": "ee1724f49cd447ede5bbd96a96db6adfc8cd7acfa813b29e47c4deb6a03d876a",
+      "settings": {
+        "model_path": "models/audio/whisper_base_ct2",
+        "model_revision": "ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66",
+        "model_sha256": "d01c3014881c9c6f3133c182f3d2887eb6ca1c789a7538c5c007196857a0a6a9",
+        "language": "en",
+        "periodic_seconds": 5.0,
+        "minimum_interval_seconds": 3.0,
+        "min_avg_logprob": -0.8,
+        "max_no_speech_probability": 0.4,
+        "max_compression_ratio": 2.4,
+        "distress_phrases": [
+          "help me",
+          "i am trapped",
+          "i am injured",
+          "cannot get out",
+          "send rescue",
+          "need rescue"
+        ],
+        "negative_phrases": [
+          "do not need help",
+          "dont need help",
+          "not trapped",
+          "no one is trapped",
+          "only a drill",
+          "this is a drill",
+          "not injured"
+        ]
+      }
+    }
+  },
+  "holdout": {
+    "co_ppm": {
+      "stable": {
+        "outage_start_seconds": 23.0,
+        "four_second_change": -0.002200000000000202,
+        "four_second_total_variation": 0.30160000000000053,
+        "methods": {
+          "persistence": {
+            "available": 3,
+            "total": 4,
+            "mae": 0.09910000000000012,
+            "rmse": 0.11044351497485054,
+            "heuristic_range_coverage": 1.0,
+            "by_outage_duration": [
+              {
+                "horizon_seconds": 1,
+                "available": true,
+                "prediction": 2.7425,
+                "withheld": 2.7082,
+                "error": 0.0343,
+                "range": [
+                  1.8088000000000002,
+                  3.6762
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 2,
+                "available": true,
+                "prediction": 2.7425,
+                "withheld": 2.6314,
+                "error": 0.11109999999999998,
+                "range": [
+                  1.5088000000000004,
+                  3.9762
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 3,
+                "available": true,
+                "prediction": 2.7425,
+                "withheld": 2.5906,
+                "error": 0.15190000000000037,
+                "range": [
+                  1.2088000000000003,
+                  4.2762
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 4,
+                "available": false
+              }
+            ]
+          },
+          "trend": {
+            "available": 3,
+            "total": 4,
+            "mae": 0.6887,
+            "rmse": 0.746816574981211,
+            "heuristic_range_coverage": 1.0,
+            "by_outage_duration": [
+              {
+                "horizon_seconds": 1,
+                "available": true,
+                "prediction": 3.0373,
+                "withheld": 2.7082,
+                "error": 0.32909999999999995,
+                "range": [
+                  2.0206428571428576,
+                  4.053957142857143
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 2,
+                "available": true,
+                "prediction": 3.3321,
+                "withheld": 2.6314,
+                "error": 0.7006999999999999,
+                "range": [
+                  2.0154428571428573,
+                  4.648757142857143
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 3,
+                "available": true,
+                "prediction": 3.6269,
+                "withheld": 2.5906,
+                "error": 1.0363000000000002,
+                "range": [
+                  2.0102428571428574,
+                  5.243557142857142
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 4,
+                "available": false
+              }
+            ]
+          }
+        }
+      },
+      "rising": {
+        "outage_start_seconds": 62.0,
+        "four_second_change": 10.582900000000002,
+        "four_second_total_variation": 10.582900000000002,
+        "methods": {
+          "persistence": {
+            "available": 3,
+            "total": 4,
+            "mae": 5.267733333333337,
+            "rmse": 5.699739592297182,
+            "heuristic_range_coverage": 0.3333333333333333,
+            "by_outage_duration": [
+              {
+                "horizon_seconds": 1,
+                "available": true,
+                "prediction": 62.6227,
+                "withheld": 65.2236,
+                "error": -2.600900000000003,
+                "range": [
+                  59.32267142857143,
+                  65.92272857142858
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 2,
+                "available": true,
+                "prediction": 62.6227,
+                "withheld": 67.8923,
+                "error": -5.269600000000004,
+                "range": [
+                  59.02267142857143,
+                  66.22272857142858
+                ],
+                "covered": false
+              },
+              {
+                "horizon_seconds": 3,
+                "available": true,
+                "prediction": 62.6227,
+                "withheld": 70.5554,
+                "error": -7.932700000000004,
+                "range": [
+                  58.72267142857143,
+                  66.52272857142857
+                ],
+                "covered": false
+              },
+              {
+                "horizon_seconds": 4,
+                "available": false
+              }
+            ]
+          },
+          "trend": {
+            "available": 3,
+            "total": 4,
+            "mae": 0.27233333333333576,
+            "rmse": 0.30500493985070865,
+            "heuristic_range_coverage": 1.0,
+            "by_outage_duration": [
+              {
+                "horizon_seconds": 1,
+                "available": true,
+                "prediction": 65.1204,
+                "withheld": 65.2236,
+                "error": -0.10320000000000107,
+                "range": [
+                  63.64504285714286,
+                  66.59575714285714
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 2,
+                "available": true,
+                "prediction": 67.6181,
+                "withheld": 67.8923,
+                "error": -0.27420000000000755,
+                "range": [
+                  65.84274285714285,
+                  69.39345714285714
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 3,
+                "available": true,
+                "prediction": 70.11580000000001,
+                "withheld": 70.5554,
+                "error": -0.43959999999999866,
+                "range": [
+                  68.04044285714286,
+                  72.19115714285715
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 4,
+                "available": false
+              }
+            ]
+          }
+        }
+      },
+      "falling": {
+        "outage_start_seconds": 141.0,
+        "four_second_change": -15.439500000000002,
+        "four_second_total_variation": 15.439500000000002,
+        "methods": {
+          "persistence": {
+            "available": 3,
+            "total": 4,
+            "mae": 7.91106666666667,
+            "rmse": 8.51139435032044,
+            "heuristic_range_coverage": 0.3333333333333333,
+            "by_outage_duration": [
+              {
+                "horizon_seconds": 1,
+                "available": true,
+                "prediction": 77.6627,
+                "withheld": 73.6903,
+                "error": 3.9724000000000075,
+                "range": [
+                  73.36844285714285,
+                  81.95695714285715
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 2,
+                "available": true,
+                "prediction": 77.6627,
+                "withheld": 69.5581,
+                "error": 8.104600000000005,
+                "range": [
+                  73.06844285714286,
+                  82.25695714285715
+                ],
+                "covered": false
+              },
+              {
+                "horizon_seconds": 3,
+                "available": true,
+                "prediction": 77.6627,
+                "withheld": 66.0065,
+                "error": 11.656199999999998,
+                "range": [
+                  72.76844285714286,
+                  82.55695714285714
+                ],
+                "covered": false
+              },
+              {
+                "horizon_seconds": 4,
+                "available": false
+              }
+            ]
+          },
+          "trend": {
+            "available": 3,
+            "total": 4,
+            "mae": 0.4966666666666697,
+            "rmse": 0.5267840291175652,
+            "heuristic_range_coverage": 1.0,
+            "by_outage_duration": [
+              {
+                "horizon_seconds": 1,
+                "available": true,
+                "prediction": 73.9555,
+                "withheld": 73.6903,
+                "error": 0.2652000000000072,
+                "range": [
+                  72.40361428571428,
+                  75.50738571428572
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 2,
+                "available": true,
+                "prediction": 70.2483,
+                "withheld": 69.5581,
+                "error": 0.6902000000000044,
+                "range": [
+                  68.39641428571429,
+                  72.10018571428571
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 3,
+                "available": true,
+                "prediction": 66.5411,
+                "withheld": 66.0065,
+                "error": 0.5345999999999975,
+                "range": [
+                  64.38921428571429,
+                  68.69298571428571
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 4,
+                "available": false
+              }
+            ]
+          }
+        }
+      },
+      "rapid": {
+        "outage_start_seconds": 141.0,
+        "four_second_change": -15.439500000000002,
+        "four_second_total_variation": 15.439500000000002,
+        "methods": {
+          "persistence": {
+            "available": 3,
+            "total": 4,
+            "mae": 7.91106666666667,
+            "rmse": 8.51139435032044,
+            "heuristic_range_coverage": 0.3333333333333333,
+            "by_outage_duration": [
+              {
+                "horizon_seconds": 1,
+                "available": true,
+                "prediction": 77.6627,
+                "withheld": 73.6903,
+                "error": 3.9724000000000075,
+                "range": [
+                  73.36844285714285,
+                  81.95695714285715
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 2,
+                "available": true,
+                "prediction": 77.6627,
+                "withheld": 69.5581,
+                "error": 8.104600000000005,
+                "range": [
+                  73.06844285714286,
+                  82.25695714285715
+                ],
+                "covered": false
+              },
+              {
+                "horizon_seconds": 3,
+                "available": true,
+                "prediction": 77.6627,
+                "withheld": 66.0065,
+                "error": 11.656199999999998,
+                "range": [
+                  72.76844285714286,
+                  82.55695714285714
+                ],
+                "covered": false
+              },
+              {
+                "horizon_seconds": 4,
+                "available": false
+              }
+            ]
+          },
+          "trend": {
+            "available": 3,
+            "total": 4,
+            "mae": 0.4966666666666697,
+            "rmse": 0.5267840291175652,
+            "heuristic_range_coverage": 1.0,
+            "by_outage_duration": [
+              {
+                "horizon_seconds": 1,
+                "available": true,
+                "prediction": 73.9555,
+                "withheld": 73.6903,
+                "error": 0.2652000000000072,
+                "range": [
+                  72.40361428571428,
+                  75.50738571428572
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 2,
+                "available": true,
+                "prediction": 70.2483,
+                "withheld": 69.5581,
+                "error": 0.6902000000000044,
+                "range": [
+                  68.39641428571429,
+                  72.10018571428571
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 3,
+                "available": true,
+                "prediction": 66.5411,
+                "withheld": 66.0065,
+                "error": 0.5345999999999975,
+                "range": [
+                  64.38921428571429,
+                  68.69298571428571
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 4,
+                "available": false
+              }
+            ]
+          }
+        }
+      }
+    },
+    "h2s_ppm": {
+      "stable": {
+        "outage_start_seconds": 11.0,
+        "four_second_change": 0.009099999999999997,
+        "four_second_total_variation": 0.017500000000000016,
+        "methods": {
+          "persistence": {
+            "available": 3,
+            "total": 4,
+            "mae": 0.0016666666666666774,
+            "rmse": 0.0024684678108764903,
+            "heuristic_range_coverage": 1.0,
+            "by_outage_duration": [
+              {
+                "horizon_seconds": 1,
+                "available": true,
+                "prediction": 0.1297,
+                "withheld": 0.1255,
+                "error": 0.004200000000000009,
+                "range": [
+                  0,
+                  0.34630000000000005
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 2,
+                "available": true,
+                "prediction": 0.1297,
+                "withheld": 0.1289,
+                "error": 0.0008000000000000229,
+                "range": [
+                  0,
+                  0.44630000000000003
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 3,
+                "available": true,
+                "prediction": 0.1297,
+                "withheld": 0.1297,
+                "error": 0.0,
+                "range": [
+                  0,
+                  0.5463000000000001
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 4,
+                "available": false
+              }
+            ]
+          },
+          "trend": {
+            "available": 3,
+            "total": 4,
+            "mae": 0.0314666666666667,
+            "rmse": 0.03316252905514499,
+            "heuristic_range_coverage": 1.0,
+            "by_outage_duration": [
+              {
+                "horizon_seconds": 1,
+                "available": true,
+                "prediction": 0.1446,
+                "withheld": 0.1255,
+                "error": 0.019100000000000006,
+                "range": [
+                  0,
+                  0.37047142857142856
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 2,
+                "available": true,
+                "prediction": 0.15950000000000003,
+                "withheld": 0.1289,
+                "error": 0.030600000000000044,
+                "range": [
+                  0,
+                  0.4853714285714286
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 3,
+                "available": true,
+                "prediction": 0.17440000000000005,
+                "withheld": 0.1297,
+                "error": 0.044700000000000045,
+                "range": [
+                  0,
+                  0.6002714285714287
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 4,
+                "available": false
+              }
+            ]
+          }
+        }
+      },
+      "rising": {
+        "outage_start_seconds": 85.0,
+        "four_second_change": 1.0592000000000006,
+        "four_second_total_variation": 1.0592000000000006,
+        "methods": {
+          "persistence": {
+            "available": 3,
+            "total": 4,
+            "mae": 0.5173,
+            "rmse": 0.5612954807110658,
+            "heuristic_range_coverage": 0.3333333333333333,
+            "by_outage_duration": [
+              {
+                "horizon_seconds": 1,
+                "available": true,
+                "prediction": 8.0718,
+                "withheld": 8.3284,
+                "error": -0.2566000000000006,
+                "range": [
+                  7.698471428571429,
+                  8.44512857142857
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 2,
+                "available": true,
+                "prediction": 8.0718,
+                "withheld": 8.5773,
+                "error": -0.5054999999999996,
+                "range": [
+                  7.598471428571428,
+                  8.54512857142857
+                ],
+                "covered": false
+              },
+              {
+                "horizon_seconds": 3,
+                "available": true,
+                "prediction": 8.0718,
+                "withheld": 8.8616,
+                "error": -0.7897999999999996,
+                "range": [
+                  7.4984714285714285,
+                  8.645128571428572
+                ],
+                "covered": false
+              },
+              {
+                "horizon_seconds": 4,
+                "available": false
+              }
+            ]
+          },
+          "trend": {
+            "available": 3,
+            "total": 4,
+            "mae": 0.15890000000000035,
+            "rmse": 0.17438846483258788,
+            "heuristic_range_coverage": 1.0,
+            "by_outage_duration": [
+              {
+                "horizon_seconds": 1,
+                "available": true,
+                "prediction": 8.251,
+                "withheld": 8.3284,
+                "error": -0.0774000000000008,
+                "range": [
+                  8.018771428571428,
+                  8.48322857142857
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 2,
+                "available": true,
+                "prediction": 8.4302,
+                "withheld": 8.5773,
+                "error": -0.1471,
+                "range": [
+                  8.097971428571428,
+                  8.76242857142857
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 3,
+                "available": true,
+                "prediction": 8.609399999999999,
+                "withheld": 8.8616,
+                "error": -0.2522000000000002,
+                "range": [
+                  8.177171428571429,
+                  9.04162857142857
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 4,
+                "available": false
+              }
+            ]
+          }
+        }
+      },
+      "falling": {
+        "outage_start_seconds": 140.0,
+        "four_second_change": -1.3605,
+        "four_second_total_variation": 1.3605,
+        "methods": {
+          "persistence": {
+            "available": 3,
+            "total": 4,
+            "mae": 0.6921999999999997,
+            "rmse": 0.7445941982046325,
+            "heuristic_range_coverage": 0.3333333333333333,
+            "by_outage_duration": [
+              {
+                "horizon_seconds": 1,
+                "available": true,
+                "prediction": 6.2177,
+                "withheld": 5.8587,
+                "error": 0.359,
+                "range": [
+                  5.698928571428572,
+                  6.736471428571428
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 2,
+                "available": true,
+                "prediction": 6.2177,
+                "withheld": 5.5311,
+                "error": 0.6865999999999994,
+                "range": [
+                  5.598928571428571,
+                  6.8364714285714285
+                ],
+                "covered": false
+              },
+              {
+                "horizon_seconds": 3,
+                "available": true,
+                "prediction": 6.2177,
+                "withheld": 5.1867,
+                "error": 1.0309999999999997,
+                "range": [
+                  5.498928571428571,
+                  6.936471428571428
+                ],
+                "covered": false
+              },
+              {
+                "horizon_seconds": 4,
+                "available": false
+              }
+            ]
+          },
+          "trend": {
+            "available": 3,
+            "total": 4,
+            "mae": 0.04800000000000004,
+            "rmse": 0.049482185346513066,
+            "heuristic_range_coverage": 1.0,
+            "by_outage_duration": [
+              {
+                "horizon_seconds": 1,
+                "available": true,
+                "prediction": 5.8956,
+                "withheld": 5.8587,
+                "error": 0.036900000000000155,
+                "range": [
+                  5.628185714285715,
+                  6.163014285714285
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 2,
+                "available": true,
+                "prediction": 5.5735,
+                "withheld": 5.5311,
+                "error": 0.04239999999999977,
+                "range": [
+                  5.206085714285715,
+                  5.940914285714285
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 3,
+                "available": true,
+                "prediction": 5.2514,
+                "withheld": 5.1867,
+                "error": 0.0647000000000002,
+                "range": [
+                  4.783985714285715,
+                  5.718814285714285
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 4,
+                "available": false
+              }
+            ]
+          }
+        }
+      },
+      "rapid": {
+        "outage_start_seconds": 140.0,
+        "four_second_change": -1.3605,
+        "four_second_total_variation": 1.3605,
+        "methods": {
+          "persistence": {
+            "available": 3,
+            "total": 4,
+            "mae": 0.6921999999999997,
+            "rmse": 0.7445941982046325,
+            "heuristic_range_coverage": 0.3333333333333333,
+            "by_outage_duration": [
+              {
+                "horizon_seconds": 1,
+                "available": true,
+                "prediction": 6.2177,
+                "withheld": 5.8587,
+                "error": 0.359,
+                "range": [
+                  5.698928571428572,
+                  6.736471428571428
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 2,
+                "available": true,
+                "prediction": 6.2177,
+                "withheld": 5.5311,
+                "error": 0.6865999999999994,
+                "range": [
+                  5.598928571428571,
+                  6.8364714285714285
+                ],
+                "covered": false
+              },
+              {
+                "horizon_seconds": 3,
+                "available": true,
+                "prediction": 6.2177,
+                "withheld": 5.1867,
+                "error": 1.0309999999999997,
+                "range": [
+                  5.498928571428571,
+                  6.936471428571428
+                ],
+                "covered": false
+              },
+              {
+                "horizon_seconds": 4,
+                "available": false
+              }
+            ]
+          },
+          "trend": {
+            "available": 3,
+            "total": 4,
+            "mae": 0.04800000000000004,
+            "rmse": 0.049482185346513066,
+            "heuristic_range_coverage": 1.0,
+            "by_outage_duration": [
+              {
+                "horizon_seconds": 1,
+                "available": true,
+                "prediction": 5.8956,
+                "withheld": 5.8587,
+                "error": 0.036900000000000155,
+                "range": [
+                  5.628185714285715,
+                  6.163014285714285
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 2,
+                "available": true,
+                "prediction": 5.5735,
+                "withheld": 5.5311,
+                "error": 0.04239999999999977,
+                "range": [
+                  5.206085714285715,
+                  5.940914285714285
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 3,
+                "available": true,
+                "prediction": 5.2514,
+                "withheld": 5.1867,
+                "error": 0.0647000000000002,
+                "range": [
+                  4.783985714285715,
+                  5.718814285714285
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 4,
+                "available": false
+              }
+            ]
+          }
+        }
+      }
+    },
+    "oxygen_percent": {
+      "stable": {
+        "outage_start_seconds": 25.0,
+        "four_second_change": -0.0030999999999998806,
+        "four_second_total_variation": 0.009899999999998244,
+        "methods": {
+          "persistence": {
+            "available": 3,
+            "total": 4,
+            "mae": 0.002099999999999843,
+            "rmse": 0.0023359509127257377,
+            "heuristic_range_coverage": 1.0,
+            "by_outage_duration": [
+              {
+                "horizon_seconds": 1,
+                "available": true,
+                "prediction": 20.9024,
+                "withheld": 20.9033,
+                "error": -0.0009000000000014552,
+                "range": [
+                  20.797171428571428,
+                  21.007628571428572
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 2,
+                "available": true,
+                "prediction": 20.9024,
+                "withheld": 20.9058,
+                "error": -0.0033999999999991815,
+                "range": [
+                  20.74717142857143,
+                  21.05762857142857
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 3,
+                "available": true,
+                "prediction": 20.9024,
+                "withheld": 20.9004,
+                "error": 0.0019999999999988916,
+                "range": [
+                  20.69717142857143,
+                  21.10762857142857
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 4,
+                "available": false
+              }
+            ]
+          },
+          "trend": {
+            "available": 3,
+            "total": 4,
+            "mae": 0.009433333333330296,
+            "rmse": 0.011002575456073749,
+            "heuristic_range_coverage": 1.0,
+            "by_outage_duration": [
+              {
+                "horizon_seconds": 1,
+                "available": true,
+                "prediction": 20.9075,
+                "withheld": 20.9033,
+                "error": 0.004199999999997317,
+                "range": [
+                  20.80097142857143,
+                  21.014028571428568
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 2,
+                "available": true,
+                "prediction": 20.912599999999998,
+                "withheld": 20.9058,
+                "error": 0.006799999999998363,
+                "range": [
+                  20.756071428571428,
+                  21.069128571428568
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 3,
+                "available": true,
+                "prediction": 20.917699999999996,
+                "withheld": 20.9004,
+                "error": 0.017299999999995208,
+                "range": [
+                  20.711171428571426,
+                  21.124228571428567
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 4,
+                "available": false
+              }
+            ]
+          }
+        }
+      },
+      "rising": {
+        "outage_start_seconds": 134.0,
+        "four_second_change": 0.29350000000000165,
+        "four_second_total_variation": 0.29350000000000165,
+        "methods": {
+          "persistence": {
+            "available": 3,
+            "total": 4,
+            "mae": 0.15580000000000047,
+            "rmse": 0.16533700936773602,
+            "heuristic_range_coverage": 1.0,
+            "by_outage_duration": [
+              {
+                "horizon_seconds": 1,
+                "available": true,
+                "prediction": 18.9119,
+                "withheld": 18.9988,
+                "error": -0.08689999999999998,
+                "range": [
+                  18.746142857142857,
+                  19.07765714285714
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 2,
+                "available": true,
+                "prediction": 18.9119,
+                "withheld": 19.07,
+                "error": -0.15810000000000102,
+                "range": [
+                  18.696142857142856,
+                  19.127657142857142
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 3,
+                "available": true,
+                "prediction": 18.9119,
+                "withheld": 19.1343,
+                "error": -0.22240000000000038,
+                "range": [
+                  18.646142857142856,
+                  19.177657142857143
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 4,
+                "available": false
+              }
+            ]
+          },
+          "trend": {
+            "available": 3,
+            "total": 4,
+            "mae": 0.016199999999998955,
+            "rmse": 0.01636724371012528,
+            "heuristic_range_coverage": 1.0,
+            "by_outage_duration": [
+              {
+                "horizon_seconds": 1,
+                "available": true,
+                "prediction": 18.9817,
+                "withheld": 18.9988,
+                "error": -0.017099999999999227,
+                "range": [
+                  18.863814285714287,
+                  19.099585714285713
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 2,
+                "available": true,
+                "prediction": 19.0515,
+                "withheld": 19.07,
+                "error": -0.018499999999999517,
+                "range": [
+                  18.883614285714287,
+                  19.219385714285714
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 3,
+                "available": true,
+                "prediction": 19.1213,
+                "withheld": 19.1343,
+                "error": -0.012999999999998124,
+                "range": [
+                  18.903414285714288,
+                  19.339185714285716
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 4,
+                "available": false
+              }
+            ]
+          }
+        }
+      },
+      "falling": {
+        "outage_start_seconds": 89.0,
+        "four_second_change": -0.2455999999999996,
+        "four_second_total_variation": 0.2455999999999996,
+        "methods": {
+          "persistence": {
+            "available": 3,
+            "total": 4,
+            "mae": 0.12456666666666649,
+            "rmse": 0.13514677206652004,
+            "heuristic_range_coverage": 1.0,
+            "by_outage_duration": [
+              {
+                "horizon_seconds": 1,
+                "available": true,
+                "prediction": 18.7777,
+                "withheld": 18.7172,
+                "error": 0.06050000000000111,
+                "range": [
+                  18.626514285714286,
+                  18.928885714285713
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 2,
+                "available": true,
+                "prediction": 18.7777,
+                "withheld": 18.6534,
+                "error": 0.12429999999999808,
+                "range": [
+                  18.576514285714286,
+                  18.978885714285713
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 3,
+                "available": true,
+                "prediction": 18.7777,
+                "withheld": 18.5888,
+                "error": 0.1889000000000003,
+                "range": [
+                  18.526514285714285,
+                  19.028885714285714
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 4,
+                "available": false
+              }
+            ]
+          },
+          "trend": {
+            "available": 3,
+            "total": 4,
+            "mae": 0.01736666666666764,
+            "rmse": 0.019404724510628076,
+            "heuristic_range_coverage": 1.0,
+            "by_outage_duration": [
+              {
+                "horizon_seconds": 1,
+                "available": true,
+                "prediction": 18.7241,
+                "withheld": 18.7172,
+                "error": 0.0069000000000016826,
+                "range": [
+                  18.612042857142857,
+                  18.836157142857143
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 2,
+                "available": true,
+                "prediction": 18.6705,
+                "withheld": 18.6534,
+                "error": 0.017099999999999227,
+                "range": [
+                  18.508442857142857,
+                  18.832557142857144
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 3,
+                "available": true,
+                "prediction": 18.6169,
+                "withheld": 18.5888,
+                "error": 0.028100000000002012,
+                "range": [
+                  18.40484285714286,
+                  18.828957142857142
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 4,
+                "available": false
+              }
+            ]
+          }
+        }
+      },
+      "rapid": {
+        "outage_start_seconds": 134.0,
+        "four_second_change": 0.29350000000000165,
+        "four_second_total_variation": 0.29350000000000165,
+        "methods": {
+          "persistence": {
+            "available": 3,
+            "total": 4,
+            "mae": 0.15580000000000047,
+            "rmse": 0.16533700936773602,
+            "heuristic_range_coverage": 1.0,
+            "by_outage_duration": [
+              {
+                "horizon_seconds": 1,
+                "available": true,
+                "prediction": 18.9119,
+                "withheld": 18.9988,
+                "error": -0.08689999999999998,
+                "range": [
+                  18.746142857142857,
+                  19.07765714285714
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 2,
+                "available": true,
+                "prediction": 18.9119,
+                "withheld": 19.07,
+                "error": -0.15810000000000102,
+                "range": [
+                  18.696142857142856,
+                  19.127657142857142
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 3,
+                "available": true,
+                "prediction": 18.9119,
+                "withheld": 19.1343,
+                "error": -0.22240000000000038,
+                "range": [
+                  18.646142857142856,
+                  19.177657142857143
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 4,
+                "available": false
+              }
+            ]
+          },
+          "trend": {
+            "available": 3,
+            "total": 4,
+            "mae": 0.016199999999998955,
+            "rmse": 0.01636724371012528,
+            "heuristic_range_coverage": 1.0,
+            "by_outage_duration": [
+              {
+                "horizon_seconds": 1,
+                "available": true,
+                "prediction": 18.9817,
+                "withheld": 18.9988,
+                "error": -0.017099999999999227,
+                "range": [
+                  18.863814285714287,
+                  19.099585714285713
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 2,
+                "available": true,
+                "prediction": 19.0515,
+                "withheld": 19.07,
+                "error": -0.018499999999999517,
+                "range": [
+                  18.883614285714287,
+                  19.219385714285714
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 3,
+                "available": true,
+                "prediction": 19.1213,
+                "withheld": 19.1343,
+                "error": -0.012999999999998124,
+                "range": [
+                  18.903414285714288,
+                  19.339185714285716
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 4,
+                "available": false
+              }
+            ]
+          }
+        }
+      }
+    },
+    "temperature_c": {
+      "stable": {
+        "outage_start_seconds": 8.0,
+        "four_second_change": 0.09569999999999723,
+        "four_second_total_variation": 0.11389999999999745,
+        "methods": {
+          "persistence": {
+            "available": 3,
+            "total": 4,
+            "mae": 0.02603333333333187,
+            "rmse": 0.03648511111855411,
+            "heuristic_range_coverage": 1.0,
+            "by_outage_duration": [
+              {
+                "horizon_seconds": 1,
+                "available": true,
+                "prediction": 23.219,
+                "withheld": 23.2317,
+                "error": -0.012699999999998823,
+                "range": [
+                  22.826085714285714,
+                  23.61191428571429
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 2,
+                "available": true,
+                "prediction": 23.219,
+                "withheld": 23.2226,
+                "error": -0.0035999999999987153,
+                "range": [
+                  22.676085714285716,
+                  23.761914285714287
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 3,
+                "available": true,
+                "prediction": 23.219,
+                "withheld": 23.2808,
+                "error": -0.06179999999999808,
+                "range": [
+                  22.526085714285717,
+                  23.911914285714285
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 4,
+                "available": false
+              }
+            ]
+          },
+          "trend": {
+            "available": 3,
+            "total": 4,
+            "mae": 0.10476666666666883,
+            "rmse": 0.1110862877826684,
+            "heuristic_range_coverage": 1.0,
+            "by_outage_duration": [
+              {
+                "horizon_seconds": 1,
+                "available": true,
+                "prediction": 23.2844,
+                "withheld": 23.2317,
+                "error": 0.05270000000000152,
+                "range": [
+                  22.89974285714286,
+                  23.66905714285714
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 2,
+                "available": true,
+                "prediction": 23.349800000000002,
+                "withheld": 23.2226,
+                "error": 0.12720000000000198,
+                "range": [
+                  22.81514285714286,
+                  23.884457142857144
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 3,
+                "available": true,
+                "prediction": 23.415200000000002,
+                "withheld": 23.2808,
+                "error": 0.13440000000000296,
+                "range": [
+                  22.73054285714286,
+                  24.099857142857143
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 4,
+                "available": false
+              }
+            ]
+          }
+        }
+      },
+      "rising": {
+        "outage_start_seconds": 91.0,
+        "four_second_change": 3.7271,
+        "four_second_total_variation": 3.7271,
+        "methods": {
+          "persistence": {
+            "available": 3,
+            "total": 4,
+            "mae": 1.8389999999999962,
+            "rmse": 1.9918083207644885,
+            "heuristic_range_coverage": 0.3333333333333333,
+            "by_outage_duration": [
+              {
+                "horizon_seconds": 1,
+                "available": true,
+                "prediction": 60.6159,
+                "withheld": 61.4983,
+                "error": -0.882399999999997,
+                "range": [
+                  59.3921,
+                  61.83970000000001
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 2,
+                "available": true,
+                "prediction": 60.6159,
+                "withheld": 62.4953,
+                "error": -1.8793999999999969,
+                "range": [
+                  59.2421,
+                  61.989700000000006
+                ],
+                "covered": false
+              },
+              {
+                "horizon_seconds": 3,
+                "available": true,
+                "prediction": 60.6159,
+                "withheld": 63.3711,
+                "error": -2.755199999999995,
+                "range": [
+                  59.0921,
+                  62.139700000000005
+                ],
+                "covered": false
+              },
+              {
+                "horizon_seconds": 4,
+                "available": false
+              }
+            ]
+          },
+          "trend": {
+            "available": 3,
+            "total": 4,
+            "mae": 0.03246666666665732,
+            "rmse": 0.03597452802562022,
+            "heuristic_range_coverage": 1.0,
+            "by_outage_duration": [
+              {
+                "horizon_seconds": 1,
+                "available": true,
+                "prediction": 61.52960000000001,
+                "withheld": 61.4983,
+                "error": 0.031300000000008765,
+                "range": [
+                  61.00718571428572,
+                  62.0520142857143
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 2,
+                "available": true,
+                "prediction": 62.443300000000015,
+                "withheld": 62.4953,
+                "error": -0.05199999999998539,
+                "range": [
+                  61.770885714285725,
+                  63.115714285714304
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 3,
+                "available": true,
+                "prediction": 63.35700000000002,
+                "withheld": 63.3711,
+                "error": -0.014099999999977797,
+                "range": [
+                  62.53458571428573,
+                  64.17941428571432
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 4,
+                "available": false
+              }
+            ]
+          }
+        }
+      },
+      "falling": {
+        "outage_start_seconds": 135.0,
+        "four_second_change": -4.7864,
+        "four_second_total_variation": 4.7864,
+        "methods": {
+          "persistence": {
+            "available": 3,
+            "total": 4,
+            "mae": 2.410500000000001,
+            "rmse": 2.588216215208202,
+            "heuristic_range_coverage": 0.3333333333333333,
+            "by_outage_duration": [
+              {
+                "horizon_seconds": 1,
+                "available": true,
+                "prediction": 54.7755,
+                "withheld": 53.5207,
+                "error": 1.254800000000003,
+                "range": [
+                  53.30358571428572,
+                  56.247414285714285
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 2,
+                "available": true,
+                "prediction": 54.7755,
+                "withheld": 52.3623,
+                "error": 2.4132000000000033,
+                "range": [
+                  53.15358571428572,
+                  56.397414285714284
+                ],
+                "covered": false
+              },
+              {
+                "horizon_seconds": 3,
+                "available": true,
+                "prediction": 54.7755,
+                "withheld": 51.212,
+                "error": 3.5634999999999977,
+                "range": [
+                  53.00358571428571,
+                  56.54741428571429
+                ],
+                "covered": false
+              },
+              {
+                "horizon_seconds": 4,
+                "available": false
+              }
+            ]
+          },
+          "trend": {
+            "available": 3,
+            "total": 4,
+            "mae": 0.2385000000000043,
+            "rmse": 0.24494974314472878,
+            "heuristic_range_coverage": 1.0,
+            "by_outage_duration": [
+              {
+                "horizon_seconds": 1,
+                "available": true,
+                "prediction": 53.6895,
+                "withheld": 53.5207,
+                "error": 0.1688000000000045,
+                "range": [
+                  53.1423,
+                  54.236700000000006
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 2,
+                "available": true,
+                "prediction": 52.603500000000004,
+                "withheld": 52.3623,
+                "error": 0.2412000000000063,
+                "range": [
+                  51.9063,
+                  53.300700000000006
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 3,
+                "available": true,
+                "prediction": 51.517500000000005,
+                "withheld": 51.212,
+                "error": 0.3055000000000021,
+                "range": [
+                  50.670300000000005,
+                  52.364700000000006
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 4,
+                "available": false
+              }
+            ]
+          }
+        }
+      },
+      "rapid": {
+        "outage_start_seconds": 135.0,
+        "four_second_change": -4.7864,
+        "four_second_total_variation": 4.7864,
+        "methods": {
+          "persistence": {
+            "available": 3,
+            "total": 4,
+            "mae": 2.410500000000001,
+            "rmse": 2.588216215208202,
+            "heuristic_range_coverage": 0.3333333333333333,
+            "by_outage_duration": [
+              {
+                "horizon_seconds": 1,
+                "available": true,
+                "prediction": 54.7755,
+                "withheld": 53.5207,
+                "error": 1.254800000000003,
+                "range": [
+                  53.30358571428572,
+                  56.247414285714285
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 2,
+                "available": true,
+                "prediction": 54.7755,
+                "withheld": 52.3623,
+                "error": 2.4132000000000033,
+                "range": [
+                  53.15358571428572,
+                  56.397414285714284
+                ],
+                "covered": false
+              },
+              {
+                "horizon_seconds": 3,
+                "available": true,
+                "prediction": 54.7755,
+                "withheld": 51.212,
+                "error": 3.5634999999999977,
+                "range": [
+                  53.00358571428571,
+                  56.54741428571429
+                ],
+                "covered": false
+              },
+              {
+                "horizon_seconds": 4,
+                "available": false
+              }
+            ]
+          },
+          "trend": {
+            "available": 3,
+            "total": 4,
+            "mae": 0.2385000000000043,
+            "rmse": 0.24494974314472878,
+            "heuristic_range_coverage": 1.0,
+            "by_outage_duration": [
+              {
+                "horizon_seconds": 1,
+                "available": true,
+                "prediction": 53.6895,
+                "withheld": 53.5207,
+                "error": 0.1688000000000045,
+                "range": [
+                  53.1423,
+                  54.236700000000006
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 2,
+                "available": true,
+                "prediction": 52.603500000000004,
+                "withheld": 52.3623,
+                "error": 0.2412000000000063,
+                "range": [
+                  51.9063,
+                  53.300700000000006
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 3,
+                "available": true,
+                "prediction": 51.517500000000005,
+                "withheld": 51.212,
+                "error": 0.3055000000000021,
+                "range": [
+                  50.670300000000005,
+                  52.364700000000006
+                ],
+                "covered": true
+              },
+              {
+                "horizon_seconds": 4,
+                "available": false
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "mission": {
+    "configurations": {
+      "fixed": {
+        "observations": 5568,
+        "assessments": 55680,
+        "coverage_sum": 37752.05040833029,
+        "support_available": 13035,
+        "abstentions": 42645,
+        "eligible_contributions": 24632,
+        "inferred_as_direct": 0,
+        "invalid_evidence_accepted": 0,
+        "mean_effective_coverage": 0.6780181467013342,
+        "support_availability": 0.23410560344827586
+      },
+      "adaptive": {
+        "observations": 5568,
+        "assessments": 55680,
+        "coverage_sum": 37622.644341663785,
+        "support_available": 13035,
+        "abstentions": 42645,
+        "eligible_contributions": 24632,
+        "inferred_as_direct": 0,
+        "invalid_evidence_accepted": 0,
+        "mean_effective_coverage": 0.6756940434925248,
+        "support_availability": 0.23410560344827586
+      },
+      "complete": {
+        "observations": 5568,
+        "assessments": 55680,
+        "coverage_sum": 37003.03286452634,
+        "support_available": 12990,
+        "abstentions": 42690,
+        "numerical_unknown": 1343,
+        "cross_modal_unknown": 18483,
+        "eligible_contributions": 24587,
+        "inferred_as_direct": 0,
+        "invalid_evidence_accepted": 0,
+        "numerical_observed": 20272,
+        "cross_modal_inferred": 3759,
+        "cross_modal_observed": 30,
+        "numerical_inferred": 657,
+        "mean_effective_coverage": 0.6645659638025565,
+        "support_availability": 0.23329741379310345
+      }
+    },
+    "processing": {
+      "recovery": {
+        "n": 5568,
+        "median_ms": 0.0899,
+        "p95_ms": 0.14026499999999997
+      },
+      "fixed_fusion": {
+        "n": 5568,
+        "median_ms": 1.5281500000000001,
+        "p95_ms": 2.1284549999999984
+      },
+      "adaptive_fusion": {
+        "n": 5568,
+        "median_ms": 1.4747,
+        "p95_ms": 2.0447549999999994
+      },
+      "complete_fusion": {
+        "n": 5568,
+        "median_ms": 1.5145499999999998,
+        "p95_ms": 2.182429999999999
+      },
+      "missing": {
+        "n": 5568,
+        "median_ms": 0.1097,
+        "p95_ms": 0.19866499999999995
+      },
+      "recalibration": {
+        "n": 5568,
+        "median_ms": 0.04,
+        "p95_ms": 0.1552
+      }
+    },
+    "statuses": {
+      "person": {
+        "unavailable": 488,
+        "success": 848,
+        "skipped": 4232
+      },
+      "fire": {
+        "unavailable": 488,
+        "success": 339,
+        "skipped": 4741
+      },
+      "thermal": {
+        "success": 879,
+        "skipped": 4389,
+        "unavailable": 300
+      },
+      "environment": {
+        "success": 5568
+      },
+      "environment_gas": {
+        "unavailable": 305,
+        "current": 5114,
+        "invalid": 149
+      },
+      "environment_temperature": {
+        "unavailable": 305,
+        "current": 5263
+      },
+      "yamnet": {
+        "unavailable": 246,
+        "success": 356,
+        "repeated": 4966
+      },
+      "ast": {
+        "unavailable": 484,
+        "success": 171,
+        "skipped": 4913
+      },
+      "acoustic": {
+        "unavailable": 245,
+        "partial": 588,
+        "skipped": 4654,
+        "success": 81
+      },
+      "speech": {
+        "disabled": 5568
+      }
+    },
+    "recalibration": {
+      "issued_unique": 657,
+      "matches": 0,
+      "match_rate": 0.0
+    },
+    "mission_id": "fire_scene_01",
+    "observations": 5568,
+    "last_timestamp_seconds": 185.60223333333334,
+    "wall_seconds_including_load": 225.29702069999985,
+    "model_and_mission_initialization_seconds": 4.383238399997936,
+    "perception_read_latency": {
+      "n": 5568,
+      "median_ms": 11.61785,
+      "p95_ms": 279.1250999999998
+    },
+    "complete_processing_latency_composed": {
+      "n": 5568,
+      "median_ms": 13.504750000000001,
+      "p95_ms": 280.84295
+    },
+    "model_inference_latency": {
+      "thermal": {
+        "n": 879,
+        "median_ms": 3.8504000003740657,
+        "p95_ms": 5.0450800001272
+      },
+      "person": {
+        "n": 848,
+        "median_ms": 14.743300002010074,
+        "p95_ms": 21.900984999774664
+      },
+      "fire": {
+        "n": 339,
+        "median_ms": 274.3192000016279,
+        "p95_ms": 303.73836000035226
+      },
+      "yamnet": {
+        "n": 356,
+        "median_ms": 1.5004500000941334,
+        "p95_ms": 2.1378249975896324
+      },
+      "acoustic": {
+        "n": 669,
+        "median_ms": 1.6830000022309832,
+        "p95_ms": 128.51688000082504
+      },
+      "ast": {
+        "n": 171,
+        "median_ms": 119.01469999793335,
+        "p95_ms": 191.1075999996683
+      }
+    },
+    "health_latency": {
+      "n": 5568,
+      "median_ms": 6.17075,
+      "p95_ms": 7.63112
+    },
+    "reliability_latency": {
+      "n": 5568,
+      "median_ms": 0.2013,
+      "p95_ms": 0.3167599999999999
+    },
+    "scenario_results": {
+      "clean_or_restoration": {
+        "fixed": {
+          "observations": 4340,
+          "assessments": 43400,
+          "coverage_sum": 31653.851091664877,
+          "support_available": 11236,
+          "abstentions": 32164,
+          "mean_coverage": 0.7293514076420479,
+          "support_availability": 0.25889400921658984
+        },
+        "adaptive": {
+          "observations": 4340,
+          "assessments": 43400,
+          "coverage_sum": 31640.731341664872,
+          "support_available": 11236,
+          "abstentions": 32164,
+          "mean_coverage": 0.7290491092549509,
+          "support_availability": 0.25889400921658984
+        },
+        "complete": {
+          "observations": 4340,
+          "assessments": 43400,
+          "coverage_sum": 31195.549339527523,
+          "support_available": 11236,
+          "abstentions": 32164,
+          "mean_coverage": 0.718791459436118,
+          "support_availability": 0.25889400921658984
+        }
+      },
+      "rgb_blackout": {
+        "fixed": {
+          "observations": 150,
+          "assessments": 1500,
+          "coverage_sum": 775.289374999994,
+          "support_available": 0,
+          "abstentions": 1500,
+          "mean_coverage": 0.5168595833333294,
+          "support_availability": 0.0
+        },
+        "adaptive": {
+          "observations": 150,
+          "assessments": 1500,
+          "coverage_sum": 775.289374999994,
+          "support_available": 0,
+          "abstentions": 1500,
+          "mean_coverage": 0.5168595833333294,
+          "support_availability": 0.0
+        },
+        "complete": {
+          "observations": 150,
+          "assessments": 1500,
+          "coverage_sum": 775.289374999994,
+          "support_available": 0,
+          "abstentions": 1500,
+          "mean_coverage": 0.5168595833333294,
+          "support_availability": 0.0
+        }
+      },
+      "rgb_disconnected": {
+        "fixed": {
+          "observations": 149,
+          "assessments": 1490,
+          "coverage_sum": 767.1696833333258,
+          "support_available": 0,
+          "abstentions": 1490,
+          "mean_coverage": 0.5148789821029032,
+          "support_availability": 0.0
+        },
+        "adaptive": {
+          "observations": 149,
+          "assessments": 1490,
+          "coverage_sum": 767.1696833333258,
+          "support_available": 0,
+          "abstentions": 1490,
+          "mean_coverage": 0.5148789821029032,
+          "support_availability": 0.0
+        },
+        "complete": {
+          "observations": 149,
+          "assessments": 1490,
+          "coverage_sum": 767.1696833333258,
+          "support_available": 0,
+          "abstentions": 1490,
+          "mean_coverage": 0.5148789821029032,
+          "support_availability": 0.0
+        }
+      },
+      "audio_clipping": {
+        "fixed": {
+          "observations": 150,
+          "assessments": 1500,
+          "coverage_sum": 1073.9482916666584,
+          "support_available": 284,
+          "abstentions": 1216,
+          "mean_coverage": 0.7159655277777722,
+          "support_availability": 0.18933333333333333
+        },
+        "adaptive": {
+          "observations": 150,
+          "assessments": 1500,
+          "coverage_sum": 957.6619749999934,
+          "support_available": 284,
+          "abstentions": 1216,
+          "mean_coverage": 0.6384413166666623,
+          "support_availability": 0.18933333333333333
+        },
+        "complete": {
+          "observations": 150,
+          "assessments": 1500,
+          "coverage_sum": 783.2324999999927,
+          "support_available": 239,
+          "abstentions": 1261,
+          "mean_coverage": 0.5221549999999952,
+          "support_availability": 0.15933333333333333
+        }
+      },
+      "thermal_disconnected": {
+        "fixed": {
+          "observations": 150,
+          "assessments": 1500,
+          "coverage_sum": 1114.5231249999938,
+          "support_available": 525,
+          "abstentions": 975,
+          "mean_coverage": 0.7430154166666625,
+          "support_availability": 0.35
+        },
+        "adaptive": {
+          "observations": 150,
+          "assessments": 1500,
+          "coverage_sum": 1114.5231249999938,
+          "support_available": 525,
+          "abstentions": 975,
+          "mean_coverage": 0.7430154166666625,
+          "support_availability": 0.35
+        },
+        "complete": {
+          "observations": 150,
+          "assessments": 1500,
+          "coverage_sum": 1114.5231249999938,
+          "support_available": 525,
+          "abstentions": 975,
+          "mean_coverage": 0.7430154166666625,
+          "support_availability": 0.35
+        }
+      },
+      "complete_failure": {
+        "fixed": {
+          "observations": 150,
+          "assessments": 1500,
+          "coverage_sum": 0.0,
+          "support_available": 0,
+          "abstentions": 1500,
+          "mean_coverage": 0.0,
+          "support_availability": 0.0
+        },
+        "adaptive": {
+          "observations": 150,
+          "assessments": 1500,
+          "coverage_sum": 0.0,
+          "support_available": 0,
+          "abstentions": 1500,
+          "mean_coverage": 0.0,
+          "support_availability": 0.0
+        },
+        "complete": {
+          "observations": 150,
+          "assessments": 1500,
+          "coverage_sum": 0.0,
+          "support_available": 0,
+          "abstentions": 1500,
+          "mean_coverage": 0.0,
+          "support_availability": 0.0
+        }
+      },
+      "gas_invalid": {
+        "fixed": {
+          "observations": 149,
+          "assessments": 1490,
+          "coverage_sum": 776.1504666666689,
+          "support_available": 298,
+          "abstentions": 1192,
+          "mean_coverage": 0.520906353467563,
+          "support_availability": 0.2
+        },
+        "adaptive": {
+          "observations": 149,
+          "assessments": 1490,
+          "coverage_sum": 776.1504666666689,
+          "support_available": 298,
+          "abstentions": 1192,
+          "mean_coverage": 0.520906353467563,
+          "support_availability": 0.2
+        },
+        "complete": {
+          "observations": 149,
+          "assessments": 1490,
+          "coverage_sum": 776.1504666666689,
+          "support_available": 298,
+          "abstentions": 1192,
+          "mean_coverage": 0.520906353467563,
+          "support_availability": 0.2
+        }
+      },
+      "gas_disconnected": {
+        "fixed": {
+          "observations": 150,
+          "assessments": 1500,
+          "coverage_sum": 669.5206250000011,
+          "support_available": 91,
+          "abstentions": 1409,
+          "mean_coverage": 0.4463470833333341,
+          "support_availability": 0.06066666666666667
+        },
+        "adaptive": {
+          "observations": 150,
+          "assessments": 1500,
+          "coverage_sum": 669.5206250000011,
+          "support_available": 91,
+          "abstentions": 1409,
+          "mean_coverage": 0.4463470833333341,
+          "support_availability": 0.06066666666666667
+        },
+        "complete": {
+          "observations": 150,
+          "assessments": 1500,
+          "coverage_sum": 669.5206250000011,
+          "support_available": 91,
+          "abstentions": 1409,
+          "mean_coverage": 0.4463470833333341,
+          "support_availability": 0.06066666666666667
+        }
+      },
+      "temperature_disconnected": {
+        "fixed": {
+          "observations": 150,
+          "assessments": 1500,
+          "coverage_sum": 669.5206250000011,
+          "support_available": 91,
+          "abstentions": 1409,
+          "mean_coverage": 0.4463470833333341,
+          "support_availability": 0.06066666666666667
+        },
+        "adaptive": {
+          "observations": 150,
+          "assessments": 1500,
+          "coverage_sum": 669.5206250000011,
+          "support_available": 91,
+          "abstentions": 1409,
+          "mean_coverage": 0.4463470833333341,
+          "support_availability": 0.06066666666666667
+        },
+        "complete": {
+          "observations": 150,
+          "assessments": 1500,
+          "coverage_sum": 669.5206250000011,
+          "support_available": 91,
+          "abstentions": 1409,
+          "mean_coverage": 0.4463470833333341,
+          "support_availability": 0.06066666666666667
+        }
+      },
+      "repeated_rgb_1": {
+        "fixed": {
+          "observations": 90,
+          "assessments": 900,
+          "coverage_sum": 461.53012499999886,
+          "support_available": 360,
+          "abstentions": 540,
+          "mean_coverage": 0.5128112499999987,
+          "support_availability": 0.4
+        },
+        "adaptive": {
+          "observations": 90,
+          "assessments": 900,
+          "coverage_sum": 461.53012499999886,
+          "support_available": 360,
+          "abstentions": 540,
+          "mean_coverage": 0.5128112499999987,
+          "support_availability": 0.4
+        },
+        "complete": {
+          "observations": 90,
+          "assessments": 900,
+          "coverage_sum": 461.53012499999886,
+          "support_available": 360,
+          "abstentions": 540,
+          "mean_coverage": 0.5128112499999987,
+          "support_availability": 0.4
+        }
+      },
+      "repeated_rgb_2": {
+        "fixed": {
+          "observations": 90,
+          "assessments": 900,
+          "coverage_sum": 460.0676249999978,
+          "support_available": 241,
+          "abstentions": 659,
+          "mean_coverage": 0.5111862499999975,
+          "support_availability": 0.2677777777777778
+        },
+        "adaptive": {
+          "observations": 90,
+          "assessments": 900,
+          "coverage_sum": 460.0676249999978,
+          "support_available": 241,
+          "abstentions": 659,
+          "mean_coverage": 0.5111862499999975,
+          "support_availability": 0.2677777777777778
+        },
+        "complete": {
+          "observations": 90,
+          "assessments": 900,
+          "coverage_sum": 460.0676249999978,
+          "support_available": 241,
+          "abstentions": 659,
+          "mean_coverage": 0.5111862499999975,
+          "support_availability": 0.2677777777777778
+        }
+      }
+    },
+    "memory": {
+      "working_set_bytes": 1999609856,
+      "process_lifetime_peak_bytes": 2197762048
+    },
+    "gpu_available": true,
+    "gpu_peak_allocated_bytes": 414492160,
+    "gpu_free_total_bytes": [
+      6849298432,
+      8546484224
+    ],
+    "model_load_errors": {},
+    "reader_errors": {},
+    "failure_warning_delays": {
+      "rgb_blackout:rgb": {
+        "delay_seconds": 0.019999999999999574,
+        "states": [
+          "degraded"
+        ]
+      },
+      "rgb_disconnected:rgb": {
+        "delay_seconds": 0.030000000000001137,
+        "states": [
+          "unavailable"
+        ]
+      },
+      "audio_clipping:audio": {
+        "delay_seconds": 0.5455000000000041,
+        "states": [
+          "degraded"
+        ]
+      },
+      "thermal_disconnected:thermal": {
+        "delay_seconds": 0.026633333333336395,
+        "states": [
+          "unavailable"
+        ]
+      },
+      "complete_failure:rgb": {
+        "delay_seconds": 0.013266666666666538,
+        "states": [
+          "unavailable"
+        ]
+      },
+      "complete_failure:thermal": {
+        "delay_seconds": 0.013266666666666538,
+        "states": [
+          "unavailable"
+        ]
+      },
+      "complete_failure:audio": {
+        "delay_seconds": 0.013266666666666538,
+        "states": [
+          "unavailable"
+        ]
+      },
+      "complete_failure:gas": {
+        "delay_seconds": 0.013266666666666538,
+        "states": [
+          "unavailable"
+        ]
+      },
+      "complete_failure:temperature": {
+        "delay_seconds": 0.013266666666666538,
+        "states": [
+          "unavailable"
+        ]
+      },
+      "gas_invalid:gas": {
+        "delay_seconds": 0.03326666666666256,
+        "states": [
+          "invalid"
+        ]
+      },
+      "gas_disconnected:gas": {
+        "delay_seconds": 0.019900000000006912,
+        "states": [
+          "unavailable"
+        ]
+      },
+      "temperature_disconnected:temperature": {
+        "delay_seconds": 0.019900000000006912,
+        "states": [
+          "unavailable"
+        ]
+      },
+      "repeated_rgb_1:rgb": {
+        "delay_seconds": 0.006533333333322844,
+        "states": [
+          "unavailable"
+        ]
+      },
+      "repeated_rgb_2:rgb": {
+        "delay_seconds": 0.011533333333346718,
+        "states": [
+          "unavailable"
+        ]
+      }
+    },
+    "recovery_duration_seconds": {
+      "rgb_blackout:rgb": 0.02500000000000213,
+      "rgb_disconnected:rgb": 0.40203333333333546,
+      "audio_clipping:audio": 2.0186333333333337,
+      "thermal_disconnected:thermal": 0.4320333333333366,
+      "complete_failure:rgb": 0.41866666666666674,
+      "complete_failure:thermal": 0.41866666666666674,
+      "complete_failure:audio": 2.0202666666666715,
+      "complete_failure:gas": 2.0202666666666715,
+      "complete_failure:temperature": 2.0202666666666715,
+      "gas_invalid:gas": 2.0402666666666676,
+      "gas_disconnected:gas": 2.0268999999999977,
+      "temperature_disconnected:temperature": 2.0268999999999977,
+      "repeated_rgb_1:rgb": 0.4099333333333277,
+      "repeated_rgb_2:rgb": 0.41493333333332316
+    },
+    "missed_or_unobserved_warning": [],
+    "scenarios": [
+      {
+        "label": "rgb_blackout",
+        "modality": "rgb",
+        "mode": "blackout",
+        "start": 20,
+        "end": 25
+      },
+      {
+        "label": "rgb_disconnected",
+        "modality": "rgb",
+        "mode": "unavailable",
+        "start": 30,
+        "end": 35
+      },
+      {
+        "label": "audio_clipping",
+        "modality": "audio",
+        "mode": "clipping",
+        "start": 45,
+        "end": 50
+      },
+      {
+        "label": "thermal_disconnected",
+        "modality": "thermal",
+        "mode": "unavailable",
+        "start": 60,
+        "end": 65
+      },
+      {
+        "label": "complete_failure",
+        "modality": "rgb",
+        "mode": "unavailable",
+        "start": 80,
+        "end": 85
+      },
+      {
+        "label": "complete_failure",
+        "modality": "thermal",
+        "mode": "unavailable",
+        "start": 80,
+        "end": 85
+      },
+      {
+        "label": "complete_failure",
+        "modality": "audio",
+        "mode": "unavailable",
+        "start": 80,
+        "end": 85
+      },
+      {
+        "label": "complete_failure",
+        "modality": "gas",
+        "mode": "unavailable",
+        "start": 80,
+        "end": 85
+      },
+      {
+        "label": "complete_failure",
+        "modality": "temperature",
+        "mode": "unavailable",
+        "start": 80,
+        "end": 85
+      },
+      {
+        "label": "gas_invalid",
+        "modality": "gas",
+        "mode": "invalid",
+        "start": 100,
+        "end": 105
+      },
+      {
+        "label": "gas_disconnected",
+        "modality": "gas",
+        "mode": "unavailable",
+        "start": 120,
+        "end": 125
+      },
+      {
+        "label": "temperature_disconnected",
+        "modality": "temperature",
+        "mode": "unavailable",
+        "start": 120,
+        "end": 125
+      },
+      {
+        "label": "repeated_rgb_1",
+        "modality": "rgb",
+        "mode": "unavailable",
+        "start": 140,
+        "end": 143
+      },
+      {
+        "label": "repeated_rgb_2",
+        "modality": "rgb",
+        "mode": "unavailable",
+        "start": 145,
+        "end": 148
+      }
+    ],
+    "final_speech_status": null
+  }
+}
