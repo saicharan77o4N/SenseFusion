@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "mission_id": "newer_college_extended_12_23",
+  "mission_type": "navigation",
+  "project_root": "../..",
+  "paths": {
+    "lidar_manifest": "data/trajectories/newer_college/manifest_extended_12_23.json",
+    "imu": "data/trajectories/newer_college/imu/ouster_imu.csv"
+  },
+  "playback": {"speed": 1.0, "real_time": false},
+  "freshness": {},
+  "coordinate_frames": {"lidar": "os1_lidar"},
+  "provenance": "Independent extended Newer College experiment; no GPS or reference input to inference."
+}

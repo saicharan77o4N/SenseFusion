@@ -1,0 +1,38 @@
+{
+  "assumptions": [
+    "column-major 64 rings",
+    "column zero corresponds to Ouster encoder zero",
+    "beam calibration belongs to these scans",
+    "range is millimetres; beam-origin offset is ignored"
+  ],
+  "interpretation": "Geometric evidence only; not proof of export software or header frame.",
+  "scans": [
+    {
+      "file": "cloud_1583836591_182590976.pcd",
+      "valid_points": 20126,
+      "lidar_azimuth_error_median_deg": 1.6256412157907028e-06,
+      "sensor_azimuth_error_median_deg": 179.99999837435877,
+      "z_minus_range_altitude_median_m": 2.938506563077148e-09,
+      "z_residual_lidar_median_abs_m": 3.826858385735932e-08,
+      "z_residual_sensor_median_abs_m": 0.036179997061493434
+    },
+    {
+      "file": "cloud_1583836591_282592512.pcd",
+      "valid_points": 20137,
+      "lidar_azimuth_error_median_deg": 1.6213972362903826e-06,
+      "sensor_azimuth_error_median_deg": 179.99999837860275,
+      "z_minus_range_altitude_median_m": 3.1677850342859415e-09,
+      "z_residual_lidar_median_abs_m": 3.8299413751552436e-08,
+      "z_residual_sensor_median_abs_m": 0.03617999683221496
+    },
+    {
+      "file": "cloud_1583836591_382579456.pcd",
+      "valid_points": 20115,
+      "lidar_azimuth_error_median_deg": 1.633418551131173e-06,
+      "sensor_azimuth_error_median_deg": 179.99999836658145,
+      "z_minus_range_altitude_median_m": 3.087956591818486e-09,
+      "z_residual_lidar_median_abs_m": 3.8331425811222175e-08,
+      "z_residual_sensor_median_abs_m": 0.036179996912043405
+    }
+  ]
+}

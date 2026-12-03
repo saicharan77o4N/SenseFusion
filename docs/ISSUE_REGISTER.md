@@ -285,6 +285,23 @@ PIPE-01 remains open: bounded scheduling can still omit speech windows. PIPE-02 
 
 ## Step 26 missing-sensor findings
 
+## Step 31 IMU motion findings
+
+| Issue ID | Subsystem | Description | Priority | Status | Planned resolution milestone | Verification |
+|---|---|---|---|---|---|---|
+| IMU-MOTION-01 | Initialization | Initial gravity alignment, velocity and sensor biases are not independently established; recorded translation prediction abstains. | P1 | Open | Independent calibration | Obtain justified initial conditions and characterize biases without using future measurements. |
+| IMU-MOTION-02 | Calibration | LiDAR–IMU transform directions are algebraically consistent, but physical extrinsics, IMU–LiDAR timing and accelerometer convention are not independently verified. | P1 | Open | Calibration verification | Validate on independently measured motion and timing. |
+| IMU-MOTION-03 | Uncertainty | Heuristic time-based uncertainty ignores LiDAR anchor uncertainty, bias covariance and inertial error correlations. | P1 | Open | Navigation validation | Evaluate bounded prediction errors against independent synchronized ground truth. |
+| IMU-MOTION-04 | Evaluation | LiDAR and RS_C1 reference path lengths differ on the 100-scan subset; frame alignment is unverified and no position-error claim is valid. | P1 | Open | Reference alignment | Establish frame convention, synchronization and lever-arm transformation before quantitative comparison. |
+| IMU-MOTION-05 | Calibration direction | Dataset YAML entries were associated with the wrong point-map directions; z lever arms differed by 57.07 mm. | P1 | Resolved for documented Ouster frames | Corrected loader and checked each origin and transformed point through the Ouster common sensor frame; reassessed affected experiments. Actual PCD frame identity remains separately unverified under IMU-MOTION-06. |
+| IMU-MOTION-06 | Recorded scan coordinate frame | Three original PCDs agree with `os1_lidar` beam geometry to ~0.000002° median azimuth and ~0.00000004 m median z residual; `os1_sensor` differs by ~180° and 36.18 mm. The original exporter and matching ROS header have not been verified. | P1 | Open, LiDAR frame strongly supported | Source metadata / point-cloud frame audit | Inspect original export code or matching bag header/TF before treating the complete recording's LiDAR–IMU anchors as conclusively validated. See [NAVIGATION_DATASET_SUITABILITY.md](NAVIGATION_DATASET_SUITABILITY.md). |
+
+Provisional reference evaluation used 100 exact timestamps and both optical/base hypotheses; nominal mounting geometry, reference axes, pose direction and timing remain unverified. Absolute translation RMSE was 0.2095/0.2049 m and consecutive relative translation RMSE was 0.02350/0.02364 m respectively, conditional on these assumptions. See [PROVISIONAL_REFERENCE_EVALUATION.md](PROVISIONAL_REFERENCE_EVALUATION.md). No navigation inference code was changed.
+
+Step 31 initialization extension: 0/92 recorded candidate windows passed provisional motion, consistency and bias-prior gates. The original 2020 camera–Ouster IMU Kalibr text and camchain have been recovered; see [CAMERA_IMU_CALIBRATION_RECOVERY.md](CAMERA_IMU_CALIBRATION_RECOVERY.md). The documented-frame transform direction is corrected in [EXTRINSIC_CORRECTION_EVALUATION.md](EXTRINSIC_CORRECTION_EVALUATION.md); IMU-MOTION-06, reference-export frame provenance and timing conventions remain open. A limited gravity/bias design matrix has condition number about 2,648. IMU-MOTION-01/02/03/04 and LODOM-01 remain open.
+
+Extended 12–23 s recording: 0/101 complete windows pass the unchanged initialization gates. Early gyro–LiDAR mismatch is bias-like but not independently identifiable; later residuals vary, and accelerometer bias remains unavailable. The 0.15 m voxel trial improves conditional translation indicators relative to 0.30 m but both trajectories remain discrepant and the default is unchanged. See [NAVIGATION_EXTENDED_EVALUATION.md](NAVIGATION_EXTENDED_EVALUATION.md); IMU-MOTION-06 and reference frame/timing issues remain open.
+
 ## Step 30 LiDAR odometry findings
 
 | Issue ID | Subsystem | Description | Priority | Status | Planned resolution milestone | Verification |

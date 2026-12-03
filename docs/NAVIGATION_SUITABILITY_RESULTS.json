@@ -1,0 +1,157 @@
+{
+  "origin_ns": 1583836591182590976,
+  "imu_samples": 153014,
+  "full_recording_start_ns": 1583836591138818895,
+  "full_recording_end_ns": 1583838121268606733,
+  "window_count": 1519,
+  "passing_count": 0,
+  "definition": "One-second disjoint initialization windows, current provisional IMU-only thresholds; following 10-second p95 gyro >= 0.1 rad/s for ranking. Bias can mimic motion and LiDAR/accel-bias gates remain untested.",
+  "top_nonoverlapping": [
+    {
+      "start_s": 12,
+      "end_s": 13,
+      "start_ns": 1583836603182590976,
+      "end_ns": 1583836604182590976,
+      "samples": 100,
+      "max_gap_ns": 10059637,
+      "gyro_mean_norm_rad_s": 0.036013238705894866,
+      "gyro_std_norm_rad_s": 0.0064328656130864005,
+      "accel_mean_norm_m_s2": 9.88392605640053,
+      "accel_std_norm_m_s2": 0.07916327411774715,
+      "violation_ratio": 1.8006619352947433,
+      "passes_imu_screen": false,
+      "following_10s_gyro_p95_rad_s": 0.29340339041163027
+    },
+    {
+      "start_s": 386,
+      "end_s": 387,
+      "start_ns": 1583836977182590976,
+      "end_ns": 1583836978182590976,
+      "samples": 100,
+      "max_gap_ns": 10015747,
+      "gyro_mean_norm_rad_s": 0.04052358870889695,
+      "gyro_std_norm_rad_s": 0.014322743474507304,
+      "accel_mean_norm_m_s2": 10.070222535769243,
+      "accel_std_norm_m_s2": 0.12426042471419893,
+      "violation_ratio": 2.0261794354448472,
+      "passes_imu_screen": false,
+      "following_10s_gyro_p95_rad_s": 0.3200530574191175
+    },
+    {
+      "start_s": 707,
+      "end_s": 708,
+      "start_ns": 1583837298182590976,
+      "end_ns": 1583837299182590976,
+      "samples": 100,
+      "max_gap_ns": 10046907,
+      "gyro_mean_norm_rad_s": 0.038952693456258236,
+      "gyro_std_norm_rad_s": 0.021941639692721993,
+      "accel_mean_norm_m_s2": 10.100781172139351,
+      "accel_std_norm_m_s2": 0.13228043473284645,
+      "violation_ratio": 2.1941639692721995,
+      "passes_imu_screen": false,
+      "following_10s_gyro_p95_rad_s": 0.31162854868266776
+    },
+    {
+      "start_s": 1116,
+      "end_s": 1117,
+      "start_ns": 1583837707182590976,
+      "end_ns": 1583837708182590976,
+      "samples": 100,
+      "max_gap_ns": 10108717,
+      "gyro_mean_norm_rad_s": 0.046101901517003566,
+      "gyro_std_norm_rad_s": 0.022620895707600595,
+      "accel_mean_norm_m_s2": 10.144535563228105,
+      "accel_std_norm_m_s2": 0.15263957370245454,
+      "violation_ratio": 2.3050950758501783,
+      "passes_imu_screen": false,
+      "following_10s_gyro_p95_rad_s": 0.10443180660157068
+    },
+    {
+      "start_s": 1002,
+      "end_s": 1003,
+      "start_ns": 1583837593182590976,
+      "end_ns": 1583837594182590976,
+      "samples": 100,
+      "max_gap_ns": 10041727,
+      "gyro_mean_norm_rad_s": 0.04643206859018834,
+      "gyro_std_norm_rad_s": 0.019312490422481086,
+      "accel_mean_norm_m_s2": 10.102069906759436,
+      "accel_std_norm_m_s2": 0.1259117891657075,
+      "violation_ratio": 2.321603429509417,
+      "passes_imu_screen": false,
+      "following_10s_gyro_p95_rad_s": 0.3411728030896102
+    }
+  ],
+  "comparison_windows": [
+    {
+      "start_s": 0,
+      "end_s": 1,
+      "start_ns": 1583836591182590976,
+      "end_ns": 1583836592182590976,
+      "samples": 100,
+      "max_gap_ns": 10072368,
+      "gyro_mean_norm_rad_s": 0.03678406498690015,
+      "gyro_std_norm_rad_s": 0.00604187588955623,
+      "accel_mean_norm_m_s2": 9.877314618307462,
+      "accel_std_norm_m_s2": 0.07004521648626566,
+      "violation_ratio": 1.8392032493450075,
+      "passes_imu_screen": false,
+      "following_10s_gyro_p95_rad_s": 0.043014884621716765
+    },
+    {
+      "start_s": 12,
+      "end_s": 13,
+      "start_ns": 1583836603182590976,
+      "end_ns": 1583836604182590976,
+      "samples": 100,
+      "max_gap_ns": 10059637,
+      "gyro_mean_norm_rad_s": 0.036013238705894866,
+      "gyro_std_norm_rad_s": 0.0064328656130864005,
+      "accel_mean_norm_m_s2": 9.88392605640053,
+      "accel_std_norm_m_s2": 0.07916327411774715,
+      "violation_ratio": 1.8006619352947433,
+      "passes_imu_screen": false,
+      "following_10s_gyro_p95_rad_s": 0.29340339041163027
+    }
+  ],
+  "three_second_windows": [
+    {
+      "start_s": 0,
+      "duration_s": 3,
+      "samples": 300,
+      "max_gap_ns": 10080412,
+      "gyro_mean_norm_rad_s": 0.03677961409932566,
+      "gyro_std_norm_rad_s": 0.005958031079548289,
+      "accel_mean_norm_m_s2": 9.876300763073083,
+      "accel_std_norm_m_s2": 0.07753218688964039
+    },
+    {
+      "start_s": 12,
+      "duration_s": 3,
+      "samples": 300,
+      "max_gap_ns": 10171788,
+      "gyro_mean_norm_rad_s": 0.03644308168053822,
+      "gyro_std_norm_rad_s": 0.00602275467019353,
+      "accel_mean_norm_m_s2": 9.8787652976548,
+      "accel_std_norm_m_s2": 0.07673517665953239
+    },
+    {
+      "start_s": 386,
+      "duration_s": 3,
+      "samples": 300,
+      "max_gap_ns": 10087612,
+      "gyro_mean_norm_rad_s": 0.061395003958018224,
+      "gyro_std_norm_rad_s": 0.09673843611419618,
+      "accel_mean_norm_m_s2": 10.09942086561279,
+      "accel_std_norm_m_s2": 0.43185507938342155
+    }
+  ],
+  "candidate_reference_evaluation_only": {
+    "exact_matches": 109,
+    "indexed_scans": 109,
+    "endpoint_displacement_m": 0.48507813878281497,
+    "path_length_m": 1.2370141756204565,
+    "warning": "Frame/timing uncertain; reference generated from LiDAR map registration, not independent truth."
+  }
+}

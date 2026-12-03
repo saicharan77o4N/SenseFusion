@@ -1,0 +1,2366 @@
+{
+  "calibration": {
+    "status": "reference_to_lidar_unverified",
+    "camera_offset_rule": "camera_corrected=camera-time_offset",
+    "note": "Official Ouster-IMU camera calibration report unavailable through web tool; nominal URDF is not substituted for measured extrinsic.",
+    "reference_timestamps_exactly_matching_lidar": 100,
+    "lidar_timestamp_count": 100,
+    "first_camera_offset_row_relative_to_first_lidar_ns": 15013762048,
+    "reference_aligned_errors": null
+  },
+  "recorded": {
+    "observations": 100,
+    "candidate_windows": 92,
+    "ready_windows": 0,
+    "gate_counts": {
+      "gyro_mean_not_stationary": 92,
+      "lidar_motion_not_stationary": 73,
+      "lidar_velocity_inconsistent": 92,
+      "accelerometer_bias_not_supplied": 92
+    },
+    "best_minima": {
+      "gyro_mean_norm_rad_s": 0.036087930563153854,
+      "gyro_std_norm_rad_s": 0.005215967227371152,
+      "accel_std_norm_m_s2": 0.06805475552069128,
+      "imu_speed_m_s": 0.0042665602687120266,
+      "velocity_inconsistency_m_s": 0.21906682977476924,
+      "max_lidar_angular_speed_rad_s": 0.00499822847105115
+    },
+    "windows": [
+      {
+        "relative_timestamp_ns": 799957760,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 80,
+          "lidar_poses": 8,
+          "gyro_mean_norm_rad_s": 0.0368366442741331,
+          "gyro_std_norm_rad_s": 0.006035569449564615,
+          "accel_corrected_norm_m_s2": 9.878792038723734,
+          "accel_std_norm_m_s2": 0.0687166572343403,
+          "imu_speed_m_s": 0.1166845905292377,
+          "velocity_inconsistency_m_s": 0.4060812671772269,
+          "max_lidar_angular_speed_rad_s": 0.00881363883803969,
+          "imu_window_ns": 789994116,
+          "lidar_window_ns": 699956224
+        }
+      },
+      {
+        "relative_timestamp_ns": 899998208,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 90,
+          "lidar_poses": 9,
+          "gyro_mean_norm_rad_s": 0.036808460412438154,
+          "gyro_std_norm_rad_s": 0.005994103282388137,
+          "accel_corrected_norm_m_s2": 9.877330544985233,
+          "accel_std_norm_m_s2": 0.06805475552069128,
+          "imu_speed_m_s": 0.07595402610266513,
+          "velocity_inconsistency_m_s": 0.41521698702309734,
+          "max_lidar_angular_speed_rad_s": 0.00881363883803969,
+          "imu_window_ns": 890052323,
+          "lidar_window_ns": 799996672
+        }
+      },
+      {
+        "relative_timestamp_ns": 1000052992,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 10,
+          "gyro_mean_norm_rad_s": 0.03678406498690015,
+          "gyro_std_norm_rad_s": 0.00604187588955623,
+          "accel_corrected_norm_m_s2": 9.877314618307462,
+          "accel_std_norm_m_s2": 0.07004521648626566,
+          "imu_speed_m_s": 0.046365695163758394,
+          "velocity_inconsistency_m_s": 0.43087209548918964,
+          "max_lidar_angular_speed_rad_s": 0.00881363883803969,
+          "imu_window_ns": 990085552,
+          "lidar_window_ns": 900051456
+        }
+      },
+      {
+        "relative_timestamp_ns": 1100095232,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 10,
+          "gyro_mean_norm_rad_s": 0.03688307908687752,
+          "gyro_std_norm_rad_s": 0.005993652449616019,
+          "accel_corrected_norm_m_s2": 9.879515751088402,
+          "accel_std_norm_m_s2": 0.07338195670894934,
+          "imu_speed_m_s": 0.013141674271350476,
+          "velocity_inconsistency_m_s": 0.45074106666336805,
+          "max_lidar_angular_speed_rad_s": 0.00881363883803969,
+          "imu_window_ns": 990154853,
+          "lidar_window_ns": 900106752
+        }
+      },
+      {
+        "relative_timestamp_ns": 1200138752,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 10,
+          "gyro_mean_norm_rad_s": 0.036620952998630926,
+          "gyro_std_norm_rad_s": 0.005969244193417294,
+          "accel_corrected_norm_m_s2": 9.87807588422869,
+          "accel_std_norm_m_s2": 0.07378791627320119,
+          "imu_speed_m_s": 0.03254718743808552,
+          "velocity_inconsistency_m_s": 0.46263786336871093,
+          "max_lidar_angular_speed_rad_s": 0.00881363883803969,
+          "imu_window_ns": 990216090,
+          "lidar_window_ns": 900161024
+        }
+      },
+      {
+        "relative_timestamp_ns": 1300170240,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 10,
+          "gyro_mean_norm_rad_s": 0.036738547925226475,
+          "gyro_std_norm_rad_s": 0.00605661707836433,
+          "accel_corrected_norm_m_s2": 9.875441529379085,
+          "accel_std_norm_m_s2": 0.07506671391718767,
+          "imu_speed_m_s": 0.03804663931758086,
+          "velocity_inconsistency_m_s": 0.47083002206845465,
+          "max_lidar_angular_speed_rad_s": 0.007789948978575178,
+          "imu_window_ns": 990258064,
+          "lidar_window_ns": 900208128
+        }
+      },
+      {
+        "relative_timestamp_ns": 1400197632,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 10,
+          "gyro_mean_norm_rad_s": 0.036768796371495376,
+          "gyro_std_norm_rad_s": 0.005996271754474393,
+          "accel_corrected_norm_m_s2": 9.8795265904643,
+          "accel_std_norm_m_s2": 0.07644257362012345,
+          "imu_speed_m_s": 0.045159106643086575,
+          "velocity_inconsistency_m_s": 0.33036182364923583,
+          "max_lidar_angular_speed_rad_s": 0.0065808465910975325,
+          "imu_window_ns": 990299023,
+          "lidar_window_ns": 900259584
+        }
+      },
+      {
+        "relative_timestamp_ns": 1500224512,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 10,
+          "gyro_mean_norm_rad_s": 0.03676989456473242,
+          "gyro_std_norm_rad_s": 0.006078234925057082,
+          "accel_corrected_norm_m_s2": 9.880312013858354,
+          "accel_std_norm_m_s2": 0.07640119957745732,
+          "imu_speed_m_s": 0.05042805174900144,
+          "velocity_inconsistency_m_s": 0.3090309657610355,
+          "max_lidar_angular_speed_rad_s": 0.006852614969468304,
+          "imu_window_ns": 990341644,
+          "lidar_window_ns": 900318976
+        }
+      },
+      {
+        "relative_timestamp_ns": 1600263168,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 10,
+          "gyro_mean_norm_rad_s": 0.03670774223040695,
+          "gyro_std_norm_rad_s": 0.006046236594387458,
+          "accel_corrected_norm_m_s2": 9.876129309378271,
+          "accel_std_norm_m_s2": 0.07573804453455292,
+          "imu_speed_m_s": 0.08029249380457024,
+          "velocity_inconsistency_m_s": 0.3410657363776024,
+          "max_lidar_angular_speed_rad_s": 0.006852614969468304,
+          "imu_window_ns": 990379368,
+          "lidar_window_ns": 900338176
+        }
+      },
+      {
+        "relative_timestamp_ns": 1700265984,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 10,
+          "gyro_mean_norm_rad_s": 0.036757082455553036,
+          "gyro_std_norm_rad_s": 0.0059131571493438355,
+          "accel_corrected_norm_m_s2": 9.872441427702661,
+          "accel_std_norm_m_s2": 0.07579642781722068,
+          "imu_speed_m_s": 0.10583915483128017,
+          "velocity_inconsistency_m_s": 0.3353739254565114,
+          "max_lidar_angular_speed_rad_s": 0.006852614969468304,
+          "imu_window_ns": 990338393,
+          "lidar_window_ns": 900308224
+        }
+      },
+      {
+        "relative_timestamp_ns": 1800265728,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 10,
+          "gyro_mean_norm_rad_s": 0.03698606206968774,
+          "gyro_std_norm_rad_s": 0.005786012584275814,
+          "accel_corrected_norm_m_s2": 9.871583011254335,
+          "accel_std_norm_m_s2": 0.07699969547753163,
+          "imu_speed_m_s": 0.10718702085989783,
+          "velocity_inconsistency_m_s": 0.43235396583251967,
+          "max_lidar_angular_speed_rad_s": 0.00805669405566153,
+          "imu_window_ns": 990293083,
+          "lidar_window_ns": 900267520
+        }
+      },
+      {
+        "relative_timestamp_ns": 1900263424,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 10,
+          "gyro_mean_norm_rad_s": 0.03712896485217282,
+          "gyro_std_norm_rad_s": 0.005763326419209961,
+          "accel_corrected_norm_m_s2": 9.871576585857575,
+          "accel_std_norm_m_s2": 0.07829385738294807,
+          "imu_speed_m_s": 0.11301695772747082,
+          "velocity_inconsistency_m_s": 0.42812909020343337,
+          "max_lidar_angular_speed_rad_s": 0.00805669405566153,
+          "imu_window_ns": 990238554,
+          "lidar_window_ns": 900210432
+        }
+      },
+      {
+        "relative_timestamp_ns": 2000247552,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 10,
+          "gyro_mean_norm_rad_s": 0.03732359153731905,
+          "gyro_std_norm_rad_s": 0.0056807993087029055,
+          "accel_corrected_norm_m_s2": 9.867611560901485,
+          "accel_std_norm_m_s2": 0.07919422328301846,
+          "imu_speed_m_s": 0.11545856699626185,
+          "velocity_inconsistency_m_s": 0.42223724305186144,
+          "max_lidar_angular_speed_rad_s": 0.00805669405566153,
+          "imu_window_ns": 990189603,
+          "lidar_window_ns": 900152320
+        }
+      },
+      {
+        "relative_timestamp_ns": 2100227840,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 10,
+          "gyro_mean_norm_rad_s": 0.037218307026086264,
+          "gyro_std_norm_rad_s": 0.005756113125437629,
+          "accel_corrected_norm_m_s2": 9.863757327018952,
+          "accel_std_norm_m_s2": 0.07767053661346889,
+          "imu_speed_m_s": 0.09013151693446593,
+          "velocity_inconsistency_m_s": 0.3960157317403344,
+          "max_lidar_angular_speed_rad_s": 0.00805669405566153,
+          "imu_window_ns": 990143765,
+          "lidar_window_ns": 900089088
+        }
+      },
+      {
+        "relative_timestamp_ns": 2200207616,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 10,
+          "gyro_mean_norm_rad_s": 0.037098919426927515,
+          "gyro_std_norm_rad_s": 0.005871089326224152,
+          "accel_corrected_norm_m_s2": 9.865254378684186,
+          "accel_std_norm_m_s2": 0.07895325675368603,
+          "imu_speed_m_s": 0.060246274144294884,
+          "velocity_inconsistency_m_s": 0.3577347369933346,
+          "max_lidar_angular_speed_rad_s": 0.00805669405566153,
+          "imu_window_ns": 990087476,
+          "lidar_window_ns": 900037376
+        }
+      },
+      {
+        "relative_timestamp_ns": 2300196864,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 10,
+          "gyro_mean_norm_rad_s": 0.03708860643221756,
+          "gyro_std_norm_rad_s": 0.005822065309226446,
+          "accel_corrected_norm_m_s2": 9.869677581516111,
+          "accel_std_norm_m_s2": 0.07900854958531628,
+          "imu_speed_m_s": 0.02310642455755748,
+          "velocity_inconsistency_m_s": 0.33704628732098996,
+          "max_lidar_angular_speed_rad_s": 0.00805669405566153,
+          "imu_window_ns": 990055410,
+          "lidar_window_ns": 899999232
+        }
+      },
+      {
+        "relative_timestamp_ns": 2400190464,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.03684206312438066,
+          "gyro_std_norm_rad_s": 0.005846342104166247,
+          "accel_corrected_norm_m_s2": 9.87059117279737,
+          "accel_std_norm_m_s2": 0.07777976719798416,
+          "imu_speed_m_s": 0.018610813396058412,
+          "velocity_inconsistency_m_s": 0.3402675334488077,
+          "max_lidar_angular_speed_rad_s": 0.00805669405566153,
+          "imu_window_ns": 990014888,
+          "lidar_window_ns": 999992832
+        }
+      },
+      {
+        "relative_timestamp_ns": 2500182272,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.03670340312596009,
+          "gyro_std_norm_rad_s": 0.005768329613920683,
+          "accel_corrected_norm_m_s2": 9.871070815936422,
+          "accel_std_norm_m_s2": 0.07811262616914987,
+          "imu_speed_m_s": 0.0042665602687120266,
+          "velocity_inconsistency_m_s": 0.3383063223065037,
+          "max_lidar_angular_speed_rad_s": 0.00805669405566153,
+          "imu_window_ns": 989948230,
+          "lidar_window_ns": 999957760
+        }
+      },
+      {
+        "relative_timestamp_ns": 2600180224,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.036667989948347454,
+          "gyro_std_norm_rad_s": 0.0057775441569860395,
+          "accel_corrected_norm_m_s2": 9.877186091177919,
+          "accel_std_norm_m_s2": 0.08169172542136816,
+          "imu_speed_m_s": 0.02435848704985318,
+          "velocity_inconsistency_m_s": 0.3584792138712883,
+          "max_lidar_angular_speed_rad_s": 0.00805669405566153,
+          "imu_window_ns": 989914974,
+          "lidar_window_ns": 999917056
+        }
+      },
+      {
+        "relative_timestamp_ns": 2700179456,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.03673076220724058,
+          "gyro_std_norm_rad_s": 0.005867078972150659,
+          "accel_corrected_norm_m_s2": 9.881802603178468,
+          "accel_std_norm_m_s2": 0.08298351998479964,
+          "imu_speed_m_s": 0.041862305585767194,
+          "velocity_inconsistency_m_s": 0.3786320079076375,
+          "max_lidar_angular_speed_rad_s": 0.00805669405566153,
+          "imu_window_ns": 989924335,
+          "lidar_window_ns": 999913472
+        }
+      },
+      {
+        "relative_timestamp_ns": 2800193536,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.03671605905184635,
+          "gyro_std_norm_rad_s": 0.006021538261134241,
+          "accel_corrected_norm_m_s2": 9.885050465076134,
+          "accel_std_norm_m_s2": 0.08237316833849308,
+          "imu_speed_m_s": 0.0641166360604611,
+          "velocity_inconsistency_m_s": 0.3784119124498238,
+          "max_lidar_angular_speed_rad_s": 0.0077228631119249614,
+          "imu_window_ns": 989928766,
+          "lidar_window_ns": 999927808
+        }
+      },
+      {
+        "relative_timestamp_ns": 2900215552,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.036484218836743174,
+          "gyro_std_norm_rad_s": 0.006114765025059441,
+          "accel_corrected_norm_m_s2": 9.88191857043722,
+          "accel_std_norm_m_s2": 0.08324329993039549,
+          "imu_speed_m_s": 0.07197955440989914,
+          "velocity_inconsistency_m_s": 0.3805387376768207,
+          "max_lidar_angular_speed_rad_s": 0.0077228631119249614,
+          "imu_window_ns": 989924293,
+          "lidar_window_ns": 999952128
+        }
+      },
+      {
+        "relative_timestamp_ns": 3000236288,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.03624321308544307,
+          "gyro_std_norm_rad_s": 0.006020820617491787,
+          "accel_corrected_norm_m_s2": 9.88398819123573,
+          "accel_std_norm_m_s2": 0.08050714463475855,
+          "imu_speed_m_s": 0.08960526291779998,
+          "velocity_inconsistency_m_s": 0.39530357972369723,
+          "max_lidar_angular_speed_rad_s": 0.0077228631119249614,
+          "imu_window_ns": 989932101,
+          "lidar_window_ns": 999988736
+        }
+      },
+      {
+        "relative_timestamp_ns": 3100244480,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 10,
+          "gyro_mean_norm_rad_s": 0.03636418995833374,
+          "gyro_std_norm_rad_s": 0.006028264846460515,
+          "accel_corrected_norm_m_s2": 9.888151457583863,
+          "accel_std_norm_m_s2": 0.07807609450772482,
+          "imu_speed_m_s": 0.116259031326874,
+          "velocity_inconsistency_m_s": 0.4095516353882846,
+          "max_lidar_angular_speed_rad_s": 0.006906995023523015,
+          "imu_window_ns": 989936263,
+          "lidar_window_ns": 900036864
+        }
+      },
+      {
+        "relative_timestamp_ns": 3200253696,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 10,
+          "gyro_mean_norm_rad_s": 0.03646501349444165,
+          "gyro_std_norm_rad_s": 0.005951126193689284,
+          "accel_corrected_norm_m_s2": 9.890194807980023,
+          "accel_std_norm_m_s2": 0.0765674150683228,
+          "imu_speed_m_s": 0.08555439772332715,
+          "velocity_inconsistency_m_s": 0.3727749540538222,
+          "max_lidar_angular_speed_rad_s": 0.006906995023523015,
+          "imu_window_ns": 989927295,
+          "lidar_window_ns": 900056832
+        }
+      },
+      {
+        "relative_timestamp_ns": 3300259328,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 10,
+          "gyro_mean_norm_rad_s": 0.036460874577569004,
+          "gyro_std_norm_rad_s": 0.0059997501176804365,
+          "accel_corrected_norm_m_s2": 9.884463246771784,
+          "accel_std_norm_m_s2": 0.07624101646092131,
+          "imu_speed_m_s": 0.08046922307695269,
+          "velocity_inconsistency_m_s": 0.34832042537407265,
+          "max_lidar_angular_speed_rad_s": 0.006906995023523015,
+          "imu_window_ns": 989935296,
+          "lidar_window_ns": 900068864
+        }
+      },
+      {
+        "relative_timestamp_ns": 3400262144,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 10,
+          "gyro_mean_norm_rad_s": 0.03671759833994931,
+          "gyro_std_norm_rad_s": 0.006053703169419294,
+          "accel_corrected_norm_m_s2": 9.882264383991352,
+          "accel_std_norm_m_s2": 0.07589109439224732,
+          "imu_speed_m_s": 0.07626704016460893,
+          "velocity_inconsistency_m_s": 0.33260422746043916,
+          "max_lidar_angular_speed_rad_s": 0.006906995023523015,
+          "imu_window_ns": 989927313,
+          "lidar_window_ns": 900079872
+        }
+      },
+      {
+        "relative_timestamp_ns": 3500253696,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 10,
+          "gyro_mean_norm_rad_s": 0.03682855402701167,
+          "gyro_std_norm_rad_s": 0.006109506743253854,
+          "accel_corrected_norm_m_s2": 9.883187064951276,
+          "accel_std_norm_m_s2": 0.07710738226949711,
+          "imu_speed_m_s": 0.06690490351965798,
+          "velocity_inconsistency_m_s": 0.3482687822562356,
+          "max_lidar_angular_speed_rad_s": 0.006906995023523015,
+          "imu_window_ns": 989918331,
+          "lidar_window_ns": 900073472
+        }
+      },
+      {
+        "relative_timestamp_ns": 3600230400,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 10,
+          "gyro_mean_norm_rad_s": 0.03683611597063378,
+          "gyro_std_norm_rad_s": 0.006058466424005443,
+          "accel_corrected_norm_m_s2": 9.880379336877773,
+          "accel_std_norm_m_s2": 0.07416902490242686,
+          "imu_speed_m_s": 0.06717024961896993,
+          "velocity_inconsistency_m_s": 0.355656796337721,
+          "max_lidar_angular_speed_rad_s": 0.006906995023523015,
+          "imu_window_ns": 989946573,
+          "lidar_window_ns": 900050944
+        }
+      },
+      {
+        "relative_timestamp_ns": 3700204288,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 10,
+          "gyro_mean_norm_rad_s": 0.03673865130408941,
+          "gyro_std_norm_rad_s": 0.0059287256657783284,
+          "accel_corrected_norm_m_s2": 9.875289719745005,
+          "accel_std_norm_m_s2": 0.07214482468861912,
+          "imu_speed_m_s": 0.05865591594326561,
+          "velocity_inconsistency_m_s": 0.34447454558910534,
+          "max_lidar_angular_speed_rad_s": 0.006906995023523015,
+          "imu_window_ns": 989938084,
+          "lidar_window_ns": 900010752
+        }
+      },
+      {
+        "relative_timestamp_ns": 3800175104,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.036650407440422667,
+          "gyro_std_norm_rad_s": 0.005797938400108215,
+          "accel_corrected_norm_m_s2": 9.87148820563329,
+          "accel_std_norm_m_s2": 0.07251455841913873,
+          "imu_speed_m_s": 0.05050929001626414,
+          "velocity_inconsistency_m_s": 0.32404988862782197,
+          "max_lidar_angular_speed_rad_s": 0.006906995023523015,
+          "imu_window_ns": 989933985,
+          "lidar_window_ns": 999981568
+        }
+      },
+      {
+        "relative_timestamp_ns": 3900152064,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.03663916187603083,
+          "gyro_std_norm_rad_s": 0.005885629390724849,
+          "accel_corrected_norm_m_s2": 9.876073048941647,
+          "accel_std_norm_m_s2": 0.07063951919267314,
+          "imu_speed_m_s": 0.050035295700771046,
+          "velocity_inconsistency_m_s": 0.31844690074063126,
+          "max_lidar_angular_speed_rad_s": 0.006906995023523015,
+          "imu_window_ns": 989923676,
+          "lidar_window_ns": 999936512
+        }
+      },
+      {
+        "relative_timestamp_ns": 4000121600,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.036810613590824916,
+          "gyro_std_norm_rad_s": 0.005937358330360394,
+          "accel_corrected_norm_m_s2": 9.879177223713835,
+          "accel_std_norm_m_s2": 0.06978988600483117,
+          "imu_speed_m_s": 0.04715197219312284,
+          "velocity_inconsistency_m_s": 0.33091173034684335,
+          "max_lidar_angular_speed_rad_s": 0.006906995023523015,
+          "imu_window_ns": 989939943,
+          "lidar_window_ns": 999885312
+        }
+      },
+      {
+        "relative_timestamp_ns": 4100085504,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.0366363557774783,
+          "gyro_std_norm_rad_s": 0.00602712732995439,
+          "accel_corrected_norm_m_s2": 9.880205639689532,
+          "accel_std_norm_m_s2": 0.06958396923767148,
+          "imu_speed_m_s": 0.04984163249885503,
+          "velocity_inconsistency_m_s": 0.2912586407893306,
+          "max_lidar_angular_speed_rad_s": 0.005784322820171644,
+          "imu_window_ns": 989936471,
+          "lidar_window_ns": 999841024
+        }
+      },
+      {
+        "relative_timestamp_ns": 4200062720,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.03669767013242754,
+          "gyro_std_norm_rad_s": 0.006045382860317749,
+          "accel_corrected_norm_m_s2": 9.878843631518414,
+          "accel_std_norm_m_s2": 0.06854014784978271,
+          "imu_speed_m_s": 0.04165612112450017,
+          "velocity_inconsistency_m_s": 0.28588216869416044,
+          "max_lidar_angular_speed_rad_s": 0.005784322820171644,
+          "imu_window_ns": 989913953,
+          "lidar_window_ns": 999809024
+        }
+      },
+      {
+        "relative_timestamp_ns": 4300058624,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.0366105747174765,
+          "gyro_std_norm_rad_s": 0.0060490359729272955,
+          "accel_corrected_norm_m_s2": 9.88387163257949,
+          "accel_std_norm_m_s2": 0.07131787447165401,
+          "imu_speed_m_s": 0.02050422176168008,
+          "velocity_inconsistency_m_s": 0.2656447592289285,
+          "max_lidar_angular_speed_rad_s": 0.005784322820171644,
+          "imu_window_ns": 989921465,
+          "lidar_window_ns": 999799296
+        }
+      },
+      {
+        "relative_timestamp_ns": 4400066304,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.0365977244447701,
+          "gyro_std_norm_rad_s": 0.006019617628968668,
+          "accel_corrected_norm_m_s2": 9.883094715239535,
+          "accel_std_norm_m_s2": 0.07432009974359091,
+          "imu_speed_m_s": 0.011013362577870818,
+          "velocity_inconsistency_m_s": 0.2463037655921779,
+          "max_lidar_angular_speed_rad_s": 0.005784322820171644,
+          "imu_window_ns": 989918276,
+          "lidar_window_ns": 999804160
+        }
+      },
+      {
+        "relative_timestamp_ns": 4500077056,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.036544279783384946,
+          "gyro_std_norm_rad_s": 0.005978287125432967,
+          "accel_corrected_norm_m_s2": 9.88055018499984,
+          "accel_std_norm_m_s2": 0.0725565528851254,
+          "imu_speed_m_s": 0.02770595874415836,
+          "velocity_inconsistency_m_s": 0.2625987034421812,
+          "max_lidar_angular_speed_rad_s": 0.005784322820171644,
+          "imu_window_ns": 989926493,
+          "lidar_window_ns": 999823360
+        }
+      },
+      {
+        "relative_timestamp_ns": 4600090880,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.03648056602923597,
+          "gyro_std_norm_rad_s": 0.006012995931660478,
+          "accel_corrected_norm_m_s2": 9.880398317057383,
+          "accel_std_norm_m_s2": 0.07186167467130772,
+          "imu_speed_m_s": 0.048070074483807214,
+          "velocity_inconsistency_m_s": 0.26886305619432516,
+          "max_lidar_angular_speed_rad_s": 0.005501077218258471,
+          "imu_window_ns": 989921131,
+          "lidar_window_ns": 999860480
+        }
+      },
+      {
+        "relative_timestamp_ns": 4700099072,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.0367815810684964,
+          "gyro_std_norm_rad_s": 0.006202349951370411,
+          "accel_corrected_norm_m_s2": 9.88390366797044,
+          "accel_std_norm_m_s2": 0.072038591834407,
+          "imu_speed_m_s": 0.05997222573788307,
+          "velocity_inconsistency_m_s": 0.2792101342806125,
+          "max_lidar_angular_speed_rad_s": 0.005501077218258471,
+          "imu_window_ns": 989914773,
+          "lidar_window_ns": 999894784
+        }
+      },
+      {
+        "relative_timestamp_ns": 4800107008,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.036639262099367395,
+          "gyro_std_norm_rad_s": 0.006277910992028305,
+          "accel_corrected_norm_m_s2": 9.886781526446397,
+          "accel_std_norm_m_s2": 0.07177450809203145,
+          "imu_speed_m_s": 0.053830120275208095,
+          "velocity_inconsistency_m_s": 0.2774976474659372,
+          "max_lidar_angular_speed_rad_s": 0.005501077218258471,
+          "imu_window_ns": 989919054,
+          "lidar_window_ns": 999931904
+        }
+      },
+      {
+        "relative_timestamp_ns": 4900103936,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.036752359795364634,
+          "gyro_std_norm_rad_s": 0.006054703913070608,
+          "accel_corrected_norm_m_s2": 9.88309237992455,
+          "accel_std_norm_m_s2": 0.07202291061070684,
+          "imu_speed_m_s": 0.02200312124991624,
+          "velocity_inconsistency_m_s": 0.3268165064963126,
+          "max_lidar_angular_speed_rad_s": 0.006184819364759201,
+          "imu_window_ns": 989935385,
+          "lidar_window_ns": 999951872
+        }
+      },
+      {
+        "relative_timestamp_ns": 5000091904,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.036560021983162334,
+          "gyro_std_norm_rad_s": 0.005957765912541256,
+          "accel_corrected_norm_m_s2": 9.878235285348229,
+          "accel_std_norm_m_s2": 0.07363496334315892,
+          "imu_speed_m_s": 0.012079255369245036,
+          "velocity_inconsistency_m_s": 0.31730880722633864,
+          "max_lidar_angular_speed_rad_s": 0.006184819364759201,
+          "imu_window_ns": 989928526,
+          "lidar_window_ns": 999970304
+        }
+      },
+      {
+        "relative_timestamp_ns": 5100072960,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.036481972800506135,
+          "gyro_std_norm_rad_s": 0.006180442845920148,
+          "accel_corrected_norm_m_s2": 9.875823885391922,
+          "accel_std_norm_m_s2": 0.07506931016089721,
+          "imu_speed_m_s": 0.020097047307763335,
+          "velocity_inconsistency_m_s": 0.32469615186044404,
+          "max_lidar_angular_speed_rad_s": 0.006439293464704617,
+          "imu_window_ns": 989917523,
+          "lidar_window_ns": 999987456
+        }
+      },
+      {
+        "relative_timestamp_ns": 5200044288,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.03624340684228489,
+          "gyro_std_norm_rad_s": 0.006241730221842088,
+          "accel_corrected_norm_m_s2": 9.877302070940644,
+          "accel_std_norm_m_s2": 0.07629528467284112,
+          "imu_speed_m_s": 0.03236391108499442,
+          "velocity_inconsistency_m_s": 0.33386035734468195,
+          "max_lidar_angular_speed_rad_s": 0.006439293464704617,
+          "imu_window_ns": 989929411,
+          "lidar_window_ns": 999981568
+        }
+      },
+      {
+        "relative_timestamp_ns": 5300015360,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.03622169062639763,
+          "gyro_std_norm_rad_s": 0.006198932784600028,
+          "accel_corrected_norm_m_s2": 9.873468984801146,
+          "accel_std_norm_m_s2": 0.07446578775657971,
+          "imu_speed_m_s": 0.030042771726143103,
+          "velocity_inconsistency_m_s": 0.3302660742066957,
+          "max_lidar_angular_speed_rad_s": 0.006439293464704617,
+          "imu_window_ns": 989916573,
+          "lidar_window_ns": 999956736
+        }
+      },
+      {
+        "relative_timestamp_ns": 5399979776,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.036144842649861834,
+          "gyro_std_norm_rad_s": 0.006145561882159185,
+          "accel_corrected_norm_m_s2": 9.874425023888897,
+          "accel_std_norm_m_s2": 0.07229091996815942,
+          "imu_speed_m_s": 0.02910735399197448,
+          "velocity_inconsistency_m_s": 0.33338530204872385,
+          "max_lidar_angular_speed_rad_s": 0.006732127417629644,
+          "imu_window_ns": 989920995,
+          "lidar_window_ns": 999913472
+        }
+      },
+      {
+        "relative_timestamp_ns": 5499958784,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.036087930563153854,
+          "gyro_std_norm_rad_s": 0.006175636000846406,
+          "accel_corrected_norm_m_s2": 9.878648484958596,
+          "accel_std_norm_m_s2": 0.07234647544995529,
+          "imu_speed_m_s": 0.045125898836500186,
+          "velocity_inconsistency_m_s": 0.41178550990415763,
+          "max_lidar_angular_speed_rad_s": 0.008568322533508262,
+          "imu_window_ns": 989919116,
+          "lidar_window_ns": 999881728
+        }
+      },
+      {
+        "relative_timestamp_ns": 5599947520,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.036199593926450245,
+          "gyro_std_norm_rad_s": 0.006104817295012131,
+          "accel_corrected_norm_m_s2": 9.881735634394362,
+          "accel_std_norm_m_s2": 0.07439402925333426,
+          "imu_speed_m_s": 0.07311643288470593,
+          "velocity_inconsistency_m_s": 0.3979589117582229,
+          "max_lidar_angular_speed_rad_s": 0.008568322533508262,
+          "imu_window_ns": 989901174,
+          "lidar_window_ns": 999856640
+        }
+      },
+      {
+        "relative_timestamp_ns": 5699948800,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.036114804195144415,
+          "gyro_std_norm_rad_s": 0.005997183333008516,
+          "accel_corrected_norm_m_s2": 9.880875746176432,
+          "accel_std_norm_m_s2": 0.07340003019978768,
+          "imu_speed_m_s": 0.08599431468119194,
+          "velocity_inconsistency_m_s": 0.39269667014987386,
+          "max_lidar_angular_speed_rad_s": 0.008568322533508262,
+          "imu_window_ns": 989920331,
+          "lidar_window_ns": 999849728
+        }
+      },
+      {
+        "relative_timestamp_ns": 5799948800,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.0361819097710246,
+          "gyro_std_norm_rad_s": 0.005943568048047781,
+          "accel_corrected_norm_m_s2": 9.881880447109543,
+          "accel_std_norm_m_s2": 0.07401130654080011,
+          "imu_speed_m_s": 0.09817695681946381,
+          "velocity_inconsistency_m_s": 0.3986092219506244,
+          "max_lidar_angular_speed_rad_s": 0.008568322533508262,
+          "imu_window_ns": 989917443,
+          "lidar_window_ns": 999841792
+        }
+      },
+      {
+        "relative_timestamp_ns": 5899941120,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.03622417397416591,
+          "gyro_std_norm_rad_s": 0.005966436946991939,
+          "accel_corrected_norm_m_s2": 9.886792291094366,
+          "accel_std_norm_m_s2": 0.07590508539447077,
+          "imu_speed_m_s": 0.09523040641048945,
+          "velocity_inconsistency_m_s": 0.37280697101113464,
+          "max_lidar_angular_speed_rad_s": 0.008568322533508262,
+          "imu_window_ns": 989916784,
+          "lidar_window_ns": 999837184
+        }
+      },
+      {
+        "relative_timestamp_ns": 5999941120,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.0362214625116045,
+          "gyro_std_norm_rad_s": 0.006106384909742414,
+          "accel_corrected_norm_m_s2": 9.893993901228315,
+          "accel_std_norm_m_s2": 0.07482741667917335,
+          "imu_speed_m_s": 0.08049939189955219,
+          "velocity_inconsistency_m_s": 0.3737084456005542,
+          "max_lidar_angular_speed_rad_s": 0.008568322533508262,
+          "imu_window_ns": 989910225,
+          "lidar_window_ns": 999849216
+        }
+      },
+      {
+        "relative_timestamp_ns": 6099935488,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.03640409330623013,
+          "gyro_std_norm_rad_s": 0.005844949102726841,
+          "accel_corrected_norm_m_s2": 9.894411384376808,
+          "accel_std_norm_m_s2": 0.07455676210906217,
+          "imu_speed_m_s": 0.0643569447661757,
+          "velocity_inconsistency_m_s": 0.37561092134372603,
+          "max_lidar_angular_speed_rad_s": 0.008568322533508262,
+          "imu_window_ns": 989924966,
+          "lidar_window_ns": 999862528
+        }
+      },
+      {
+        "relative_timestamp_ns": 6199937280,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.03646215158938951,
+          "gyro_std_norm_rad_s": 0.005750167368179237,
+          "accel_corrected_norm_m_s2": 9.890217685594662,
+          "accel_std_norm_m_s2": 0.07218976581670186,
+          "imu_speed_m_s": 0.052225721398035725,
+          "velocity_inconsistency_m_s": 0.38497983986380885,
+          "max_lidar_angular_speed_rad_s": 0.008568322533508262,
+          "imu_window_ns": 989928813,
+          "lidar_window_ns": 999892992
+        }
+      },
+      {
+        "relative_timestamp_ns": 6299930368,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.0363733586966402,
+          "gyro_std_norm_rad_s": 0.005755226213119759,
+          "accel_corrected_norm_m_s2": 9.89108055392195,
+          "accel_std_norm_m_s2": 0.07104646081741253,
+          "imu_speed_m_s": 0.04747499849275443,
+          "velocity_inconsistency_m_s": 0.3876393446800196,
+          "max_lidar_angular_speed_rad_s": 0.008568322533508262,
+          "imu_window_ns": 989928721,
+          "lidar_window_ns": 999915008
+        }
+      },
+      {
+        "relative_timestamp_ns": 6399930880,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.03643990274266262,
+          "gyro_std_norm_rad_s": 0.005719042485733055,
+          "accel_corrected_norm_m_s2": 9.89394328177055,
+          "accel_std_norm_m_s2": 0.07081978497399627,
+          "imu_speed_m_s": 0.034534531587128096,
+          "velocity_inconsistency_m_s": 0.3984728228834322,
+          "max_lidar_angular_speed_rad_s": 0.008568322533508262,
+          "imu_window_ns": 989937643,
+          "lidar_window_ns": 999951104
+        }
+      },
+      {
+        "relative_timestamp_ns": 6499930624,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.0364782231126656,
+          "gyro_std_norm_rad_s": 0.005597439429588524,
+          "accel_corrected_norm_m_s2": 9.888889430130881,
+          "accel_std_norm_m_s2": 0.07349213274576585,
+          "imu_speed_m_s": 0.028592467131011875,
+          "velocity_inconsistency_m_s": 0.2929394913424942,
+          "max_lidar_angular_speed_rad_s": 0.006908337643224696,
+          "imu_window_ns": 989924795,
+          "lidar_window_ns": 999971840
+        }
+      },
+      {
+        "relative_timestamp_ns": 6599946240,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.0363892249286093,
+          "gyro_std_norm_rad_s": 0.005510935877249317,
+          "accel_corrected_norm_m_s2": 9.883740138981878,
+          "accel_std_norm_m_s2": 0.07215323838642479,
+          "imu_speed_m_s": 0.04184799967882767,
+          "velocity_inconsistency_m_s": 0.29878650707216636,
+          "max_lidar_angular_speed_rad_s": 0.006908337643224696,
+          "imu_window_ns": 989925277,
+          "lidar_window_ns": 999998720
+        }
+      },
+      {
+        "relative_timestamp_ns": 6700010752,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 10,
+          "gyro_mean_norm_rad_s": 0.03626841665306829,
+          "gyro_std_norm_rad_s": 0.005471029061747143,
+          "accel_corrected_norm_m_s2": 9.879476640858645,
+          "accel_std_norm_m_s2": 0.07538153717481985,
+          "imu_speed_m_s": 0.05941796393356174,
+          "velocity_inconsistency_m_s": 0.2945869338943499,
+          "max_lidar_angular_speed_rad_s": 0.006908337643224696,
+          "imu_window_ns": 989969630,
+          "lidar_window_ns": 900061952
+        }
+      },
+      {
+        "relative_timestamp_ns": 6800064512,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 10,
+          "gyro_mean_norm_rad_s": 0.0363950355450635,
+          "gyro_std_norm_rad_s": 0.005406781429239812,
+          "accel_corrected_norm_m_s2": 9.876902297281434,
+          "accel_std_norm_m_s2": 0.07307919269790897,
+          "imu_speed_m_s": 0.060366625394136605,
+          "velocity_inconsistency_m_s": 0.2937719986157659,
+          "max_lidar_angular_speed_rad_s": 0.006908337643224696,
+          "imu_window_ns": 990029672,
+          "lidar_window_ns": 900123392
+        }
+      },
+      {
+        "relative_timestamp_ns": 6900101888,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 10,
+          "gyro_mean_norm_rad_s": 0.03635369469954312,
+          "gyro_std_norm_rad_s": 0.005460391804069804,
+          "accel_corrected_norm_m_s2": 9.876415054828588,
+          "accel_std_norm_m_s2": 0.07124746302663053,
+          "imu_speed_m_s": 0.05035201799849367,
+          "velocity_inconsistency_m_s": 0.22513824352736442,
+          "max_lidar_angular_speed_rad_s": 0.0053709164232976165,
+          "imu_window_ns": 990069952,
+          "lidar_window_ns": 900160768
+        }
+      },
+      {
+        "relative_timestamp_ns": 7000132608,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 10,
+          "gyro_mean_norm_rad_s": 0.03636316491761504,
+          "gyro_std_norm_rad_s": 0.005314546479811689,
+          "accel_corrected_norm_m_s2": 9.872242444514761,
+          "accel_std_norm_m_s2": 0.0699021401620549,
+          "imu_speed_m_s": 0.03505844980112039,
+          "velocity_inconsistency_m_s": 0.2412559519223866,
+          "max_lidar_angular_speed_rad_s": 0.00499822847105115,
+          "imu_window_ns": 990124248,
+          "lidar_window_ns": 900197120
+        }
+      },
+      {
+        "relative_timestamp_ns": 7100166400,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 10,
+          "gyro_mean_norm_rad_s": 0.03635701799233811,
+          "gyro_std_norm_rad_s": 0.005240599967080216,
+          "accel_corrected_norm_m_s2": 9.872025865929398,
+          "accel_std_norm_m_s2": 0.06878842200780884,
+          "imu_speed_m_s": 0.028475068823277414,
+          "velocity_inconsistency_m_s": 0.232125253084766,
+          "max_lidar_angular_speed_rad_s": 0.00499822847105115,
+          "imu_window_ns": 990157013,
+          "lidar_window_ns": 900229120
+        }
+      },
+      {
+        "relative_timestamp_ns": 7200195584,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 10,
+          "gyro_mean_norm_rad_s": 0.03666432379768452,
+          "gyro_std_norm_rad_s": 0.00523621899596305,
+          "accel_corrected_norm_m_s2": 9.875059727453852,
+          "accel_std_norm_m_s2": 0.07245958668701344,
+          "imu_speed_m_s": 0.03018009057902886,
+          "velocity_inconsistency_m_s": 0.21906682977476924,
+          "max_lidar_angular_speed_rad_s": 0.00499822847105115,
+          "imu_window_ns": 990221939,
+          "lidar_window_ns": 900265216
+        }
+      },
+      {
+        "relative_timestamp_ns": 7300240384,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 10,
+          "gyro_mean_norm_rad_s": 0.03687320926555961,
+          "gyro_std_norm_rad_s": 0.005215967227371152,
+          "accel_corrected_norm_m_s2": 9.876826064916326,
+          "accel_std_norm_m_s2": 0.07503913091925316,
+          "imu_speed_m_s": 0.04334786957261734,
+          "velocity_inconsistency_m_s": 0.2359874710781904,
+          "max_lidar_angular_speed_rad_s": 0.00499822847105115,
+          "imu_window_ns": 990265711,
+          "lidar_window_ns": 900309504
+        }
+      },
+      {
+        "relative_timestamp_ns": 7400294144,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 10,
+          "gyro_mean_norm_rad_s": 0.036758637752682906,
+          "gyro_std_norm_rad_s": 0.005310366085501377,
+          "accel_corrected_norm_m_s2": 9.872532079435295,
+          "accel_std_norm_m_s2": 0.0756758479035851,
+          "imu_speed_m_s": 0.037190998347783666,
+          "velocity_inconsistency_m_s": 0.35218546890503055,
+          "max_lidar_angular_speed_rad_s": 0.008059003146393573,
+          "imu_window_ns": 990282043,
+          "lidar_window_ns": 900363520
+        }
+      },
+      {
+        "relative_timestamp_ns": 7500359168,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 10,
+          "gyro_mean_norm_rad_s": 0.036877053034770686,
+          "gyro_std_norm_rad_s": 0.005485447631077633,
+          "accel_corrected_norm_m_s2": 9.872826635477516,
+          "accel_std_norm_m_s2": 0.07510983810181403,
+          "imu_speed_m_s": 0.034806014478087434,
+          "velocity_inconsistency_m_s": 0.3446791233046841,
+          "max_lidar_angular_speed_rad_s": 0.008059003146393573,
+          "imu_window_ns": 990358543,
+          "lidar_window_ns": 900412928
+        }
+      },
+      {
+        "relative_timestamp_ns": 7600418560,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 10,
+          "gyro_mean_norm_rad_s": 0.03682024884297757,
+          "gyro_std_norm_rad_s": 0.00562288104639443,
+          "accel_corrected_norm_m_s2": 9.877176755411272,
+          "accel_std_norm_m_s2": 0.08015864390142682,
+          "imu_speed_m_s": 0.05282516197796312,
+          "velocity_inconsistency_m_s": 0.3582833349922944,
+          "max_lidar_angular_speed_rad_s": 0.008059003146393573,
+          "imu_window_ns": 990377072,
+          "lidar_window_ns": 900407808
+        }
+      },
+      {
+        "relative_timestamp_ns": 7700418816,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 10,
+          "gyro_mean_norm_rad_s": 0.036774171315400804,
+          "gyro_std_norm_rad_s": 0.0057343346988277585,
+          "accel_corrected_norm_m_s2": 9.881733051150787,
+          "accel_std_norm_m_s2": 0.07871871094891511,
+          "imu_speed_m_s": 0.06373491405088383,
+          "velocity_inconsistency_m_s": 0.3625050348280502,
+          "max_lidar_angular_speed_rad_s": 0.008059003146393573,
+          "imu_window_ns": 990337568,
+          "lidar_window_ns": 900354304
+        }
+      },
+      {
+        "relative_timestamp_ns": 7800404992,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 10,
+          "gyro_mean_norm_rad_s": 0.036773952269052286,
+          "gyro_std_norm_rad_s": 0.005818423738597537,
+          "accel_corrected_norm_m_s2": 9.882517002545878,
+          "accel_std_norm_m_s2": 0.08002651192552813,
+          "imu_speed_m_s": 0.06776072043401699,
+          "velocity_inconsistency_m_s": 0.36489263483472334,
+          "max_lidar_angular_speed_rad_s": 0.008059003146393573,
+          "imu_window_ns": 990291012,
+          "lidar_window_ns": 900303104
+        }
+      },
+      {
+        "relative_timestamp_ns": 7900372736,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 10,
+          "gyro_mean_norm_rad_s": 0.03673827096786153,
+          "gyro_std_norm_rad_s": 0.005679328083633964,
+          "accel_corrected_norm_m_s2": 9.881518704057457,
+          "accel_std_norm_m_s2": 0.08031749414544996,
+          "imu_speed_m_s": 0.05785107866086303,
+          "velocity_inconsistency_m_s": 0.354137377546619,
+          "max_lidar_angular_speed_rad_s": 0.008059003146393573,
+          "imu_window_ns": 990234421,
+          "lidar_window_ns": 900240128
+        }
+      },
+      {
+        "relative_timestamp_ns": 8000338432,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 10,
+          "gyro_mean_norm_rad_s": 0.03685111077643124,
+          "gyro_std_norm_rad_s": 0.005800497521627755,
+          "accel_corrected_norm_m_s2": 9.884093307368794,
+          "accel_std_norm_m_s2": 0.08061765485946228,
+          "imu_speed_m_s": 0.06064139029998622,
+          "velocity_inconsistency_m_s": 0.3597576347084796,
+          "max_lidar_angular_speed_rad_s": 0.008059003146393573,
+          "imu_window_ns": 990194608,
+          "lidar_window_ns": 900172032
+        }
+      },
+      {
+        "relative_timestamp_ns": 8100297472,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 10,
+          "gyro_mean_norm_rad_s": 0.03676780303376579,
+          "gyro_std_norm_rad_s": 0.005836762587343932,
+          "accel_corrected_norm_m_s2": 9.884931842610515,
+          "accel_std_norm_m_s2": 0.08142763970160968,
+          "imu_speed_m_s": 0.053119083271238494,
+          "velocity_inconsistency_m_s": 0.35176405774644637,
+          "max_lidar_angular_speed_rad_s": 0.008059003146393573,
+          "imu_window_ns": 990140124,
+          "lidar_window_ns": 900101888
+        }
+      },
+      {
+        "relative_timestamp_ns": 8200269824,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 10,
+          "gyro_mean_norm_rad_s": 0.03678207976008135,
+          "gyro_std_norm_rad_s": 0.005987880823005095,
+          "accel_corrected_norm_m_s2": 9.880800657805061,
+          "accel_std_norm_m_s2": 0.08207409196868316,
+          "imu_speed_m_s": 0.05142148576303985,
+          "velocity_inconsistency_m_s": 0.3445419707921378,
+          "max_lidar_angular_speed_rad_s": 0.008059003146393573,
+          "imu_window_ns": 990093401,
+          "lidar_window_ns": 900029440
+        }
+      },
+      {
+        "relative_timestamp_ns": 8300248576,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 10,
+          "gyro_mean_norm_rad_s": 0.036859912321522664,
+          "gyro_std_norm_rad_s": 0.006033809923408009,
+          "accel_corrected_norm_m_s2": 9.877446194775347,
+          "accel_std_norm_m_s2": 0.0794905779526153,
+          "imu_speed_m_s": 0.05853221671139054,
+          "velocity_inconsistency_m_s": 0.268347143129402,
+          "max_lidar_angular_speed_rad_s": 0.006338743624064236,
+          "imu_window_ns": 990065097,
+          "lidar_window_ns": 899954432
+        }
+      },
+      {
+        "relative_timestamp_ns": 8400233728,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.03696017133040752,
+          "gyro_std_norm_rad_s": 0.006036850334014052,
+          "accel_corrected_norm_m_s2": 9.880210748116465,
+          "accel_std_norm_m_s2": 0.07829036133937319,
+          "imu_speed_m_s": 0.05576834869754495,
+          "velocity_inconsistency_m_s": 0.25965362021842986,
+          "max_lidar_angular_speed_rad_s": 0.006338743624064236,
+          "imu_window_ns": 990025996,
+          "lidar_window_ns": 999939584
+        }
+      },
+      {
+        "relative_timestamp_ns": 8500227584,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.03688186087874195,
+          "gyro_std_norm_rad_s": 0.00601548640698919,
+          "accel_corrected_norm_m_s2": 9.883230670870239,
+          "accel_std_norm_m_s2": 0.0784068035920936,
+          "imu_speed_m_s": 0.03614954507365596,
+          "velocity_inconsistency_m_s": 0.36849056926649915,
+          "max_lidar_angular_speed_rad_s": 0.007712123877768668,
+          "imu_window_ns": 989962019,
+          "lidar_window_ns": 999868416
+        }
+      },
+      {
+        "relative_timestamp_ns": 8600220672,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.03694034254440335,
+          "gyro_std_norm_rad_s": 0.006016275125024339,
+          "accel_corrected_norm_m_s2": 9.881253211972517,
+          "accel_std_norm_m_s2": 0.07387614456449089,
+          "imu_speed_m_s": 0.02351941756880235,
+          "velocity_inconsistency_m_s": 0.3543546365246688,
+          "max_lidar_angular_speed_rad_s": 0.007712123877768668,
+          "imu_window_ns": 989932762,
+          "lidar_window_ns": 999802112
+        }
+      },
+      {
+        "relative_timestamp_ns": 8700212480,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.03708900542993524,
+          "gyro_std_norm_rad_s": 0.005989609594215175,
+          "accel_corrected_norm_m_s2": 9.879056263330598,
+          "accel_std_norm_m_s2": 0.07356210607775289,
+          "imu_speed_m_s": 0.016510693485035602,
+          "velocity_inconsistency_m_s": 0.3545644221183594,
+          "max_lidar_angular_speed_rad_s": 0.007712123877768668,
+          "imu_window_ns": 989920305,
+          "lidar_window_ns": 999793664
+        }
+      },
+      {
+        "relative_timestamp_ns": 8800207104,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.0370798800205648,
+          "gyro_std_norm_rad_s": 0.005998693061162446,
+          "accel_corrected_norm_m_s2": 9.881221533661401,
+          "accel_std_norm_m_s2": 0.07131002538342121,
+          "imu_speed_m_s": 0.011286635374963688,
+          "velocity_inconsistency_m_s": 0.3562765816957186,
+          "max_lidar_angular_speed_rad_s": 0.007712123877768668,
+          "imu_window_ns": 989917956,
+          "lidar_window_ns": 999802112
+        }
+      },
+      {
+        "relative_timestamp_ns": 8900218112,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.037200743276618355,
+          "gyro_std_norm_rad_s": 0.0061337298995409574,
+          "accel_corrected_norm_m_s2": 9.884730649309011,
+          "accel_std_norm_m_s2": 0.0724223286605449,
+          "imu_speed_m_s": 0.013574841701486455,
+          "velocity_inconsistency_m_s": 0.3586993705714053,
+          "max_lidar_angular_speed_rad_s": 0.007712123877768668,
+          "imu_window_ns": 989927154,
+          "lidar_window_ns": 999845376
+        }
+      },
+      {
+        "relative_timestamp_ns": 9000221696,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.03704842520575657,
+          "gyro_std_norm_rad_s": 0.006088444948411438,
+          "accel_corrected_norm_m_s2": 9.880978675572786,
+          "accel_std_norm_m_s2": 0.07351627290284324,
+          "imu_speed_m_s": 0.025861170460729565,
+          "velocity_inconsistency_m_s": 0.3458479590171903,
+          "max_lidar_angular_speed_rad_s": 0.007712123877768668,
+          "imu_window_ns": 989920651,
+          "lidar_window_ns": 999883264
+        }
+      },
+      {
+        "relative_timestamp_ns": 9100222208,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.037107839085852946,
+          "gyro_std_norm_rad_s": 0.00611899728728788,
+          "accel_corrected_norm_m_s2": 9.876623789783594,
+          "accel_std_norm_m_s2": 0.07487624832726142,
+          "imu_speed_m_s": 0.03429388581814383,
+          "velocity_inconsistency_m_s": 0.3516328730578871,
+          "max_lidar_angular_speed_rad_s": 0.007712123877768668,
+          "imu_window_ns": 989913972,
+          "lidar_window_ns": 999924736
+        }
+      },
+      {
+        "relative_timestamp_ns": 9200218112,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.03689317525302167,
+          "gyro_std_norm_rad_s": 0.006036059751332939,
+          "accel_corrected_norm_m_s2": 9.880684514057602,
+          "accel_std_norm_m_s2": 0.07368047762296051,
+          "imu_speed_m_s": 0.04625043024467431,
+          "velocity_inconsistency_m_s": 0.3598798173506991,
+          "max_lidar_angular_speed_rad_s": 0.007712123877768668,
+          "imu_window_ns": 989937624,
+          "lidar_window_ns": 999948288
+        }
+      },
+      {
+        "relative_timestamp_ns": 9300218624,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.03667400734709497,
+          "gyro_std_norm_rad_s": 0.00598881543991897,
+          "accel_corrected_norm_m_s2": 9.885502221606421,
+          "accel_std_norm_m_s2": 0.07797602018293034,
+          "imu_speed_m_s": 0.04838260160962689,
+          "velocity_inconsistency_m_s": 0.35495495484725276,
+          "max_lidar_angular_speed_rad_s": 0.007712123877768668,
+          "imu_window_ns": 989918275,
+          "lidar_window_ns": 999970048
+        }
+      },
+      {
+        "relative_timestamp_ns": 9400217856,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.03659074314199005,
+          "gyro_std_norm_rad_s": 0.005873220953674156,
+          "accel_corrected_norm_m_s2": 9.8856193683744,
+          "accel_std_norm_m_s2": 0.0793104407025241,
+          "imu_speed_m_s": 0.03852939474563713,
+          "velocity_inconsistency_m_s": 0.35611462564834667,
+          "max_lidar_angular_speed_rad_s": 0.007712123877768668,
+          "imu_window_ns": 989923066,
+          "lidar_window_ns": 999984128
+        }
+      },
+      {
+        "relative_timestamp_ns": 9500207360,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.0365547391918142,
+          "gyro_std_norm_rad_s": 0.005767136523462658,
+          "accel_corrected_norm_m_s2": 9.881709161691765,
+          "accel_std_norm_m_s2": 0.07900131948137701,
+          "imu_speed_m_s": 0.03212450694658332,
+          "velocity_inconsistency_m_s": 0.3198076806677003,
+          "max_lidar_angular_speed_rad_s": 0.007122391556154622,
+          "imu_window_ns": 989918844,
+          "lidar_window_ns": 999979776
+        }
+      },
+      {
+        "relative_timestamp_ns": 9600206336,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.036673708435742323,
+          "gyro_std_norm_rad_s": 0.005580607358663519,
+          "accel_corrected_norm_m_s2": 9.88237584156739,
+          "accel_std_norm_m_s2": 0.07855678473713801,
+          "imu_speed_m_s": 0.030547608260373997,
+          "velocity_inconsistency_m_s": 0.3122627701076221,
+          "max_lidar_angular_speed_rad_s": 0.007122391556154622,
+          "imu_window_ns": 989921021,
+          "lidar_window_ns": 999985664
+        }
+      },
+      {
+        "relative_timestamp_ns": 9700204288,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.03644581712708679,
+          "gyro_std_norm_rad_s": 0.005566466659810815,
+          "accel_corrected_norm_m_s2": 9.883759473559751,
+          "accel_std_norm_m_s2": 0.0782047895547085,
+          "imu_speed_m_s": 0.03532005363388031,
+          "velocity_inconsistency_m_s": 0.3068774677226605,
+          "max_lidar_angular_speed_rad_s": 0.007122391556154622,
+          "imu_window_ns": 989916943,
+          "lidar_window_ns": 999991808
+        }
+      },
+      {
+        "relative_timestamp_ns": 9800205824,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.03644798967145162,
+          "gyro_std_norm_rad_s": 0.005610344535290237,
+          "accel_corrected_norm_m_s2": 9.884003767096404,
+          "accel_std_norm_m_s2": 0.07968107794959176,
+          "imu_speed_m_s": 0.040072472392449966,
+          "velocity_inconsistency_m_s": 0.3110121605501789,
+          "max_lidar_angular_speed_rad_s": 0.007122391556154622,
+          "imu_window_ns": 989924905,
+          "lidar_window_ns": 999998720
+        }
+      },
+      {
+        "relative_timestamp_ns": 9900201728,
+        "ready": false,
+        "reasons": [
+          "gyro_mean_not_stationary",
+          "lidar_motion_not_stationary",
+          "lidar_velocity_inconsistent",
+          "accelerometer_bias_not_supplied"
+        ],
+        "metrics": {
+          "imu_samples": 100,
+          "lidar_poses": 11,
+          "gyro_mean_norm_rad_s": 0.03637319261386152,
+          "gyro_std_norm_rad_s": 0.0056825229012206395,
+          "accel_corrected_norm_m_s2": 9.877779566843902,
+          "accel_std_norm_m_s2": 0.07911942142190412,
+          "imu_speed_m_s": 0.054243480784059016,
+          "velocity_inconsistency_m_s": 0.3078295125568904,
+          "max_lidar_angular_speed_rad_s": 0.007122391556154622,
+          "imu_window_ns": 989928916,
+          "lidar_window_ns": 999983616
+        }
+      }
+    ],
+    "observability": {
+      "description": "SVD of [I,-R_world_imu] for gravity and constant accelerometer bias; ignores other errors and does not estimate parameters.",
+      "singular_values": [
+        14.07124627623241,
+        14.071242642931114,
+        14.071241698847649,
+        0.01253206353118174,
+        0.011422948823348345,
+        0.005313531859545189
+      ],
+      "condition_number": 2648.190816990196,
+      "sample_count": 99
+    },
+    "withheld_lidar_constant_velocity": {
+      "description": "Post-hoc 0.5 s outage check; fit eight earlier poses only, withheld targets never enter the predictor. Not independent ground truth.",
+      "prior_pose_count": 8,
+      "velocity_imu_m_s": [
+        -0.08134039375707905,
+        0.030675777816907855,
+        -0.08252166177774942
+      ],
+      "velocity_inconsistency_m_s": 0.3980256052033144,
+      "passes_initializer_velocity_gate": false,
+      "comparisons": [
+        {
+          "timestamp_ns": 1583836593182838528,
+          "horizon_s": 0.099984128,
+          "constant_velocity_lidar_consistency_m": 0.028140608676123093
+        },
+        {
+          "timestamp_ns": 1583836593282818816,
+          "horizon_s": 0.199964416,
+          "constant_velocity_lidar_consistency_m": 0.04219766381768711
+        },
+        {
+          "timestamp_ns": 1583836593382798592,
+          "horizon_s": 0.299944192,
+          "constant_velocity_lidar_consistency_m": 0.059476397737181344
+        },
+        {
+          "timestamp_ns": 1583836593482787840,
+          "horizon_s": 0.39993344,
+          "constant_velocity_lidar_consistency_m": 0.06809126051779103
+        },
+        {
+          "timestamp_ns": 1583836593582781440,
+          "horizon_s": 0.49992704,
+          "constant_velocity_lidar_consistency_m": 0.0722196219824698
+        }
+      ],
+      "imu_position_available": false
+    },
+    "initialization_latency_ms": {
+      "median": 0.42185,
+      "p95": 0.5312099999999997
+    }
+  },
+  "synthetic": {
+    "description": "Synthetic stationary initializer followed by known constant acceleration and rotation; known accelerometer bias is supplied as a prior.",
+    "initialization": {
+      "timestamp_ns": 1100000000,
+      "ready": true,
+      "reasons": [],
+      "metrics": {
+        "imu_samples": 101,
+        "lidar_poses": 11,
+        "gyro_mean_norm_rad_s": 0.006164414002968981,
+        "gyro_std_norm_rad_s": 4.2932215667134474e-18,
+        "accel_corrected_norm_m_s2": 9.806649999999987,
+        "accel_std_norm_m_s2": 1.2434507556174525e-14,
+        "imu_speed_m_s": 0.0,
+        "velocity_inconsistency_m_s": 0.0,
+        "max_lidar_angular_speed_rad_s": 0.0,
+        "imu_window_ns": 1000000000,
+        "lidar_window_ns": 1000000000
+      },
+      "gyro_bias_rad_s": [
+        0.005000000000000004,
+        -0.0030000000000000022,
+        0.0020000000000000013
+      ],
+      "gravity_local_m_s2": [
+        -1.3877787807814475e-17,
+        6.938893903907238e-18,
+        -9.80665
+      ],
+      "velocity_imu_m_s": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "position_imu_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_local_from_imu": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "segment": 0,
+      "provenance": [
+        "stationarity_is_provisional",
+        "bias_and_gravity_norm_are_assumptions",
+        "accelerometer_bias_source:synthetic known bias",
+        "no_reference_or_gps"
+      ]
+    },
+    "known_gyro_bias_rad_s": [
+      0.005,
+      -0.003,
+      0.002
+    ],
+    "known_accelerometer_bias_m_s2": [
+      0.02,
+      -0.01,
+      0.03
+    ],
+    "outage_predictions": [
+      {
+        "horizon_s": 0.1,
+        "status": "translation",
+        "truth_position_m": [
+          0.005000000000000001,
+          0.0010000000000000002,
+          0.0
+        ],
+        "imu_position_error_m": 2.549509730239064e-06,
+        "constant_velocity_error_m": 0.005099019513592786,
+        "imu_orientation_error_rad": 0.0,
+        "withheld_synthetic_lidar_position_m": [
+          0.005000000000000001,
+          0.0010000000000000009,
+          0.0
+        ],
+        "constant_orientation_error_rad": 0.010000000000000002,
+        "position_uncertainty_m": 0.05,
+        "orientation_uncertainty_rad": 0.005000000000000001
+      },
+      {
+        "horizon_s": 0.2,
+        "status": "translation",
+        "truth_position_m": [
+          0.020000000000000004,
+          0.004000000000000001,
+          0.0
+        ],
+        "imu_position_error_m": 1.0198038920953537e-05,
+        "constant_velocity_error_m": 0.020396078054371145,
+        "imu_orientation_error_rad": 0.0,
+        "withheld_synthetic_lidar_position_m": [
+          0.020000000000000004,
+          0.004,
+          0.0
+        ],
+        "constant_orientation_error_rad": 0.020000000000000004,
+        "position_uncertainty_m": 0.1,
+        "orientation_uncertainty_rad": 0.010000000000000002
+      },
+      {
+        "horizon_s": 0.3,
+        "status": "translation",
+        "truth_position_m": [
+          0.045,
+          0.009,
+          0.0
+        ],
+        "imu_position_error_m": 2.29455875721478e-05,
+        "constant_velocity_error_m": 0.04589117562233506,
+        "imu_orientation_error_rad": 0.0,
+        "withheld_synthetic_lidar_position_m": [
+          0.045,
+          0.009,
+          0.0
+        ],
+        "constant_orientation_error_rad": 0.03,
+        "position_uncertainty_m": 0.15,
+        "orientation_uncertainty_rad": 0.015
+      },
+      {
+        "horizon_s": 0.4,
+        "status": "translation",
+        "truth_position_m": [
+          0.08000000000000002,
+          0.016000000000000004,
+          0.0
+        ],
+        "imu_position_error_m": 4.079215568382707e-05,
+        "constant_velocity_error_m": 0.08158431221748458,
+        "imu_orientation_error_rad": 0.0,
+        "withheld_synthetic_lidar_position_m": [
+          0.08000000000000002,
+          0.016000000000000004,
+          0.0
+        ],
+        "constant_orientation_error_rad": 0.04000000000000001,
+        "position_uncertainty_m": 0.2,
+        "orientation_uncertainty_rad": 0.020000000000000004
+      },
+      {
+        "horizon_s": 0.5,
+        "status": "translation",
+        "truth_position_m": [
+          0.125,
+          0.025,
+          0.0
+        ],
+        "imu_position_error_m": 6.373774325597927e-05,
+        "constant_velocity_error_m": 0.12747548783981963,
+        "imu_orientation_error_rad": 0.0,
+        "withheld_synthetic_lidar_position_m": [
+          0.125,
+          0.024999999999999998,
+          0.0
+        ],
+        "constant_orientation_error_rad": 0.05,
+        "position_uncertainty_m": 0.25,
+        "orientation_uncertainty_rad": 0.025
+      }
+    ],
+    "processing_ms": {
+      "median": 0.4131,
+      "max": 0.4926
+    }
+  }
+}

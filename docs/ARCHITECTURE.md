@@ -71,6 +71,14 @@ Automatic video alignment computes grayscale, edge, and optical-flow motion feat
 
 ## Navigation experiment
 
+### Causal IMU motion
+
+`ImuMotionEstimator` consumes only monitored IMU batches and optional causal accepted LiDAR anchors. Integer nanosecond differences drive SO(3) gyro integration and, only when explicit orientation, gravity, position and velocity are supplied, specific-force integration. Otherwise it reports relative orientation only. Gaps, invalid health and expired horizons require reinitialization. The LiDAR–IMU transform is validated algebraically and carries its lever arm; the camera-offset file is not treated as an IMU–LiDAR offset. Biases and uncertainty rates are configured engineering assumptions, not measured calibrations. See `config/imu_motion.json` and [IMU_MOTION_EVALUATION.md](IMU_MOTION_EVALUATION.md).
+
+The YAML loader's previous reversal has been corrected against the Ouster Xacro common-sensor-frame derivation and independent origin and point checks (IMU-MOTION-05). Actual recorded PCD frame identity remains unverified (IMU-MOTION-06), so physical interpretation of anchors is still provisional. Reference evaluation is isolated in `scripts/evaluate_provisional_reference.py` and `scripts/evaluate_measured_reference.py`; it uses explicit, provisional frame hypotheses and never feeds reference poses into inference.
+
+An optional `StationaryInitializer` combines bounded causal IMU and accepted same-segment LiDAR histories. It uses provisional independent motion, registration and signal gates, estimates IMU-origin velocity after lever-arm correction, and requires an explicitly sourced accelerometer bias prior before translation. It does not access reference poses or GPS and does not modify the default estimator. The recorded subset fails the gates; synthetic-only translation results and calibration limitations are in [IMU_INITIALIZATION_EVALUATION.md](IMU_INITIALIZATION_EVALUATION.md).
+
 ### LiDAR relative odometry
 
 `LidarOdometryPipeline` optionally wraps monitored navigation observations. It removes invalid/zero XYZ points, downsamples, and registers each eligible new scan against the previous usable scan with configurable point-to-point or point-to-plane ICP. `T_previous_current` maps current points into the previous scan frame, and `T_segment_current = T_segment_previous @ T_previous_current`. Results retain health reliability separately from registration quality. Missing, stale, revised, out-of-order, geometrically insufficient or rejected scans break continuity; the next usable scan begins an independent identity segment. No GPS, IMU motion or reference pose is read. See [LIDAR_ODOMETRY_EVALUATION.md](LIDAR_ODOMETRY_EVALUATION.md) and `config/lidar_odometry.json`.

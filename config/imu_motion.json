@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "max_sample_gap_ns": 30000000,
+  "max_prediction_horizon_ns": 500000000,
+  "max_uncertainty": 2.0,
+  "orientation_uncertainty_per_s": 0.05,
+  "position_uncertainty_per_s": 0.5,
+  "gyro_bias_rad_s": [0.0, 0.0, 0.0],
+  "accelerometer_bias_m_s2": [0.0, 0.0, 0.0]
+}

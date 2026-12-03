@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "scope": "evaluation_only",
+  "frontier_revision": "0b039393334a7767e24a711bd05816bfc7f7485a",
+  "ouster_revision": "33ad473978a773d678688a05de6f4a288a61ce75",
+  "dataset_revision": "c9e5403ac30a1ae35f66e3eff0bcb73ea7427cc3",
+  "expected_base_from_lidar_translation_m": [-0.08425, -0.025, 0.050188],
+  "expected_base_from_lidar_yaw_degrees": 135.0,
+  "reference_pose_direction_assumption": "world_from_reference_frame",
+  "reference_hypotheses": ["rs_c1_optical", "robotic_base"],
+  "timestamp_tolerance_ns": 0,
+  "limitations": "Nominal Xacro mount and simulation-frame transforms, unverified pose direction and reference axes; evaluation only, no fitted extrinsics."
+}

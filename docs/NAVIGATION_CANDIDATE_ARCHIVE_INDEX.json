@@ -1,0 +1,1160 @@
+{
+  "start_ns": 1583836603182590976,
+  "end_exclusive_ns": 1583836614182590976,
+  "tail_ranges": [
+    {
+      "archive": 1,
+      "start_byte": 2144354005,
+      "end_byte_inclusive": 2146451156,
+      "total_bytes": 2146451157
+    },
+    {
+      "archive": 2,
+      "start_byte": 2144681682,
+      "end_byte_inclusive": 2146778833,
+      "total_bytes": 2146778834
+    },
+    {
+      "archive": 3,
+      "start_byte": 2144571583,
+      "end_byte_inclusive": 2146668734,
+      "total_bytes": 2146668735
+    },
+    {
+      "archive": 4,
+      "start_byte": 2143900569,
+      "end_byte_inclusive": 2145997720,
+      "total_bytes": 2145997721
+    },
+    {
+      "archive": 5,
+      "start_byte": 2144006931,
+      "end_byte_inclusive": 2146104082,
+      "total_bytes": 2146104083
+    },
+    {
+      "archive": 6,
+      "start_byte": 2144316424,
+      "end_byte_inclusive": 2146413575,
+      "total_bytes": 2146413576
+    },
+    {
+      "archive": 7,
+      "start_byte": 2026645851,
+      "end_byte_inclusive": 2028743002,
+      "total_bytes": 2028743003
+    },
+    {
+      "archive": 8,
+      "start_byte": 1776042355,
+      "end_byte_inclusive": 1778139506,
+      "total_bytes": 1778139507
+    },
+    {
+      "archive": 9,
+      "start_byte": 1605927648,
+      "end_byte_inclusive": 1608024799,
+      "total_bytes": 1608024800
+    },
+    {
+      "archive": 10,
+      "start_byte": 619508324,
+      "end_byte_inclusive": 621605475,
+      "total_bytes": 621605476
+    }
+  ],
+  "metadata_bytes_received": 20971520,
+  "scans": [
+    {
+      "timestamp_ns": 1583836603282411008,
+      "archive": 6,
+      "filename": "ouster_scan/cloud_1583836603_282411008.pcd",
+      "compressed_bytes": 745457,
+      "uncompressed_bytes": 1904640,
+      "crc32": "ce975146",
+      "local_header_offset": 104582022,
+      "fetch_end_inclusive_with_1024_margin": 105328502
+    },
+    {
+      "timestamp_ns": 1583836603382386688,
+      "archive": 6,
+      "filename": "ouster_scan/cloud_1583836603_382386688.pcd",
+      "compressed_bytes": 756925,
+      "uncompressed_bytes": 1904640,
+      "crc32": "e768ed73",
+      "local_header_offset": 1927530430,
+      "fetch_end_inclusive_with_1024_margin": 1928288378
+    },
+    {
+      "timestamp_ns": 1583836603482363392,
+      "archive": 6,
+      "filename": "ouster_scan/cloud_1583836603_482363392.pcd",
+      "compressed_bytes": 771523,
+      "uncompressed_bytes": 1904640,
+      "crc32": "55396dd1",
+      "local_header_offset": 622127112,
+      "fetch_end_inclusive_with_1024_margin": 622899658
+    },
+    {
+      "timestamp_ns": 1583836603582334464,
+      "archive": 8,
+      "filename": "ouster_scan/cloud_1583836603_582334464.pcd",
+      "compressed_bytes": 788336,
+      "uncompressed_bytes": 1904640,
+      "crc32": "03655764",
+      "local_header_offset": 580328151,
+      "fetch_end_inclusive_with_1024_margin": 581117510
+    },
+    {
+      "timestamp_ns": 1583836603682318336,
+      "archive": 5,
+      "filename": "ouster_scan/cloud_1583836603_682318336.pcd",
+      "compressed_bytes": 803684,
+      "uncompressed_bytes": 1904640,
+      "crc32": "2e91bfa5",
+      "local_header_offset": 391009100,
+      "fetch_end_inclusive_with_1024_margin": 391813807
+    },
+    {
+      "timestamp_ns": 1583836603782302464,
+      "archive": 10,
+      "filename": "ouster_scan/cloud_1583836603_782302464.pcd",
+      "compressed_bytes": 816185,
+      "uncompressed_bytes": 1904640,
+      "crc32": "c96d9aed",
+      "local_header_offset": 235351344,
+      "fetch_end_inclusive_with_1024_margin": 236168552
+    },
+    {
+      "timestamp_ns": 1583836603882329856,
+      "archive": 3,
+      "filename": "ouster_scan/cloud_1583836603_882329856.pcd",
+      "compressed_bytes": 829787,
+      "uncompressed_bytes": 1904640,
+      "crc32": "8729f511",
+      "local_header_offset": 1356236753,
+      "fetch_end_inclusive_with_1024_margin": 1357067563
+    },
+    {
+      "timestamp_ns": 1583836603982355968,
+      "archive": 4,
+      "filename": "ouster_scan/cloud_1583836603_982355968.pcd",
+      "compressed_bytes": 838752,
+      "uncompressed_bytes": 1904640,
+      "crc32": "e17a4557",
+      "local_header_offset": 1566886410,
+      "fetch_end_inclusive_with_1024_margin": 1567726185
+    },
+    {
+      "timestamp_ns": 1583836604082384384,
+      "archive": 3,
+      "filename": "ouster_scan/cloud_1583836604_082384384.pcd",
+      "compressed_bytes": 842386,
+      "uncompressed_bytes": 1904640,
+      "crc32": "df32085c",
+      "local_header_offset": 143918890,
+      "fetch_end_inclusive_with_1024_margin": 144762299
+    },
+    {
+      "timestamp_ns": 1583836604182421504,
+      "archive": 9,
+      "filename": "ouster_scan/cloud_1583836604_182421504.pcd",
+      "compressed_bytes": 843911,
+      "uncompressed_bytes": 1904640,
+      "crc32": "7d84edeb",
+      "local_header_offset": 294038164,
+      "fetch_end_inclusive_with_1024_margin": 294883098
+    },
+    {
+      "timestamp_ns": 1583836604282454016,
+      "archive": 7,
+      "filename": "ouster_scan/cloud_1583836604_282454016.pcd",
+      "compressed_bytes": 840850,
+      "uncompressed_bytes": 1904640,
+      "crc32": "ceaee458",
+      "local_header_offset": 1553111994,
+      "fetch_end_inclusive_with_1024_margin": 1553953867
+    },
+    {
+      "timestamp_ns": 1583836604382490624,
+      "archive": 8,
+      "filename": "ouster_scan/cloud_1583836604_382490624.pcd",
+      "compressed_bytes": 834984,
+      "uncompressed_bytes": 1904640,
+      "crc32": "37421278",
+      "local_header_offset": 1235004511,
+      "fetch_end_inclusive_with_1024_margin": 1235840518
+    },
+    {
+      "timestamp_ns": 1583836604482526208,
+      "archive": 8,
+      "filename": "ouster_scan/cloud_1583836604_482526208.pcd",
+      "compressed_bytes": 826182,
+      "uncompressed_bytes": 1904640,
+      "crc32": "3b765458",
+      "local_header_offset": 1365845922,
+      "fetch_end_inclusive_with_1024_margin": 1366673127
+    },
+    {
+      "timestamp_ns": 1583836604582573568,
+      "archive": 6,
+      "filename": "ouster_scan/cloud_1583836604_582573568.pcd",
+      "compressed_bytes": 816647,
+      "uncompressed_bytes": 1904640,
+      "crc32": "11cbdd60",
+      "local_header_offset": 1390088943,
+      "fetch_end_inclusive_with_1024_margin": 1390906613
+    },
+    {
+      "timestamp_ns": 1583836604682620416,
+      "archive": 6,
+      "filename": "ouster_scan/cloud_1583836604_682620416.pcd",
+      "compressed_bytes": 820577,
+      "uncompressed_bytes": 1904640,
+      "crc32": "079f786c",
+      "local_header_offset": 1543343738,
+      "fetch_end_inclusive_with_1024_margin": 1544165338
+    },
+    {
+      "timestamp_ns": 1583836604782663168,
+      "archive": 4,
+      "filename": "ouster_scan/cloud_1583836604_782663168.pcd",
+      "compressed_bytes": 831206,
+      "uncompressed_bytes": 1904640,
+      "crc32": "5f9a519a",
+      "local_header_offset": 1023366565,
+      "fetch_end_inclusive_with_1024_margin": 1024198794
+    },
+    {
+      "timestamp_ns": 1583836604882654720,
+      "archive": 9,
+      "filename": "ouster_scan/cloud_1583836604_882654720.pcd",
+      "compressed_bytes": 839786,
+      "uncompressed_bytes": 1904640,
+      "crc32": "dad6b367",
+      "local_header_offset": 1492543345,
+      "fetch_end_inclusive_with_1024_margin": 1493384154
+    },
+    {
+      "timestamp_ns": 1583836604982643712,
+      "archive": 5,
+      "filename": "ouster_scan/cloud_1583836604_982643712.pcd",
+      "compressed_bytes": 843254,
+      "uncompressed_bytes": 1904640,
+      "crc32": "b6d385a2",
+      "local_header_offset": 840038693,
+      "fetch_end_inclusive_with_1024_margin": 840882970
+    },
+    {
+      "timestamp_ns": 1583836605082644480,
+      "archive": 9,
+      "filename": "ouster_scan/cloud_1583836605_082644480.pcd",
+      "compressed_bytes": 847566,
+      "uncompressed_bytes": 1904640,
+      "crc32": "b9521fa4",
+      "local_header_offset": 1061286874,
+      "fetch_end_inclusive_with_1024_margin": 1062135463
+    },
+    {
+      "timestamp_ns": 1583836605182635776,
+      "archive": 10,
+      "filename": "ouster_scan/cloud_1583836605_182635776.pcd",
+      "compressed_bytes": 846685,
+      "uncompressed_bytes": 1904640,
+      "crc32": "4d9f5e97",
+      "local_header_offset": 443618787,
+      "fetch_end_inclusive_with_1024_margin": 444466495
+    },
+    {
+      "timestamp_ns": 1583836605282642944,
+      "archive": 8,
+      "filename": "ouster_scan/cloud_1583836605_282642944.pcd",
+      "compressed_bytes": 829436,
+      "uncompressed_bytes": 1904640,
+      "crc32": "495781a0",
+      "local_header_offset": 886079957,
+      "fetch_end_inclusive_with_1024_margin": 886910416
+    },
+    {
+      "timestamp_ns": 1583836605382650880,
+      "archive": 5,
+      "filename": "ouster_scan/cloud_1583836605_382650880.pcd",
+      "compressed_bytes": 761238,
+      "uncompressed_bytes": 1904640,
+      "crc32": "acd987eb",
+      "local_header_offset": 1002346409,
+      "fetch_end_inclusive_with_1024_margin": 1003108670
+    },
+    {
+      "timestamp_ns": 1583836605482660096,
+      "archive": 7,
+      "filename": "ouster_scan/cloud_1583836605_482660096.pcd",
+      "compressed_bytes": 695273,
+      "uncompressed_bytes": 1904640,
+      "crc32": "83fcf9cc",
+      "local_header_offset": 674198155,
+      "fetch_end_inclusive_with_1024_margin": 674894451
+    },
+    {
+      "timestamp_ns": 1583836605582667264,
+      "archive": 9,
+      "filename": "ouster_scan/cloud_1583836605_582667264.pcd",
+      "compressed_bytes": 672400,
+      "uncompressed_bytes": 1904640,
+      "crc32": "a63db782",
+      "local_header_offset": 1448272478,
+      "fetch_end_inclusive_with_1024_margin": 1448945901
+    },
+    {
+      "timestamp_ns": 1583836605682676224,
+      "archive": 8,
+      "filename": "ouster_scan/cloud_1583836605_682676224.pcd",
+      "compressed_bytes": 650357,
+      "uncompressed_bytes": 1904640,
+      "crc32": "78f9692b",
+      "local_header_offset": 777367210,
+      "fetch_end_inclusive_with_1024_margin": 778018590
+    },
+    {
+      "timestamp_ns": 1583836605782675200,
+      "archive": 1,
+      "filename": "ouster_scan/cloud_1583836605_782675200.pcd",
+      "compressed_bytes": 646895,
+      "uncompressed_bytes": 1904640,
+      "crc32": "bc814306",
+      "local_header_offset": 128537316,
+      "fetch_end_inclusive_with_1024_margin": 129185234
+    },
+    {
+      "timestamp_ns": 1583836605882661632,
+      "archive": 2,
+      "filename": "ouster_scan/cloud_1583836605_882661632.pcd",
+      "compressed_bytes": 637847,
+      "uncompressed_bytes": 1904640,
+      "crc32": "a7dfdceb",
+      "local_header_offset": 1699153330,
+      "fetch_end_inclusive_with_1024_margin": 1699792200
+    },
+    {
+      "timestamp_ns": 1583836605982654720,
+      "archive": 2,
+      "filename": "ouster_scan/cloud_1583836605_982654720.pcd",
+      "compressed_bytes": 637217,
+      "uncompressed_bytes": 1904640,
+      "crc32": "ffea8c1d",
+      "local_header_offset": 1804491810,
+      "fetch_end_inclusive_with_1024_margin": 1805130050
+    },
+    {
+      "timestamp_ns": 1583836606082640128,
+      "archive": 5,
+      "filename": "ouster_scan/cloud_1583836606_082640128.pcd",
+      "compressed_bytes": 641485,
+      "uncompressed_bytes": 1904640,
+      "crc32": "7e3a4178",
+      "local_header_offset": 1011751509,
+      "fetch_end_inclusive_with_1024_margin": 1012394017
+    },
+    {
+      "timestamp_ns": 1583836606182629888,
+      "archive": 9,
+      "filename": "ouster_scan/cloud_1583836606_182629888.pcd",
+      "compressed_bytes": 641780,
+      "uncompressed_bytes": 1904640,
+      "crc32": "e2612fbd",
+      "local_header_offset": 126566997,
+      "fetch_end_inclusive_with_1024_margin": 127209800
+    },
+    {
+      "timestamp_ns": 1583836606282607104,
+      "archive": 1,
+      "filename": "ouster_scan/cloud_1583836606_282607104.pcd",
+      "compressed_bytes": 633683,
+      "uncompressed_bytes": 1904640,
+      "crc32": "f224d3ce",
+      "local_header_offset": 942307677,
+      "fetch_end_inclusive_with_1024_margin": 942942383
+    },
+    {
+      "timestamp_ns": 1583836606382591488,
+      "archive": 6,
+      "filename": "ouster_scan/cloud_1583836606_382591488.pcd",
+      "compressed_bytes": 638048,
+      "uncompressed_bytes": 1904640,
+      "crc32": "98740b07",
+      "local_header_offset": 614091419,
+      "fetch_end_inclusive_with_1024_margin": 614730490
+    },
+    {
+      "timestamp_ns": 1583836606482575104,
+      "archive": 1,
+      "filename": "ouster_scan/cloud_1583836606_482575104.pcd",
+      "compressed_bytes": 641792,
+      "uncompressed_bytes": 1904640,
+      "crc32": "882dd251",
+      "local_header_offset": 1957299809,
+      "fetch_end_inclusive_with_1024_margin": 1957942624
+    },
+    {
+      "timestamp_ns": 1583836606582552576,
+      "archive": 6,
+      "filename": "ouster_scan/cloud_1583836606_582552576.pcd",
+      "compressed_bytes": 642860,
+      "uncompressed_bytes": 1904640,
+      "crc32": "27cf8126",
+      "local_header_offset": 117303544,
+      "fetch_end_inclusive_with_1024_margin": 117947427
+    },
+    {
+      "timestamp_ns": 1583836606682523904,
+      "archive": 4,
+      "filename": "ouster_scan/cloud_1583836606_682523904.pcd",
+      "compressed_bytes": 644919,
+      "uncompressed_bytes": 1904640,
+      "crc32": "68b378db",
+      "local_header_offset": 981389362,
+      "fetch_end_inclusive_with_1024_margin": 982035304
+    },
+    {
+      "timestamp_ns": 1583836606782489600,
+      "archive": 8,
+      "filename": "ouster_scan/cloud_1583836606_782489600.pcd",
+      "compressed_bytes": 649396,
+      "uncompressed_bytes": 1904640,
+      "crc32": "51f0623b",
+      "local_header_offset": 1023983229,
+      "fetch_end_inclusive_with_1024_margin": 1024633648
+    },
+    {
+      "timestamp_ns": 1583836606882473472,
+      "archive": 4,
+      "filename": "ouster_scan/cloud_1583836606_882473472.pcd",
+      "compressed_bytes": 655237,
+      "uncompressed_bytes": 1904640,
+      "crc32": "c51ffae0",
+      "local_header_offset": 155127287,
+      "fetch_end_inclusive_with_1024_margin": 155783547
+    },
+    {
+      "timestamp_ns": 1583836606982457856,
+      "archive": 6,
+      "filename": "ouster_scan/cloud_1583836606_982457856.pcd",
+      "compressed_bytes": 657698,
+      "uncompressed_bytes": 1904640,
+      "crc32": "6a28b1f1",
+      "local_header_offset": 962359795,
+      "fetch_end_inclusive_with_1024_margin": 963018516
+    },
+    {
+      "timestamp_ns": 1583836607082454784,
+      "archive": 1,
+      "filename": "ouster_scan/cloud_1583836607_082454784.pcd",
+      "compressed_bytes": 655257,
+      "uncompressed_bytes": 1904640,
+      "crc32": "eb9aa617",
+      "local_header_offset": 1517538194,
+      "fetch_end_inclusive_with_1024_margin": 1518194474
+    },
+    {
+      "timestamp_ns": 1583836607182450432,
+      "archive": 8,
+      "filename": "ouster_scan/cloud_1583836607_182450432.pcd",
+      "compressed_bytes": 649606,
+      "uncompressed_bytes": 1904640,
+      "crc32": "e36a94e3",
+      "local_header_offset": 607043713,
+      "fetch_end_inclusive_with_1024_margin": 607694342
+    },
+    {
+      "timestamp_ns": 1583836607282455040,
+      "archive": 3,
+      "filename": "ouster_scan/cloud_1583836607_282455040.pcd",
+      "compressed_bytes": 645975,
+      "uncompressed_bytes": 1904640,
+      "crc32": "b62ad1c7",
+      "local_header_offset": 403001346,
+      "fetch_end_inclusive_with_1024_margin": 403648344
+    },
+    {
+      "timestamp_ns": 1583836607382452736,
+      "archive": 2,
+      "filename": "ouster_scan/cloud_1583836607_382452736.pcd",
+      "compressed_bytes": 644674,
+      "uncompressed_bytes": 1904640,
+      "crc32": "4eb3ad14",
+      "local_header_offset": 1781459030,
+      "fetch_end_inclusive_with_1024_margin": 1782104727
+    },
+    {
+      "timestamp_ns": 1583836607482452736,
+      "archive": 6,
+      "filename": "ouster_scan/cloud_1583836607_482452736.pcd",
+      "compressed_bytes": 642488,
+      "uncompressed_bytes": 1904640,
+      "crc32": "e557a455",
+      "local_header_offset": 1900839852,
+      "fetch_end_inclusive_with_1024_margin": 1901483363
+    },
+    {
+      "timestamp_ns": 1583836607582448640,
+      "archive": 6,
+      "filename": "ouster_scan/cloud_1583836607_582448640.pcd",
+      "compressed_bytes": 640408,
+      "uncompressed_bytes": 1904640,
+      "crc32": "d312f6c7",
+      "local_header_offset": 677962556,
+      "fetch_end_inclusive_with_1024_margin": 678603987
+    },
+    {
+      "timestamp_ns": 1583836607682440192,
+      "archive": 2,
+      "filename": "ouster_scan/cloud_1583836607_682440192.pcd",
+      "compressed_bytes": 637338,
+      "uncompressed_bytes": 1904640,
+      "crc32": "aa1d5eaf",
+      "local_header_offset": 693581799,
+      "fetch_end_inclusive_with_1024_margin": 694220160
+    },
+    {
+      "timestamp_ns": 1583836607782443776,
+      "archive": 2,
+      "filename": "ouster_scan/cloud_1583836607_782443776.pcd",
+      "compressed_bytes": 634723,
+      "uncompressed_bytes": 1904640,
+      "crc32": "24e18c6f",
+      "local_header_offset": 80839369,
+      "fetch_end_inclusive_with_1024_margin": 81475115
+    },
+    {
+      "timestamp_ns": 1583836607882431744,
+      "archive": 8,
+      "filename": "ouster_scan/cloud_1583836607_882431744.pcd",
+      "compressed_bytes": 633358,
+      "uncompressed_bytes": 1904640,
+      "crc32": "7f9d56bf",
+      "local_header_offset": 728389122,
+      "fetch_end_inclusive_with_1024_margin": 729023503
+    },
+    {
+      "timestamp_ns": 1583836607982439168,
+      "archive": 2,
+      "filename": "ouster_scan/cloud_1583836607_982439168.pcd",
+      "compressed_bytes": 633092,
+      "uncompressed_bytes": 1904640,
+      "crc32": "b4019550",
+      "local_header_offset": 1693474266,
+      "fetch_end_inclusive_with_1024_margin": 1694108381
+    },
+    {
+      "timestamp_ns": 1583836608082411776,
+      "archive": 3,
+      "filename": "ouster_scan/cloud_1583836608_082411776.pcd",
+      "compressed_bytes": 632818,
+      "uncompressed_bytes": 1904640,
+      "crc32": "438d90c3",
+      "local_header_offset": 208904744,
+      "fetch_end_inclusive_with_1024_margin": 209538585
+    },
+    {
+      "timestamp_ns": 1583836608182382592,
+      "archive": 3,
+      "filename": "ouster_scan/cloud_1583836608_182382592.pcd",
+      "compressed_bytes": 631425,
+      "uncompressed_bytes": 1904640,
+      "crc32": "35618eb5",
+      "local_header_offset": 561332898,
+      "fetch_end_inclusive_with_1024_margin": 561965346
+    },
+    {
+      "timestamp_ns": 1583836608282377984,
+      "archive": 1,
+      "filename": "ouster_scan/cloud_1583836608_282377984.pcd",
+      "compressed_bytes": 629427,
+      "uncompressed_bytes": 1904640,
+      "crc32": "d71c37fe",
+      "local_header_offset": 165377289,
+      "fetch_end_inclusive_with_1024_margin": 166007739
+    },
+    {
+      "timestamp_ns": 1583836608382395648,
+      "archive": 6,
+      "filename": "ouster_scan/cloud_1583836608_382395648.pcd",
+      "compressed_bytes": 622876,
+      "uncompressed_bytes": 1904640,
+      "crc32": "9db7ef12",
+      "local_header_offset": 470226609,
+      "fetch_end_inclusive_with_1024_margin": 470850508
+    },
+    {
+      "timestamp_ns": 1583836608482387712,
+      "archive": 4,
+      "filename": "ouster_scan/cloud_1583836608_482387712.pcd",
+      "compressed_bytes": 619548,
+      "uncompressed_bytes": 1904640,
+      "crc32": "4896b2f1",
+      "local_header_offset": 1102397524,
+      "fetch_end_inclusive_with_1024_margin": 1103018095
+    },
+    {
+      "timestamp_ns": 1583836608582370048,
+      "archive": 7,
+      "filename": "ouster_scan/cloud_1583836608_582370048.pcd",
+      "compressed_bytes": 621313,
+      "uncompressed_bytes": 1904640,
+      "crc32": "3d00730e",
+      "local_header_offset": 944162169,
+      "fetch_end_inclusive_with_1024_margin": 944784505
+    },
+    {
+      "timestamp_ns": 1583836608682370304,
+      "archive": 2,
+      "filename": "ouster_scan/cloud_1583836608_682370304.pcd",
+      "compressed_bytes": 663835,
+      "uncompressed_bytes": 1904640,
+      "crc32": "79983ccc",
+      "local_header_offset": 472245312,
+      "fetch_end_inclusive_with_1024_margin": 472910170
+    },
+    {
+      "timestamp_ns": 1583836608782368256,
+      "archive": 8,
+      "filename": "ouster_scan/cloud_1583836608_782368256.pcd",
+      "compressed_bytes": 770670,
+      "uncompressed_bytes": 1904640,
+      "crc32": "41cd09df",
+      "local_header_offset": 611482792,
+      "fetch_end_inclusive_with_1024_margin": 612254485
+    },
+    {
+      "timestamp_ns": 1583836608882372352,
+      "archive": 4,
+      "filename": "ouster_scan/cloud_1583836608_882372352.pcd",
+      "compressed_bytes": 769388,
+      "uncompressed_bytes": 1904640,
+      "crc32": "422bfec7",
+      "local_header_offset": 750738696,
+      "fetch_end_inclusive_with_1024_margin": 751509107
+    },
+    {
+      "timestamp_ns": 1583836608982373888,
+      "archive": 8,
+      "filename": "ouster_scan/cloud_1583836608_982373888.pcd",
+      "compressed_bytes": 771877,
+      "uncompressed_bytes": 1904640,
+      "crc32": "a5855288",
+      "local_header_offset": 868867157,
+      "fetch_end_inclusive_with_1024_margin": 869640057
+    },
+    {
+      "timestamp_ns": 1583836609082375936,
+      "archive": 8,
+      "filename": "ouster_scan/cloud_1583836609_082375936.pcd",
+      "compressed_bytes": 775976,
+      "uncompressed_bytes": 1904640,
+      "crc32": "a946a93f",
+      "local_header_offset": 968513220,
+      "fetch_end_inclusive_with_1024_margin": 969290219
+    },
+    {
+      "timestamp_ns": 1583836609182379520,
+      "archive": 5,
+      "filename": "ouster_scan/cloud_1583836609_182379520.pcd",
+      "compressed_bytes": 779165,
+      "uncompressed_bytes": 1904640,
+      "crc32": "10af7ca3",
+      "local_header_offset": 576186706,
+      "fetch_end_inclusive_with_1024_margin": 576966894
+    },
+    {
+      "timestamp_ns": 1583836609282376960,
+      "archive": 2,
+      "filename": "ouster_scan/cloud_1583836609_282376960.pcd",
+      "compressed_bytes": 786479,
+      "uncompressed_bytes": 1904640,
+      "crc32": "7284068b",
+      "local_header_offset": 1981415355,
+      "fetch_end_inclusive_with_1024_margin": 1982202857
+    },
+    {
+      "timestamp_ns": 1583836609382377472,
+      "archive": 1,
+      "filename": "ouster_scan/cloud_1583836609_382377472.pcd",
+      "compressed_bytes": 792442,
+      "uncompressed_bytes": 1904640,
+      "crc32": "1fea9eaf",
+      "local_header_offset": 713097015,
+      "fetch_end_inclusive_with_1024_margin": 713890480
+    },
+    {
+      "timestamp_ns": 1583836609482370560,
+      "archive": 2,
+      "filename": "ouster_scan/cloud_1583836609_482370560.pcd",
+      "compressed_bytes": 794853,
+      "uncompressed_bytes": 1904640,
+      "crc32": "19dc0770",
+      "local_header_offset": 579684213,
+      "fetch_end_inclusive_with_1024_margin": 580480089
+    },
+    {
+      "timestamp_ns": 1583836609582369280,
+      "archive": 10,
+      "filename": "ouster_scan/cloud_1583836609_582369280.pcd",
+      "compressed_bytes": 795420,
+      "uncompressed_bytes": 1904640,
+      "crc32": "00f24f7e",
+      "local_header_offset": 252501384,
+      "fetch_end_inclusive_with_1024_margin": 253297827
+    },
+    {
+      "timestamp_ns": 1583836609682353152,
+      "archive": 7,
+      "filename": "ouster_scan/cloud_1583836609_682353152.pcd",
+      "compressed_bytes": 797435,
+      "uncompressed_bytes": 1904640,
+      "crc32": "8206d6bf",
+      "local_header_offset": 1883910931,
+      "fetch_end_inclusive_with_1024_margin": 1884709389
+    },
+    {
+      "timestamp_ns": 1583836609782355200,
+      "archive": 9,
+      "filename": "ouster_scan/cloud_1583836609_782355200.pcd",
+      "compressed_bytes": 800058,
+      "uncompressed_bytes": 1904640,
+      "crc32": "11219824",
+      "local_header_offset": 1505773247,
+      "fetch_end_inclusive_with_1024_margin": 1506574328
+    },
+    {
+      "timestamp_ns": 1583836609882417152,
+      "archive": 5,
+      "filename": "ouster_scan/cloud_1583836609_882417152.pcd",
+      "compressed_bytes": 803115,
+      "uncompressed_bytes": 1904640,
+      "crc32": "ed71c55a",
+      "local_header_offset": 1768348363,
+      "fetch_end_inclusive_with_1024_margin": 1769152501
+    },
+    {
+      "timestamp_ns": 1583836609982460672,
+      "archive": 8,
+      "filename": "ouster_scan/cloud_1583836609_982460672.pcd",
+      "compressed_bytes": 806596,
+      "uncompressed_bytes": 1904640,
+      "crc32": "a25b7981",
+      "local_header_offset": 1085999504,
+      "fetch_end_inclusive_with_1024_margin": 1086807123
+    },
+    {
+      "timestamp_ns": 1583836610082494720,
+      "archive": 10,
+      "filename": "ouster_scan/cloud_1583836610_082494720.pcd",
+      "compressed_bytes": 809976,
+      "uncompressed_bytes": 1904640,
+      "crc32": "d0b82c61",
+      "local_header_offset": 519676726,
+      "fetch_end_inclusive_with_1024_margin": 520487725
+    },
+    {
+      "timestamp_ns": 1583836610182489344,
+      "archive": 2,
+      "filename": "ouster_scan/cloud_1583836610_182489344.pcd",
+      "compressed_bytes": 811006,
+      "uncompressed_bytes": 1904640,
+      "crc32": "3bfc2c55",
+      "local_header_offset": 1749326580,
+      "fetch_end_inclusive_with_1024_margin": 1750138609
+    },
+    {
+      "timestamp_ns": 1583836610282504704,
+      "archive": 2,
+      "filename": "ouster_scan/cloud_1583836610_282504704.pcd",
+      "compressed_bytes": 811375,
+      "uncompressed_bytes": 1904640,
+      "crc32": "9f2e76c2",
+      "local_header_offset": 1978063338,
+      "fetch_end_inclusive_with_1024_margin": 1978875736
+    },
+    {
+      "timestamp_ns": 1583836610382532096,
+      "archive": 2,
+      "filename": "ouster_scan/cloud_1583836610_382532096.pcd",
+      "compressed_bytes": 810819,
+      "uncompressed_bytes": 1904640,
+      "crc32": "26ca6c5f",
+      "local_header_offset": 232736672,
+      "fetch_end_inclusive_with_1024_margin": 233548514
+    },
+    {
+      "timestamp_ns": 1583836610482584320,
+      "archive": 2,
+      "filename": "ouster_scan/cloud_1583836610_482584320.pcd",
+      "compressed_bytes": 808178,
+      "uncompressed_bytes": 1904640,
+      "crc32": "aba8fca3",
+      "local_header_offset": 1870514786,
+      "fetch_end_inclusive_with_1024_margin": 1871323987
+    },
+    {
+      "timestamp_ns": 1583836610582651392,
+      "archive": 9,
+      "filename": "ouster_scan/cloud_1583836610_582651392.pcd",
+      "compressed_bytes": 806845,
+      "uncompressed_bytes": 1904640,
+      "crc32": "cc84527c",
+      "local_header_offset": 70087785,
+      "fetch_end_inclusive_with_1024_margin": 70895653
+    },
+    {
+      "timestamp_ns": 1583836610682729728,
+      "archive": 6,
+      "filename": "ouster_scan/cloud_1583836610_682729728.pcd",
+      "compressed_bytes": 803614,
+      "uncompressed_bytes": 1904640,
+      "crc32": "804c9e7b",
+      "local_header_offset": 2069479134,
+      "fetch_end_inclusive_with_1024_margin": 2070283771
+    },
+    {
+      "timestamp_ns": 1583836610782805248,
+      "archive": 9,
+      "filename": "ouster_scan/cloud_1583836610_782805248.pcd",
+      "compressed_bytes": 805662,
+      "uncompressed_bytes": 1904640,
+      "crc32": "69a93258",
+      "local_header_offset": 29662766,
+      "fetch_end_inclusive_with_1024_margin": 30469451
+    },
+    {
+      "timestamp_ns": 1583836610882822912,
+      "archive": 4,
+      "filename": "ouster_scan/cloud_1583836610_882822912.pcd",
+      "compressed_bytes": 804633,
+      "uncompressed_bytes": 1904640,
+      "crc32": "75aa9535",
+      "local_header_offset": 1921639043,
+      "fetch_end_inclusive_with_1024_margin": 1922444699
+    },
+    {
+      "timestamp_ns": 1583836610982823680,
+      "archive": 8,
+      "filename": "ouster_scan/cloud_1583836610_982823680.pcd",
+      "compressed_bytes": 800570,
+      "uncompressed_bytes": 1904640,
+      "crc32": "a4513f0a",
+      "local_header_offset": 1482108856,
+      "fetch_end_inclusive_with_1024_margin": 1482910449
+    },
+    {
+      "timestamp_ns": 1583836611082796544,
+      "archive": 7,
+      "filename": "ouster_scan/cloud_1583836611_082796544.pcd",
+      "compressed_bytes": 798081,
+      "uncompressed_bytes": 1904640,
+      "crc32": "fcf76530",
+      "local_header_offset": 1130844524,
+      "fetch_end_inclusive_with_1024_margin": 1131643628
+    },
+    {
+      "timestamp_ns": 1583836611182745344,
+      "archive": 8,
+      "filename": "ouster_scan/cloud_1583836611_182745344.pcd",
+      "compressed_bytes": 795809,
+      "uncompressed_bytes": 1904640,
+      "crc32": "90254d8f",
+      "local_header_offset": 1038352928,
+      "fetch_end_inclusive_with_1024_margin": 1039149760
+    },
+    {
+      "timestamp_ns": 1583836611282636800,
+      "archive": 7,
+      "filename": "ouster_scan/cloud_1583836611_282636800.pcd",
+      "compressed_bytes": 798294,
+      "uncompressed_bytes": 1904640,
+      "crc32": "8ea41789",
+      "local_header_offset": 706425623,
+      "fetch_end_inclusive_with_1024_margin": 707224940
+    },
+    {
+      "timestamp_ns": 1583836611382659584,
+      "archive": 2,
+      "filename": "ouster_scan/cloud_1583836611_382659584.pcd",
+      "compressed_bytes": 799115,
+      "uncompressed_bytes": 1904640,
+      "crc32": "5e80aaa2",
+      "local_header_offset": 685362923,
+      "fetch_end_inclusive_with_1024_margin": 686163061
+    },
+    {
+      "timestamp_ns": 1583836611482875904,
+      "archive": 5,
+      "filename": "ouster_scan/cloud_1583836611_482875904.pcd",
+      "compressed_bytes": 797294,
+      "uncompressed_bytes": 1904640,
+      "crc32": "73170c8f",
+      "local_header_offset": 984188066,
+      "fetch_end_inclusive_with_1024_margin": 984986383
+    },
+    {
+      "timestamp_ns": 1583836611582912512,
+      "archive": 2,
+      "filename": "ouster_scan/cloud_1583836611_582912512.pcd",
+      "compressed_bytes": 797604,
+      "uncompressed_bytes": 1904640,
+      "crc32": "66e5770d",
+      "local_header_offset": 218181831,
+      "fetch_end_inclusive_with_1024_margin": 218980458
+    },
+    {
+      "timestamp_ns": 1583836611682851584,
+      "archive": 7,
+      "filename": "ouster_scan/cloud_1583836611_682851584.pcd",
+      "compressed_bytes": 800141,
+      "uncompressed_bytes": 1904640,
+      "crc32": "ed84d1e7",
+      "local_header_offset": 384338486,
+      "fetch_end_inclusive_with_1024_margin": 385139650
+    },
+    {
+      "timestamp_ns": 1583836611782630912,
+      "archive": 9,
+      "filename": "ouster_scan/cloud_1583836611_782630912.pcd",
+      "compressed_bytes": 801259,
+      "uncompressed_bytes": 1904640,
+      "crc32": "66b576fc",
+      "local_header_offset": 814764565,
+      "fetch_end_inclusive_with_1024_margin": 815566847
+    },
+    {
+      "timestamp_ns": 1583836611882543104,
+      "archive": 4,
+      "filename": "ouster_scan/cloud_1583836611_882543104.pcd",
+      "compressed_bytes": 801170,
+      "uncompressed_bytes": 1904640,
+      "crc32": "3aad9db6",
+      "local_header_offset": 894189925,
+      "fetch_end_inclusive_with_1024_margin": 894992118
+    },
+    {
+      "timestamp_ns": 1583836611982387456,
+      "archive": 7,
+      "filename": "ouster_scan/cloud_1583836611_982387456.pcd",
+      "compressed_bytes": 803046,
+      "uncompressed_bytes": 1904640,
+      "crc32": "0c027436",
+      "local_header_offset": 1155222941,
+      "fetch_end_inclusive_with_1024_margin": 1156027010
+    },
+    {
+      "timestamp_ns": 1583836612082368000,
+      "archive": 1,
+      "filename": "ouster_scan/cloud_1583836612_082368000.pcd",
+      "compressed_bytes": 803386,
+      "uncompressed_bytes": 1904640,
+      "crc32": "b18515fb",
+      "local_header_offset": 216904686,
+      "fetch_end_inclusive_with_1024_margin": 217709095
+    },
+    {
+      "timestamp_ns": 1583836612182412544,
+      "archive": 3,
+      "filename": "ouster_scan/cloud_1583836612_182412544.pcd",
+      "compressed_bytes": 805467,
+      "uncompressed_bytes": 1904640,
+      "crc32": "bb441df3",
+      "local_header_offset": 1418232450,
+      "fetch_end_inclusive_with_1024_margin": 1419038940
+    },
+    {
+      "timestamp_ns": 1583836612282454016,
+      "archive": 1,
+      "filename": "ouster_scan/cloud_1583836612_282454016.pcd",
+      "compressed_bytes": 806490,
+      "uncompressed_bytes": 1904640,
+      "crc32": "e8462aa0",
+      "local_header_offset": 1217019634,
+      "fetch_end_inclusive_with_1024_margin": 1217827147
+    },
+    {
+      "timestamp_ns": 1583836612382433024,
+      "archive": 8,
+      "filename": "ouster_scan/cloud_1583836612_382433024.pcd",
+      "compressed_bytes": 808690,
+      "uncompressed_bytes": 1904640,
+      "crc32": "0aa6864a",
+      "local_header_offset": 1085190675,
+      "fetch_end_inclusive_with_1024_margin": 1086000388
+    },
+    {
+      "timestamp_ns": 1583836612482589184,
+      "archive": 4,
+      "filename": "ouster_scan/cloud_1583836612_482589184.pcd",
+      "compressed_bytes": 809771,
+      "uncompressed_bytes": 1904640,
+      "crc32": "081d190f",
+      "local_header_offset": 838489275,
+      "fetch_end_inclusive_with_1024_margin": 839300069
+    },
+    {
+      "timestamp_ns": 1583836612582692096,
+      "archive": 5,
+      "filename": "ouster_scan/cloud_1583836612_582692096.pcd",
+      "compressed_bytes": 815868,
+      "uncompressed_bytes": 1904640,
+      "crc32": "46ed4994",
+      "local_header_offset": 1063120255,
+      "fetch_end_inclusive_with_1024_margin": 1063937146
+    },
+    {
+      "timestamp_ns": 1583836612682904576,
+      "archive": 6,
+      "filename": "ouster_scan/cloud_1583836612_682904576.pcd",
+      "compressed_bytes": 826026,
+      "uncompressed_bytes": 1904640,
+      "crc32": "e304d270",
+      "local_header_offset": 2046824889,
+      "fetch_end_inclusive_with_1024_margin": 2047651938
+    },
+    {
+      "timestamp_ns": 1583836612783055104,
+      "archive": 6,
+      "filename": "ouster_scan/cloud_1583836612_783055104.pcd",
+      "compressed_bytes": 831031,
+      "uncompressed_bytes": 1904640,
+      "crc32": "c71f24fc",
+      "local_header_offset": 77834359,
+      "fetch_end_inclusive_with_1024_margin": 78666413
+    },
+    {
+      "timestamp_ns": 1583836612883035904,
+      "archive": 1,
+      "filename": "ouster_scan/cloud_1583836612_883035904.pcd",
+      "compressed_bytes": 838433,
+      "uncompressed_bytes": 1904640,
+      "crc32": "89df4d01",
+      "local_header_offset": 853736009,
+      "fetch_end_inclusive_with_1024_margin": 854575465
+    },
+    {
+      "timestamp_ns": 1583836612983004160,
+      "archive": 8,
+      "filename": "ouster_scan/cloud_1583836612_983004160.pcd",
+      "compressed_bytes": 851035,
+      "uncompressed_bytes": 1904640,
+      "crc32": "23619de3",
+      "local_header_offset": 194676859,
+      "fetch_end_inclusive_with_1024_margin": 195528917
+    },
+    {
+      "timestamp_ns": 1583836613082726400,
+      "archive": 3,
+      "filename": "ouster_scan/cloud_1583836613_082726400.pcd",
+      "compressed_bytes": 869995,
+      "uncompressed_bytes": 1904640,
+      "crc32": "7dc2f06e",
+      "local_header_offset": 1927956022,
+      "fetch_end_inclusive_with_1024_margin": 1928827040
+    },
+    {
+      "timestamp_ns": 1583836613182567936,
+      "archive": 10,
+      "filename": "ouster_scan/cloud_1583836613_182567936.pcd",
+      "compressed_bytes": 883225,
+      "uncompressed_bytes": 1904640,
+      "crc32": "4aaf883e",
+      "local_header_offset": 191090447,
+      "fetch_end_inclusive_with_1024_margin": 191974695
+    },
+    {
+      "timestamp_ns": 1583836613282484992,
+      "archive": 5,
+      "filename": "ouster_scan/cloud_1583836613_282484992.pcd",
+      "compressed_bytes": 898295,
+      "uncompressed_bytes": 1904640,
+      "crc32": "49428047",
+      "local_header_offset": 1493918822,
+      "fetch_end_inclusive_with_1024_margin": 1494818140
+    },
+    {
+      "timestamp_ns": 1583836613382327808,
+      "archive": 2,
+      "filename": "ouster_scan/cloud_1583836613_382327808.pcd",
+      "compressed_bytes": 925395,
+      "uncompressed_bytes": 1904640,
+      "crc32": "9ff95616",
+      "local_header_offset": 1902439060,
+      "fetch_end_inclusive_with_1024_margin": 1903365478
+    },
+    {
+      "timestamp_ns": 1583836613482273024,
+      "archive": 9,
+      "filename": "ouster_scan/cloud_1583836613_482273024.pcd",
+      "compressed_bytes": 940333,
+      "uncompressed_bytes": 1904640,
+      "crc32": "68aa8827",
+      "local_header_offset": 1542490557,
+      "fetch_end_inclusive_with_1024_margin": 1543431913
+    },
+    {
+      "timestamp_ns": 1583836613582252800,
+      "archive": 3,
+      "filename": "ouster_scan/cloud_1583836613_582252800.pcd",
+      "compressed_bytes": 966926,
+      "uncompressed_bytes": 1904640,
+      "crc32": "f351fbc9",
+      "local_header_offset": 131920502,
+      "fetch_end_inclusive_with_1024_margin": 132888451
+    },
+    {
+      "timestamp_ns": 1583836613682338048,
+      "archive": 7,
+      "filename": "ouster_scan/cloud_1583836613_682338048.pcd",
+      "compressed_bytes": 986450,
+      "uncompressed_bytes": 1904640,
+      "crc32": "347b1d18",
+      "local_header_offset": 1416618875,
+      "fetch_end_inclusive_with_1024_margin": 1417606348
+    },
+    {
+      "timestamp_ns": 1583836613782493184,
+      "archive": 1,
+      "filename": "ouster_scan/cloud_1583836613_782493184.pcd",
+      "compressed_bytes": 998563,
+      "uncompressed_bytes": 1904640,
+      "crc32": "951c48f3",
+      "local_header_offset": 253697444,
+      "fetch_end_inclusive_with_1024_margin": 254697030
+    },
+    {
+      "timestamp_ns": 1583836613882533376,
+      "archive": 7,
+      "filename": "ouster_scan/cloud_1583836613_882533376.pcd",
+      "compressed_bytes": 1013876,
+      "uncompressed_bytes": 1904640,
+      "crc32": "7f6ddf73",
+      "local_header_offset": 1848240467,
+      "fetch_end_inclusive_with_1024_margin": 1849255366
+    },
+    {
+      "timestamp_ns": 1583836613982753280,
+      "archive": 1,
+      "filename": "ouster_scan/cloud_1583836613_982753280.pcd",
+      "compressed_bytes": 1025700,
+      "uncompressed_bytes": 1904640,
+      "crc32": "81fa000b",
+      "local_header_offset": 1652163071,
+      "fetch_end_inclusive_with_1024_margin": 1653189794
+    },
+    {
+      "timestamp_ns": 1583836614082887168,
+      "archive": 4,
+      "filename": "ouster_scan/cloud_1583836614_082887168.pcd",
+      "compressed_bytes": 1039359,
+      "uncompressed_bytes": 1904640,
+      "crc32": "0b7e9bdd",
+      "local_header_offset": 1052950176,
+      "fetch_end_inclusive_with_1024_margin": 1053990558
+    }
+  ],
+  "estimated_member_bytes_with_margin": 84364300
+}
