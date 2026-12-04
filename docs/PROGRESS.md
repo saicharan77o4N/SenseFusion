@@ -190,3 +190,7 @@ All 634 regression tests, 14 demonstration checks and 23 controlled navigation c
 Navigation accuracy remains a P1 concern: first-segment position RMSE was 6.588 m and orientation was unavailable on 329 ticks. Revisit before final navigation visualization. Payload optimization remains scheduled for Step 42.
 
 Next: Step 38 dashboard foundation.
+
+Step 38 established the local Python dashboard and verified 646 regression tests. The classic console passed manual browser checks for start, pause, resume and stop. [Dashboard foundation](DASHBOARD_FOUNDATION_38.md)
+
+Step 38.3 adds the React and TypeScript console, same-origin production assets, validated playback envelopes and one serialized command queue. The query-string homepage now resolves correctly, and the original console is accessible at `/classic`. Six frontend tests, the TypeScript check, the production build and all 648 Python tests passed. Dependency and whitespace checks passed. A real demo HTTP smoke passed; interactive React verification remains pending. [React dashboard verification](REACT_DASHBOARD_38_3.md)

@@ -32,6 +32,8 @@ data/**/*
 outputs/
 logs/
 *.db
+/dashboard/frontend/node_modules/
+/dashboard/frontend/dist/
 
 # PowerShell generated cache
 /Microsoft/Windows/PowerShell/

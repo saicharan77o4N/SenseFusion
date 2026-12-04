@@ -3,6 +3,9 @@ import json
 import threading
 import unittest
 from dataclasses import replace
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 from dashboard.service import DashboardService, MISSIONS
 from dashboard.server import DashboardHTTPServer
 from src.runtime import MissionDefinition, MissionMode, MissionRuntime, PlaybackController
@@ -109,6 +112,31 @@ class HTTPTests(unittest.TestCase):
         status,body=self.request('GET','/api/missions');self.assertEqual(status,200);self.assertEqual(len(json.loads(body)['missions']),4)
         self.assertEqual(self.request('GET','/')[0],200)
         self.assertEqual(self.request('GET','/../config/missions/fire_scene_01.json')[0],404)
+
+    def test_query_urls_and_classic_without_a_build(self):
+        with TemporaryDirectory() as directory, patch('dashboard.server.FRONTEND', Path(directory).resolve()):
+            home = self.request('GET', '/?utm_source=chatgpt.com')
+            self.assertEqual(home[0], 200)
+            self.assertEqual(home, self.request('GET', '/classic?v=1'))
+            self.assertEqual(self.request('GET', '/app.js?v=1')[0], 200)
+            self.assertEqual(self.request('GET', '/api/status?probe=1')[0], 200)
+
+    def test_built_assets_and_traversal(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            (root/'index.html').write_bytes(b'<main>React</main>')
+            (root/'assets').mkdir()
+            (root/'assets'/'index-123.js').write_bytes(b'// bundle')
+            with patch('dashboard.server.FRONTEND', root):
+                self.assertEqual(self.request('GET', '/?campaign=demo'), (200, b'<main>React</main>'))
+                self.assertEqual(self.request('GET', '/assets/index-123.js?x=1'), (200, b'// bundle'))
+                self.assertEqual(self.request('GET', '/classic')[0], 200)
+                for path in ('/assets/../index.html', '/assets/%2e%2e/index.html',
+                             '/assets/..%5cindex-123.js', '/assets/index-123.js.map',
+                             '/frontend/package-lock.json'):
+                    with self.subTest(path=path):
+                        self.assertEqual(self.request('GET', path+'?x=1')[0], 404)
+                self.assertEqual(self.request('GET', '/?x=1', headers={'Host':'evil.example'})[0], 403)
 
     def test_cross_origin_and_host_blocked(self):
         self.assertEqual(self.request('GET','/',headers={'Host':'evil.example'})[0],403)

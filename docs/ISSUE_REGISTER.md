@@ -532,3 +532,9 @@ SIM-03 remains open: the controlled full replay produced localized person events
 | RUNTIME-03 | P1 | Open — elevated | Maximum assessment payload 1,311,451 bytes. Optimize during Step 42. |
 
 All 634 regression tests, 14 integrated demonstration checks and 23 controlled route checks passed. These do not establish navigation or target-position accuracy. No independent hazard volumes or volumetric clearance evidence were supplied.
+
+### Step 38.3 dashboard follow-up
+
+- The query-string static routing regression is fixed for both console entry points. Tests verify same-origin controls and reject traversal and unexpected asset paths.
+- `TRAJ-06` remains open for spatial route rendering. The React console invalidates assessment metadata when the published mission, clock, timestamp or revision changes. Route overlays and their revalidation are pending.
+- `RUNTIME-03` and `EVAL-02` retain the Step 42 payload and latency work. The typed client uses the existing full response envelopes, and the server remains single-owner. Verify sustained rendering and operator responsiveness during browser replay. [React dashboard verification](REACT_DASHBOARD_38_3.md)

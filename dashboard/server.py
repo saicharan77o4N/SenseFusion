@@ -3,12 +3,34 @@ import argparse
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
 from pathlib import Path
+import re
 from .service import DashboardService
 
 STATIC = Path(__file__).resolve().parent/'static'
-FILES = {'/': ('index.html','text/html; charset=utf-8'),
+FRONTEND = Path(__file__).resolve().parent/'frontend'/'dist'
+HTML = 'text/html; charset=utf-8'
+FILES = {'/': ('index.html',HTML), '/classic': ('index.html',HTML),
          '/style.css': ('style.css','text/css; charset=utf-8'),
          '/app.js': ('app.js','text/javascript; charset=utf-8')}
+BUILT_ASSET = re.compile(r'/assets/([A-Za-z0-9_-]+-[A-Za-z0-9_-]+\.(js|css))')
+ASSET_MIME = {'js': 'text/javascript; charset=utf-8', 'css': 'text/css; charset=utf-8'}
+
+
+def static_file(path):
+    if path == '/' and (FRONTEND/'index.html').is_file():
+        index = (FRONTEND/'index.html').resolve()
+        if index.parent == FRONTEND:
+            return index, HTML
+    if path in FILES:
+        name, mime = FILES[path]
+        return STATIC/name, mime
+    match = BUILT_ASSET.fullmatch(path)
+    if match:
+        assets = FRONTEND/'assets'
+        asset = (assets/match[1]).resolve()
+        if asset.parent == assets and asset.is_file():
+            return asset, ASSET_MIME[match[2]]
+    return None
 
 
 class DashboardHTTPServer(HTTPServer):
@@ -58,12 +80,14 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if not self._host(): return
-        if self.path in FILES:
-            name,mime=FILES[self.path]
-            self._send(200,(STATIC/name).read_bytes(),mime)
-        elif self.path == '/api/missions':
+        path = self.path.partition('?')[0]
+        static = static_file(path)
+        if static is not None:
+            file, mime = static
+            self._send(200,file.read_bytes(),mime)
+        elif path == '/api/missions':
             self._json(200,{'missions':self.server.service.catalog()})
-        elif self.path == '/api/status':
+        elif path == '/api/status':
             self._json(200,self.server.service.status())
         else:
             self._error(404,'Unknown endpoint')

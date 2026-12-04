@@ -183,3 +183,7 @@ SimulatedSensors -> SimulatedPerception and SimulatedNavigation -> SimulatedResc
 ### Integrated synthetic runtime (Step 37C.5)
 
 `create_simulated_runtime()` attaches a fresh `SimulatedMissionSource` to the existing cooperative lifecycle and playback controller. The sampler owns the truth clock and publishes only due-time measurements to `SimulatedRescueIntegration`. Every intermediate poll is consumed, with publication at exact LiDAR decisions. The source exposes JSON-compatible proxy perception, navigation, fusion and rescue events; separate assessments contain current route impact and bounded ray display samples. Restart creates a fresh mission clock and source state. No raw truth, independent hazard extent or coverage is supplied to the decision pipeline. See [SIMULATED_RUNTIME_37C5.md](SIMULATED_RUNTIME_37C5.md).
+
+## Local mission dashboard
+
+The loopback HTTP server owns one playback controller and serves the compiled React console alongside the classic fallback. A typed browser client validates catalog, playback and assessment metadata before rendering. A single session serializes requests across React remounts, uses published pacing delays, and gives queued operator controls priority over automatic assessments. Failed mutations are reconciled with read-only status. The client displays current assessment metadata only while the published mission, clock, timestamp and assessment revision match. Sensor and spatial panels remain reserved. [React dashboard contract](REACT_DASHBOARD_38_3.md)
