@@ -1,0 +1,121 @@
+import http.client
+import json
+import threading
+import unittest
+from dataclasses import replace
+from dashboard.service import DashboardService, MISSIONS
+from dashboard.server import DashboardHTTPServer
+from src.runtime import MissionDefinition, MissionMode, MissionRuntime, PlaybackController
+from tests.test_mission_runtime import FixtureSource
+
+EPOCH = 1_583_836_591_182_590_977
+
+
+class ServiceTests(unittest.TestCase):
+    def setUp(self):
+        self.sources=[]
+        def player(key):
+            def source(identity):
+                s=FixtureSource(identity,times=(EPOCH,EPOCH+100_000_000));self.sources.append(s);return s
+            return PlaybackController(MissionRuntime(MissionDefinition(key, MissionMode.SYNTHETIC),source),speed=None)
+        self.service=DashboardService(player)
+        self.addCleanup(self.service.close)
+
+    def run_action(self,action,**params):
+        return self.service.execute(dict(action=action,**params))
+
+    def start(self,**kwargs):
+        return self.run_action('start',mission='demo',**kwargs)
+
+    def test_catalog_and_idle(self):
+        self.assertEqual({m['id'] for m in self.service.catalog()},set(MISSIONS))
+        self.assertIsNone(self.service.status()['playback'])
+        self.assertRaises(RuntimeError,self.run_action,'poll')
+
+    def test_pause_step_resume_stop(self):
+        self.start(paused=True)
+        first=self.run_action('step')['playback']['runtime']
+        self.assertEqual(first['last_timestamp_ns'],str(EPOCH))
+        self.assertEqual(first['state'],'paused')
+        self.run_action('resume')
+        second=self.run_action('poll')['playback']['runtime']
+        self.assertEqual(second['last_timestamp_ns'],str(EPOCH+100_000_000))
+        self.run_action('pause'); self.run_action('stop')
+        self.assertEqual(self.sources[0].closed,1)
+        self.assertIsNone(self.service.status()['playback']['runtime']['current'])
+
+    def test_restart_and_switch(self):
+        old=self.start()['playback']['runtime']['mission']['clock_id']
+        self.assertRaises(RuntimeError,self.run_action,'start',mission='fire')
+        new=self.run_action('restart')['playback']['runtime']['mission']['clock_id']
+        self.assertNotEqual(old,new); self.assertEqual(self.sources[0].closed,1)
+        self.run_action('stop')
+        self.assertEqual(self.run_action('start',mission='fire')['selected'],'fire')
+
+    def test_assessment_current_not_cached(self):
+        self.start(paused=True);self.run_action('step')
+        a=self.run_action('assess',force=True)['assessment']
+        self.assertEqual(a['timestamp_ns'],str(EPOCH))
+        self.assertNotIn('assessment',self.service.status())
+        self.assertIsNone(self.run_action('step')['assessment'])
+        self.assertIsNone(self.run_action('stop')['assessment'])
+
+    def test_stale_report_rejected(self):
+        self.start(paused=True);self.run_action('step')
+        p=self.service.player; real=p.assess
+        def bad(**kw):
+            report=real(**kw); report['timestamp_ns']-=1;return report
+        p.assess=bad
+        self.assertRaises(ValueError,self.run_action,'assess',force=True)
+
+    def test_invalid_commands_do_not_open_source(self):
+        for cmd in ([],{'action':[]},{'action':'start','mission':'../secret'},
+                    {'action':'start','mission':'demo','paused':'true'},
+                    {'action':'start','mission':'demo','path':'secret'}, {'action':'shell'}):
+            with self.subTest(cmd=cmd): self.assertRaises(ValueError,self.service.execute,cmd)
+        self.assertFalse(self.sources)
+
+    def test_cleanup_uncertainty_blocks_switch(self):
+        self.start();self.sources[0].close_error=OSError('fixture')
+        self.run_action('stop')
+        self.assertRaises(RuntimeError,self.run_action,'start',mission='fire')
+        self.assertEqual(len(self.sources),1)
+
+    def test_speed_validation(self):
+        self.start();self.assertRaises(ValueError,self.run_action,'set_speed',speed=3)
+        self.assertEqual(self.run_action('set_speed',speed=2)['playback']['requested_speed'],2)
+        self.assertRaises(ValueError,self.run_action,'set_speed')
+
+    def test_eof_clears_current(self):
+        self.start();self.run_action('poll');self.run_action('poll')
+        end=self.run_action('poll')['playback']['runtime']
+        self.assertEqual(end['state'],'completed');self.assertIsNone(end['current'])
+        self.assertEqual(self.sources[0].closed,1)
+
+
+class HTTPTests(unittest.TestCase):
+    def setUp(self):
+        self.server=DashboardHTTPServer(0,DashboardService())
+        self.thread=threading.Thread(target=self.server.serve_forever,kwargs={'poll_interval':.01},daemon=True);self.thread.start()
+        self.addCleanup(self.server.server_close);self.addCleanup(self.thread.join,2);self.addCleanup(self.server.shutdown)
+
+    def request(self,method,path,body=None,headers=None):
+        c=http.client.HTTPConnection('127.0.0.1',self.server.server_port,timeout=2)
+        try:
+            c.request(method,path,body,headers or {});r=c.getresponse();return r.status,r.read()
+        finally:c.close()
+
+    def test_catalog_static_and_unknown(self):
+        status,body=self.request('GET','/api/missions');self.assertEqual(status,200);self.assertEqual(len(json.loads(body)['missions']),4)
+        self.assertEqual(self.request('GET','/')[0],200)
+        self.assertEqual(self.request('GET','/../config/missions/fire_scene_01.json')[0],404)
+
+    def test_cross_origin_and_host_blocked(self):
+        self.assertEqual(self.request('GET','/',headers={'Host':'evil.example'})[0],403)
+        self.assertEqual(self.request('POST','/api/command','{}',{'Content-Type':'application/json'})[0],403)
+
+    def test_command_validation(self):
+        h={'Content-Type':'application/json','Origin':'http://'+self.server.authority,'X-SenseFusion-Command':'1'}
+        self.assertEqual(self.request('POST','/api/command','{"action":"unknown"}',h)[0],400)
+        self.assertEqual(self.request('POST','/api/command','{"action":"poll"}',h)[0],409)
+        self.assertEqual(self.request('POST','/api/command','x'*4097,h)[0],413)
