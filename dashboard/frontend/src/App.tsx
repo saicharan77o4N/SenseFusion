@@ -7,6 +7,8 @@ import {
 import { active, duration } from './api.ts';
 import type { Speed } from './api.ts';
 import { playbackSession as session } from './playback.ts';
+import { CameraPanel } from './CameraPanel';
+import { NativeVideoPair } from './NativeVideoPair';
 
 function Panel({ id, title, icon, action, children }: {
   id: string; title: string; icon: ReactNode; action?: ReactNode; children: ReactNode;
@@ -45,7 +47,7 @@ export default function App() {
   const connected = view.connection === 'online';
   const selection = (isActive ? view.selected : preferred ?? view.selected) ?? view.missions[0]?.id ?? '';
   const source = view.missions.find(mission => mission.id === selection);
-  const automatic = view.pending === 'poll' || view.pending === 'assess';
+  const automatic = view.pending === 'poll' || view.pending === 'assess' || view.pending === 'refresh_cameras';
   const blocked = !connected || Boolean(view.pending && (!automatic || view.queued));
   const canOpen = !blocked && !r?.cleanup_uncertain;
   const canAssess = !blocked && !!r?.hasCurrent && !r?.pending_return_control;
@@ -80,7 +82,7 @@ export default function App() {
         <Metric label="Achieved playback">{p?.achieved_speed == null ? '—' : `${p.achieved_speed.toFixed(2)}×`}</Metric>
       </dl>
       <div className="notice" role="status">
-        {view.message || (view.queued ? 'Operator command queued.' : view.pending && view.pending !== 'poll' && view.pending !== 'assess' ? 'Processing operator request…' : '')}
+        {view.message || (view.queued ? 'Operator command queued.' : view.pending && !automatic ? 'Processing operator request…' : '')}
         {view.suspended && running && connected && !view.pending &&
           <button onClick={() => session.continuePolling()}>Continue polling</button>}
         {view.connection === 'offline' && <button onClick={() => session.send({ action: 'connect' })}>Reconnect</button>}
@@ -125,6 +127,25 @@ export default function App() {
             <div><dt>Playback lag</dt><dd>{duration(p?.last_release_lag_ns)}</dd></div>
           </dl>
         </Panel>
+        <div aria-label="Recorded footage">
+          {source?.mode === 'recorded_perception' && <div className="camera-mode">
+            <label htmlFor="camera-mode">Footage mode</label>
+            <select id="camera-mode" value={view.evidenceVideo ? 'evidence' : 'raw'}
+              disabled={blocked}
+              onChange={event => session.setEvidenceVideo(event.target.value === 'evidence')}>
+              <option value="raw">Native raw preview</option>
+              <option value="evidence">Synchronized evidence (JPEG)</option>
+            </select>
+          </div>}
+          {p && isActive && view.selected === 'fire' && connected && !view.evidenceVideo &&
+            r?.recording_alignment && r.mission
+            ? <NativeVideoPair key={r.mission.clock_id} playback={p} suspended={view.suspended} />
+            : <div className="camera-grid">
+                <CameraPanel name="rgb" cameras={view.evidenceVideo ? view.cameras : null} recorded={view.selected === 'fire'} />
+                <CameraPanel name="thermal" cameras={view.evidenceVideo ? view.cameras : null} recorded={view.selected === 'fire'} />
+              </div>}
+        </div>
+      </div>
         <Panel id="spatial" title="Mission map" icon={<Map />} action={<span className="tag">Planned</span>}>
           <div className="map-placeholder">
             <span><Crosshair aria-hidden="true" /></span>
@@ -132,12 +153,11 @@ export default function App() {
             <p>Reserved for frame-aware localization, routes and spatial evidence.</p>
           </div>
           <div className="assessment">
-            <div><h3><Layers3 aria-hidden="true" /> Current assessment</h3>
+            <div><h3><Layers3 aria-hidden="true" /> Current processed assessment</h3>
               <p>{view.assessment ? `Report verified at ${duration(r?.elapsed_ns)} mission elapsed.` : 'No current report.'}</p></div>
             <button disabled={!canAssess} onClick={() => session.send({ action: 'assess', force: true })}>Assess current tick</button>
           </div>
         </Panel>
-      </div>
       <div className="evidence" aria-label="Planned evidence views">
         {reserved.map(({ id, title, icon, description }) =>
           <Panel key={id} id={id} title={title} icon={icon} action={<span className="tag">Planned</span>}>

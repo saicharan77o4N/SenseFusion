@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { setImmediate } from 'node:timers/promises';
 import test from 'node:test';
-import { currentAssessment, duration, parseSnapshot, pollDelay, RejectedCommand } from '../src/api.ts';
+import { cameraUrl, currentAssessment, duration, parseSnapshot, pollDelay, RejectedCommand } from '../src/api.ts';
 import type { Command, Snapshot, State } from '../src/api.ts';
 import { PlaybackSession } from '../src/playback.ts';
 
@@ -26,6 +26,103 @@ function report() {
     assessment_status: 'current_tick_only', data: {} };
 }
 
+const FRAME_TOKEN = '12'.repeat(16);
+
+function cameraWire(status = 'current', state: State = 'paused') {
+  const video = wire(state, EPOCH);
+  return { ...video, selected: 'fire', cameras: {
+    ...CLOCK, decision_timestamp_ns: EPOCH, refresh_after_ns: null as string | null, feeds: {
+      rgb: { status, frame: { token: ['current', 'cached'].includes(status) ? FRAME_TOKEN : null,
+        sensor_id: 'rgb', source_timestamp_ns: '100000001', source_timestamp_seconds: .100000001,
+        aligned_timestamp_ns: EPOCH, content_revision: '', frame_index: 3, original_width: 1920,
+        original_height: 1080, display_width: 640, display_height: 360 } },
+      thermal: { status: 'unavailable', frame: null },
+    },
+  } };
+}
+
+test('camera JPEG URLs require validated current or cached footage from the published decision', () => {
+  for (const status of ['current', 'cached', 'stale', 'blackout', 'unavailable']) {
+    const snapshot = parseSnapshot(cameraWire(status));
+    assert.equal(snapshot.cameras?.feeds.rgb.status, status);
+    assert.equal(snapshot.cameras?.feeds.rgb.frame?.source_timestamp_ns, '100000001');
+    assert.equal(cameraUrl('rgb', snapshot.cameras?.feeds.rgb ?? null),
+      ['current', 'cached'].includes(status) ? `/api/camera/rgb?frame=${FRAME_TOKEN}` : null);
+    assert.equal(cameraUrl('thermal', snapshot.cameras?.feeds.thermal ?? null), null);
+  }
+  for (const fields of [{ clock_id: 'old-run' }, { mission_id: 'other' },
+    { decision_timestamp_ns: String(BigInt(EPOCH) + 1n) }]) {
+    const video = cameraWire();
+    assert.equal(parseSnapshot({ ...video, cameras: { ...video.cameras, ...fields } }).cameras, null);
+  }
+  assert.equal(parseSnapshot({ ...cameraWire(), selected: 'navigation' }).cameras, null);
+  assert.equal(parseSnapshot(cameraWire('current', 'stopped')).cameras, null);
+});
+
+test('bad or future frame metadata fails validation and transport loss clears footage', async () => {
+  const video = cameraWire();
+  video.cameras.feeds.rgb.frame.aligned_timestamp_ns = String(BigInt(EPOCH) + 1n);
+  assert.throws(() => parseSnapshot(video), /eligibility/);
+  video.cameras.feeds.rgb.frame.token = '../../other.jpg';
+  assert.throws(() => parseSnapshot(video), /camera token/);
+  const { session } = fixture(async ({ action }) => {
+    if (action === 'start') return parseSnapshot(cameraWire());
+    throw new Error('lost reply');
+  });
+  const close = session.subscribe(() => {});
+  await setImmediate();
+  session.send({ action: 'start', mission: 'fire', paused: true });
+  await setImmediate();
+  assert.ok(session.snapshot().cameras);
+  session.send({ action: 'step' });
+  await setImmediate();
+  assert.equal(session.snapshot().cameras, null);
+  close();
+});
+
+test('a paused presentation refresh uses read-only status without advancing the decision', async () => {
+  let reads = 0;
+  const commands: string[] = [];
+  const { session, pending, fire } = fixture(async ({ action }) => {
+    commands.push(action);
+    const reply = cameraWire('cached');
+    reply.cameras.refresh_after_ns = '190000001';
+    return parseSnapshot(reply);
+  }, async () => ++reads === 1 ? IDLE : parseSnapshot(cameraWire()));
+  const close = session.subscribe(() => {});
+  await setImmediate();
+  session.send({ action: 'step' });
+  await setImmediate();
+  assert.equal([...pending.values()][0].ms, 191);
+  fire();
+  await setImmediate();
+  assert.deepEqual(commands, ['step']);
+  assert.equal(reads, 2);
+  assert.equal(session.snapshot().cameras?.feeds.rgb.status, 'current');
+  assert.equal(session.snapshot().playback?.runtime.last_timestamp_ns, EPOCH);
+  assert.equal(pending.size, 0);
+  close();
+});
+
+test('native preview leaves JPEG encoding opt-out through startup and playback', async () => {
+  const requests: (boolean | undefined)[] = [];
+  const session = new PlaybackSession({
+    catalog: async () => [],
+    status: async (jpeg) => { requests.push(jpeg); return IDLE; },
+    command: async (_command, jpeg) => {
+      requests.push(jpeg);
+      return parseSnapshot(cameraWire());
+    },
+  });
+  const close = session.subscribe(() => {});
+  await setImmediate();
+  session.send({ action: 'start', mission: 'fire', paused: true });
+  await setImmediate();
+  assert.deepEqual(requests, [false, false]);
+  assert.equal(session.snapshot().cameras, null);
+  close();
+});
+
 function fixture(command: (command: Command) => Promise<Snapshot>, status = async () => IDLE) {
   let id = 0;
   const pending = new Map<number, { callback: () => void; ms: number }>();
@@ -34,6 +131,7 @@ function fixture(command: (command: Command) => Promise<Snapshot>, status = asyn
     clear(timer: number) { pending.delete(timer); },
   };
   const session = new PlaybackSession({ catalog: async () => [], status, command }, timers);
+  session.setEvidenceVideo(true);
   return {
     session, pending,
     fire() {

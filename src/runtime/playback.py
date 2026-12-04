@@ -57,6 +57,7 @@ class PlaybackController:
 
     def _reset(self):
         self._staged = None
+        self._visible_video = self._staged_video = ()
         self._wall_anchor = self._source_anchor = self._release_wall = None
         self._assessment_key = None
         self._assessment_invalidated = False
@@ -127,6 +128,7 @@ class PlaybackController:
             for field in ("last_timestamp_ns", "elapsed_ns", "processed_ticks"):
                 snapshot[field] = self._visible[field]
         self._staged = None
+        self._visible_video = self._staged_video = ()
         self._visible = snapshot
 
     def _open(self, operation, action, paused):
@@ -200,11 +202,13 @@ class PlaybackController:
                 self._terminal(snapshot)
                 return
             self._staged = snapshot
+            self._staged_video = self._runtime.video_frames()
         now = self._now()
         deadline = self._deadline()
         if not step and deadline is not None and now < deadline:
             return
         self._visible, self._staged = self._staged, None
+        self._visible_video, self._staged_video = self._staged_video, ()
         self._visible["state"] = expected.value
         if self._source_anchor is None or step:
             self._reanchor(now)
@@ -239,6 +243,8 @@ class PlaybackController:
             self._assessment_count += 1
             self._assessment_wall_ns += self._now() - started
             self._visible = self._runtime.snapshot()
+            if self._visible["current"] is None:
+                self._visible_video = ()
         if report is not None:
             validate_report_identity(report, mission=self._runtime.mission, timestamp_ns=key[1])
             self._assessment_key = key
@@ -276,3 +282,10 @@ class PlaybackController:
     @_serialized
     def status(self):
         return self._status()
+
+    @_serialized
+    def published_video(self):
+        """Return the published run and decision alongside its decoded frame references."""
+        if self._visible["current"] is None:
+            return None, None, ()
+        return self._runtime.mission, self._visible["last_timestamp_ns"], self._visible_video

@@ -81,12 +81,18 @@ function parseRuntime(value: unknown) {
     if (!identity || timestamp === null || (state !== 'running' && state !== 'paused')) invalid('current identity');
   }
   const pending = r.pending_return_control ?? null;
+  const alignment = r.recording_alignment == null ? null : object(r.recording_alignment, 'recording alignment');
+  const offset = alignment?.thermal_offset_seconds;
   return {
     state, mission: identity, last_timestamp_ns: timestamp, hasCurrent,
     elapsed_ns: nullableNanos(r.elapsed_ns, 'elapsed_ns'),
     time_basis: choice(r.time_basis, ['recorded_epoch_ns', 'mission_relative_ns'] as const, 'time_basis'),
     processed_ticks: count(r.processed_ticks, 'processed_ticks'),
     cleanup_uncertain: bool(r.cleanup_uncertain, 'cleanup_uncertain'),
+    recording_alignment: alignment ? {
+      thermal_offset_seconds: typeof offset === 'number' && Number.isFinite(offset) ? offset : invalid('thermal offset'),
+      synchronization_status: choice(alignment.synchronization_status, ['estimated', 'uncertain', 'manual', 'disabled'] as const, 'synchronization status'),
+    } : null,
     pending_return_control: pending === null ? null : choice(pending, ['request', 'cancel'] as const, 'pending_return_control'),
     errors: list(r.errors, entry => {
       const e = object(entry, 'runtime error');
@@ -121,20 +127,81 @@ function parseAssessment(value: unknown) {
   };
 }
 
+const cameraStates = ['current', 'cached', 'stale', 'unavailable', 'blackout'] as const;
+export type CameraName = 'rgb' | 'thermal';
+
+function dimension(value: unknown, field: string) {
+  const number = count(value, field);
+  return number > 0 ? number : invalid(field);
+}
+
+function parseFrame(value: unknown) {
+  const f = object(value, 'camera frame');
+  const token = f.token;
+  const seconds = f.source_timestamp_seconds;
+  return {
+    token: token === null || (typeof token === 'string' && /^[a-f0-9]{32}$/.test(token)) ? token : invalid('camera token'),
+    sensor_id: string(f.sensor_id, 'camera sensor_id'),
+    frame_index: count(f.frame_index, 'frame_index'),
+    source_timestamp_ns: nanos(f.source_timestamp_ns, 'camera source_timestamp_ns'),
+    source_timestamp_seconds: typeof seconds === 'number' && Number.isFinite(seconds) && seconds >= 0 ? seconds : invalid('camera source time'),
+    aligned_timestamp_ns: nanos(f.aligned_timestamp_ns, 'camera aligned_timestamp_ns'),
+    content_revision: typeof f.content_revision === 'string' ? f.content_revision : invalid('content_revision'),
+    original_width: dimension(f.original_width, 'original_width'),
+    original_height: dimension(f.original_height, 'original_height'),
+    display_width: f.display_width === null ? null : dimension(f.display_width, 'display_width'),
+    display_height: f.display_height === null ? null : dimension(f.display_height, 'display_height'),
+  };
+}
+
+function parseFeed(value: unknown, decision: string) {
+  const f = object(value, 'camera feed');
+  const status = choice(f.status, cameraStates, 'camera status');
+  const frame = f.frame === null ? null : parseFrame(f.frame);
+  const display = status === 'current' || status === 'cached';
+  if (display !== Boolean(frame?.token) ||
+      (display && (!frame?.display_width || !frame.display_height)) ||
+      (frame && BigInt(frame.aligned_timestamp_ns) > BigInt(decision))) invalid('camera frame eligibility');
+  return { status, frame };
+}
+
+function parseCameras(value: unknown) {
+  const c = object(value, 'cameras');
+  const stamp = nanos(c.decision_timestamp_ns, 'camera decision_timestamp_ns');
+  const feeds = object(c.feeds, 'camera feeds');
+  return { ...mission(c), decision_timestamp_ns: stamp,
+    refresh_after_ns: nullableNanos(c.refresh_after_ns, 'camera refresh_after_ns'),
+    feeds: { rgb: parseFeed(feeds.rgb, stamp), thermal: parseFeed(feeds.thermal, stamp) } };
+}
+
+export type CameraFeed = ReturnType<typeof parseFeed>;
+
+export function cameraUrl(name: CameraName, feed: CameraFeed | null) {
+  const token = feed?.frame?.token;
+  return token && (feed.status === 'current' || feed.status === 'cached')
+    ? `/api/camera/${name}?frame=${token}` : null;
+}
+
 export function parseSnapshot(value: unknown) {
   const s = object(value, 'snapshot');
   const playback = s.playback === null ? null : parsePlayback(s.playback);
   const selected = s.selected === null ? null : string(s.selected, 'selected');
   if ((selected === null) !== (playback === null)) invalid('selected playback');
+  const cameras = s.cameras == null ? null : parseCameras(s.cameras);
+  const runtime = playback?.runtime;
+  const compatible = selected === 'fire' && active(playback) && runtime?.hasCurrent &&
+    cameras?.mission_id === runtime.mission?.mission_id && cameras?.clock_id === runtime.mission?.clock_id &&
+    cameras?.decision_timestamp_ns === runtime.last_timestamp_ns;
   return {
     selected, playback,
     assessment: s.assessment === undefined || s.assessment === null ? null : parseAssessment(s.assessment),
+    cameras: compatible ? cameras : null,
   };
 }
 
 export type Mission = ReturnType<typeof parseCatalog>[number];
 export type Snapshot = ReturnType<typeof parseSnapshot>;
-export type Playback = NonNullable<Snapshot['playback']>;
+export type Playback = ReturnType<typeof parsePlayback>;
 export type Assessment = NonNullable<Snapshot['assessment']>;
 
 export const active = (p: Playback | null) => p?.runtime.state === 'running' || p?.runtime.state === 'paused';
@@ -160,11 +227,12 @@ export function pollDelay(wait: string) {
 
 export class RejectedCommand extends Error {}
 
-async function request(path: string, command?: Command): Promise<unknown> {
+async function request(path: string, command?: Command, cameras = false): Promise<unknown> {
   const response = await fetch(path, {
     signal: AbortSignal.timeout(30_000),
+    headers: { ...(command && { 'Content-Type': 'application/json', 'X-SenseFusion-Command': '1' }),
+      ...(cameras && { 'X-SenseFusion-Cameras': '1' }) },
     ...(command && { method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-SenseFusion-Command': '1' },
       body: JSON.stringify(command) }),
   });
   const body: unknown = await response.json();
@@ -179,6 +247,6 @@ async function request(path: string, command?: Command): Promise<unknown> {
 
 export const api = {
   async catalog() { return parseCatalog(await request('/api/missions')); },
-  async status() { return parseSnapshot(await request('/api/status')); },
-  async command(command: Command) { return parseSnapshot(await request('/api/command', command)); },
+  async status(cameras = false) { return parseSnapshot(await request('/api/status', undefined, cameras)); },
+  async command(command: Command, cameras = false) { return parseSnapshot(await request('/api/command', command, cameras)); },
 };

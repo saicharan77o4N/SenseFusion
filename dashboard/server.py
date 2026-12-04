@@ -1,10 +1,14 @@
 """Run with python -m dashboard.server. Local single-user HTTP server."""
 import argparse
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from concurrent.futures import ThreadPoolExecutor
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
 import re
-from .service import DashboardService
+from threading import BoundedSemaphore
+from .cameras import CameraSettings
+from .recordings import RECORDING_URL, byte_range, open_recording
+from .service import DashboardService, FIRE_CONFIG, ROOT
 
 STATIC = Path(__file__).resolve().parent/'static'
 FRONTEND = Path(__file__).resolve().parent/'frontend'/'dist'
@@ -14,6 +18,7 @@ FILES = {'/': ('index.html',HTML), '/classic': ('index.html',HTML),
          '/app.js': ('app.js','text/javascript; charset=utf-8')}
 BUILT_ASSET = re.compile(r'/assets/([A-Za-z0-9_-]+-[A-Za-z0-9_-]+\.(js|css))')
 ASSET_MIME = {'js': 'text/javascript; charset=utf-8', 'css': 'text/css; charset=utf-8'}
+CAMERA_REQUEST = re.compile(r'/api/camera/(rgb|thermal)\?frame=([a-f0-9]{32})')
 
 
 def static_file(path):
@@ -33,10 +38,20 @@ def static_file(path):
     return None
 
 
-class DashboardHTTPServer(HTTPServer):
+class DashboardHTTPServer(ThreadingHTTPServer):
     def __init__(self, port=8765, service=None):
         self.service = service if service is not None else DashboardService()
         super().__init__(('127.0.0.1',port), Handler)
+        self.runtime = ThreadPoolExecutor(max_workers=1, thread_name_prefix='mission-owner')
+        self.recording_slots = BoundedSemaphore(4)
+
+    def mission_call(self, operation, *args, **kwargs):
+        return self.runtime.submit(operation, *args, **kwargs).result()
+
+    def server_close(self):
+        super().server_close()
+        if hasattr(self, 'runtime'):
+            self.runtime.shutdown()
 
     @property
     def authority(self):
@@ -59,9 +74,12 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('X-Content-Type-Options','nosniff')
         self.send_header('Content-Security-Policy',"default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'")
         self.send_header('Referrer-Policy','no-referrer')
+        if content_type == 'image/jpeg':
+            self.send_header('Cross-Origin-Resource-Policy','same-origin')
         self.end_headers()
         try:
-            self.wfile.write(data)
+            if self.command != 'HEAD':
+                self.wfile.write(data)
         except (BrokenPipeError,ConnectionResetError):
             pass
 
@@ -86,11 +104,83 @@ class Handler(BaseHTTPRequestHandler):
             file, mime = static
             self._send(200,file.read_bytes(),mime)
         elif path == '/api/missions':
-            self._json(200,{'missions':self.server.service.catalog()})
+            self._json(200,{'missions':self.server.mission_call(self.server.service.catalog)})
         elif path == '/api/status':
-            self._json(200,self.server.service.status())
+            self._json(200,self.server.mission_call(self.server.service.status,cameras=self._wants_cameras()))
+        elif (recording := RECORDING_URL.fullmatch(self.path)) is not None:
+            self._recording(recording[1])
+        elif (camera := CAMERA_REQUEST.fullmatch(self.path)) is not None:
+            if not self._same_origin_media(): return
+            jpeg = self.server.mission_call(self.server.service.camera_image,*camera.groups())
+            if jpeg is None:
+                self._error(404, 'Frame is no longer available')
+            else:
+                self._send(200, jpeg, 'image/jpeg')
         else:
             self._error(404,'Unknown endpoint')
+
+    def do_HEAD(self):
+        if not self._host(): return
+        if (recording := RECORDING_URL.fullmatch(self.path)) is not None:
+            self._recording(recording[1], head=True)
+        else:
+            self._error(404, 'Unknown recording')
+
+    def _same_origin_media(self):
+        if (self.headers.get('Origin') not in (None, 'http://'+self.server.authority)
+                or self.headers.get('Sec-Fetch-Site') not in (None, 'same-origin', 'none')):
+            self._error(403, 'Same-origin media access required')
+            return False
+        return True
+
+    def _recording(self, camera, *, head=False):
+        if not self._same_origin_media(): return
+        if not self.server.recording_slots.acquire(blocking=False):
+            self._error(503, 'Recording delivery busy')
+            return
+        try:
+            with open_recording(ROOT, FIRE_CONFIG, camera) as (file, size):
+                self._send_recording(file, size, head=head)
+        except (FileNotFoundError, ValueError):
+            self._error(404, 'Recording unavailable')
+        finally:
+            self.server.recording_slots.release()
+
+    def _send_recording(self, file, size, *, head):
+        ranges = self.headers.get_all('Range', [])
+        try:
+            if len(ranges) > 1:
+                raise ValueError('Multiple ranges unsupported')
+            start, end = byte_range(ranges[0] if ranges else None, size)
+        except ValueError:
+            self.send_response(416)
+            self.send_header('Content-Range', f'bytes */{size}')
+            self.send_header('Content-Length','0')
+            self.end_headers()
+            return
+        count = end - start + 1
+        self.send_response(206 if ranges else 200)
+        self.send_header('Accept-Ranges', 'bytes')
+        self.send_header('Content-Type','video/mp4')
+        self.send_header('Content-Length', str(count))
+        self.send_header('Cache-Control','private, no-store')
+        self.send_header('Cross-Origin-Resource-Policy','same-origin')
+        self.send_header('X-Content-Type-Options','nosniff')
+        if ranges:
+            self.send_header('Content-Range', f'bytes {start}-{end}/{size}')
+        self.end_headers()
+        if head:
+            return
+        try:
+            file.seek(start)
+            while count:
+                data = file.read(min(count, 64 * 1024))
+                if not data:
+                    break
+                self.wfile.write(data)
+                count -= len(data)
+        except OSError:
+            pass  # Browsers routinely close media requests when seeking or stopping.
 
     def do_POST(self):
         if not self._host(): return
@@ -107,7 +197,7 @@ class Handler(BaseHTTPRequestHandler):
             if not 0 < length <= 4096:
                 self._error(413,'Command length outside limits'); return
             command=json.loads(self.rfile.read(length))
-            self._json(200,self.server.service.execute(command))
+            self._json(200,self.server.mission_call(self.server.service.execute,command,cameras=self._wants_cameras()))
         except (ValueError,TypeError) as exc:
             self._error(400,str(exc))
         except RuntimeError as exc:
@@ -115,12 +205,23 @@ class Handler(BaseHTTPRequestHandler):
         except Exception as exc:
             self._error(500,f'{type(exc).__name__}: {exc}')
 
+    def _wants_cameras(self):
+        return self.headers.get('X-SenseFusion-Cameras') == '1'
+
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port',type=int,default=8765)
+    parser.add_argument('--camera-width',type=int,default=640)
+    parser.add_argument('--camera-height',type=int,default=480)
+    parser.add_argument('--camera-quality',type=int,default=75)
+    parser.add_argument('--camera-fps',type=int,default=5)
     args=parser.parse_args()
-    server=DashboardHTTPServer(args.port)
+    try:
+        settings = CameraSettings(args.camera_width, args.camera_height, args.camera_quality, args.camera_fps)
+    except ValueError as exc:
+        parser.error(str(exc))
+    server=DashboardHTTPServer(args.port, DashboardService(camera_settings=settings))
     print(f'SenseFusion dashboard: http://{server.authority}',flush=True)
     print('Local prototype only. Press Ctrl+C to stop.',flush=True)
     try:
@@ -128,7 +229,7 @@ def main():
     except KeyboardInterrupt:
         pass
     finally:
-        try: server.service.close()
+        try: server.mission_call(server.service.close)
         finally: server.server_close()
 
 

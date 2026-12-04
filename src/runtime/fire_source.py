@@ -90,12 +90,14 @@ class _PreparedObservation:
     timestamp_ns: int
     payload: dict
     events: tuple
+    video_frames: tuple
 
 
 class RecordedFireSource:
     """One mission clock and one owned perception stack per runtime run."""
 
-    def __init__(self, mission, pipeline, *, provenance, max_tied_observations=32):
+    def __init__(self, mission, pipeline, *, provenance, max_tied_observations=32,
+                 include_video=False, thermal_offset=0.0, synchronization_status="disabled"):
         if not isinstance(mission, MissionIdentity) or mission.synthetic:
             raise ValueError("Recorded fire source requires a recorded mission identity")
         if type(max_tied_observations) is not int or max_tied_observations <= 0:
@@ -111,6 +113,10 @@ class RecordedFireSource:
         self._last_seconds = None
         self._pre_roll_ticks = 0
         self._eof = False
+        self._include_video = include_video
+        self._thermal_offset = thermal_offset
+        self._synchronization_status = synchronization_status
+        self._video_frames = ()
 
     def _read(self):
         if self._eof:
@@ -125,38 +131,59 @@ class RecordedFireSource:
                 self._pre_roll_ticks += 1
                 continue
             events = events_from_fusion(item.fused, self.mission, missing=item.missing)
-            return _PreparedObservation(round(now * _NS), _observation_payload(item, events), events)
+            frames = ()
+            if self._include_video:
+                video = item.fused.perception.mission.environment.video
+                frames = tuple((name, frame, round((frame.timestamp_seconds + offset) * _NS))
+                               for name, offset in (("rgb", 0.), ("thermal", self._thermal_offset))
+                               if (frame := video.frames.get(name)) is not None)
+            return _PreparedObservation(round(now * _NS), _observation_payload(item, events), events, frames)
         self._eof = True
         return None
 
     def advance(self):
         self._current = None
+        self._video_frames = ()
         self._unknown = ()
-        first = self._pending if self._pending is not None else self._read()
+        latest = self._pending if self._pending is not None else self._read()
         self._pending = None
-        if first is None:
+        if latest is None:
             return None
-        group = [first]
+        timestamp_ns = latest.timestamp_ns
+        observations = [latest.payload]
+        events = list(latest.events)
         while (following := self._read()) is not None:
-            if following.timestamp_ns != first.timestamp_ns:
+            if following.timestamp_ns != timestamp_ns:
                 self._pending = following
                 break
-            if len(group) == self._max_ties:
+            if len(observations) == self._max_ties:
                 raise ValueError("Fire observation timestamp group exceeds configured capacity")
-            group.append(following)
-        events = tuple(event for observation in group for event in observation.events)
-        self._tracker.update(first.timestamp_ns, events)
+            observations.append(following.payload)
+            events.extend(following.events)
+            latest = following
+        self._tracker.update(timestamp_ns, events)
         self._unknown = tuple(event for event in events if event.information_kind is InformationKind.UNKNOWN)
         payload = {
             "schema_version": 1, "provenance": self._provenance, "pre_roll_ticks_processed": self._pre_roll_ticks,
-            "observations": [observation.payload for observation in group],
+            "observations": observations,
             "incident_summary": {
                 "events_by_information_kind": dict(Counter(event.information_kind.value for event in events)),
                 **self._tracker.summary(),
             },
         }
-        self._current = MissionSample(self.mission, first.timestamp_ns, payload)
+        self._current = MissionSample(self.mission, timestamp_ns, payload)
+        # The last member of a tie is authoritative, including absent frames.
+        self._video_frames = latest.video_frames
         return self._current
+
+    def video_frames(self, sample):
+        return self._video_frames if sample is self._current else ()
+
+    def recording_alignment(self):
+        if self._include_video:
+            return {"thermal_offset_seconds": self._thermal_offset,
+                    "synchronization_status": self._synchronization_status}
+        return None
 
     def assess(self, sample):
         if sample is not self._current or sample is None:
@@ -171,6 +198,7 @@ class RecordedFireSource:
 
     def close(self):
         self._current = self._pending = None
+        self._video_frames = ()
         self._unknown = ()
         self._eof = True
         pipeline, self._pipeline = self._pipeline, None
@@ -179,7 +207,8 @@ class RecordedFireSource:
 
 
 def create_recorded_fire_runtime(config_path=_FIRE_CONFIG, *, perception_config_path=None,
-                                 failure_config_path=None, max_tied_observations=32, **runtime_options):
+                                 failure_config_path=None, max_tied_observations=32, include_video=False,
+                                 **runtime_options):
     """Validate the fire configuration and open fresh production state on each start."""
     path = Path(config_path).resolve()
     config = load_config(path)
@@ -197,11 +226,16 @@ def create_recorded_fire_runtime(config_path=_FIRE_CONFIG, *, perception_config_
         pipeline = build_pipeline(path)
         try:
             pipeline = PerceptionPipeline(pipeline, perception_config_path, failure_injector=injector)
+            environment = getattr(pipeline.mission, "environment_pipeline", None) if include_video else None
+            video = getattr(environment, "video_pipeline", None)
+            thermal_offset = getattr(video, "applied_offset", 0.0)
             pipeline = RecoveryPipeline(pipeline)
             pipeline = FusionPipeline(pipeline)
             pipeline = MissingSensorPipeline(pipeline)
             return RecordedFireSource(mission, pipeline, provenance=run_config["provenance"],
-                                      max_tied_observations=max_tied_observations)
+                                      max_tied_observations=max_tied_observations, include_video=include_video,
+                                      thermal_offset=thermal_offset,
+                                      synchronization_status=getattr(video, "synchronization_status", "disabled"))
         except BaseException:
             pipeline.close()
             raise

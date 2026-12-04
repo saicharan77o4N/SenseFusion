@@ -1,7 +1,10 @@
 """Single-owner bridge to the existing playback controller; no flight control."""
 from pathlib import Path
 
+from .cameras import CameraCache, CameraSettings
+
 ROOT = Path(__file__).resolve().parents[1]
+FIRE_CONFIG = ROOT/'config/missions/fire_scene_01.json'
 MISSIONS = {
     'demo': ('Industrial disaster demo', 'synthetic', True),
     'fire': ('Recorded fire perception', 'recorded_perception', False),
@@ -18,7 +21,7 @@ def open_player(key):
             ROOT/'config/simulation/industrial_fire_demo_37d.json',
             sensor_config_path=ROOT/'config/simulation/sensors_demo_37d.json')
     elif key == 'fire':
-        runtime = create_recorded_fire_runtime(ROOT/'config/missions/fire_scene_01.json')
+        runtime = create_recorded_fire_runtime(FIRE_CONFIG, include_video=True)
     else:
         name = {'navigation': 'newer_college_01',
                 'navigation_extended': 'newer_college_extended_12_23'}[key]
@@ -32,25 +35,43 @@ def exact_json(value):
 
 
 class DashboardService:
-    """Call only from one serialized owner (the HTTP server's main thread)."""
-    def __init__(self, factory=open_player):
+    """Call only from the serialized mission owner."""
+    def __init__(self, factory=open_player, *, camera_settings=CameraSettings()):
         self.factory = factory
         self.player = None
         self.selected = None
+        self.cameras = CameraCache(camera_settings)
 
     def catalog(self):
         return [{'id': k, 'label': v[0], 'mode': v[1], 'return_controls': v[2]}
                 for k,v in MISSIONS.items()]
 
-    def status(self):
-        return {'selected': self.selected, 'playback': None if self.player is None else
-                exact_json(self.player.status())}
+    def status(self, *, cameras=False):
+        status = None if self.player is None else self.player.status()
+        result = {'selected': self.selected, 'playback': exact_json(status)}
+        return self._with_cameras(result, cameras)
 
-    def _reply(self, status, assessment=None):
-        return {'selected': self.selected, 'playback': exact_json(status),
-                'assessment': exact_json(assessment)}
+    def _with_cameras(self, result, include):
+        metadata = None
+        if self.selected == 'fire' and (include or self.cameras.mission is not None):
+            metadata = self.cameras.project(*self.player.published_video(), encode=include)
+        else:
+            self.cameras.clear()
+        if include:
+            result['cameras'] = exact_json(metadata)
+        return result
 
-    def execute(self, command):
+    def _reply(self, status, assessment=None, *, cameras=False):
+        return self._with_cameras({'selected': self.selected, 'playback': exact_json(status),
+                                  'assessment': exact_json(assessment)}, cameras)
+
+    def camera_image(self, name, token):
+        if self.selected != 'fire':
+            return None
+        mission, timestamp, _ = self.player.published_video()
+        return self.cameras.image(name, token, mission, timestamp)
+
+    def execute(self, command, *, cameras=False):
         if not isinstance(command, dict):
             raise ValueError('Expected a JSON command object')
         action = command.get('action')
@@ -80,7 +101,7 @@ class DashboardService:
             # Keep the previous owner if construction fails; retain a new owner if start fails.
             player = self.factory(key)
             self.player, self.selected = player, key
-            return self._reply(player.start(paused=command.get('paused',False)))
+            return self._reply(player.start(paused=command.get('paused',False)), cameras=cameras)
         if self.player is None:
             raise RuntimeError('Start a mission first')
         p = self.player
@@ -95,17 +116,20 @@ class DashboardService:
                     report.get('timestamp_ns') != live['last_timestamp_ns'] or
                     report.get('assessment_revision') != status['assessment_revision']):
                     raise ValueError('Assessment no longer matches the current decision')
-            return self._reply(status, report)
+            return self._reply(status, report, cameras=cameras)
         if action == 'restart':
-            return self._reply(p.restart(paused=command.get('paused',False)))
+            return self._reply(p.restart(paused=command.get('paused',False)), cameras=cameras)
         if action == 'set_speed':
             if 'speed' not in command:
                 raise ValueError('Specify speed (null for unpaced)')
-            return self._reply(p.set_speed(command['speed']))
+            return self._reply(p.set_speed(command['speed']), cameras=cameras)
         if action in ('request_return','cancel_return') and not MISSIONS[self.selected][2]:
             raise RuntimeError('Selected mission has no navigation controls')
-        return self._reply(getattr(p,action)())
+        return self._reply(getattr(p,action)(), cameras=cameras)
 
     def close(self):
-        if self.player is not None:
-            self.player.stop()
+        try:
+            if self.player is not None:
+                self.player.stop()
+        finally:
+            self.cameras.clear()

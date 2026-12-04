@@ -297,7 +297,7 @@ class MissionRuntime:
     def snapshot(self):
         """Lightweight UI state; deliberately contains no retained assessment."""
         current = None if self._current is None else self._detached(self._current, self._max_tick)
-        return dict(schema_version=1, state=self._state.value,
+        snapshot = dict(schema_version=1, state=self._state.value,
                     mission=None if self._mission is None else asdict(self._mission),
                     mission_id=self.definition.mission_id, mode=self.definition.mode.value,
                     time_basis=self.definition.time_basis, processed_ticks=self._ticks,
@@ -306,3 +306,15 @@ class MissionRuntime:
                     current=current, assessment_due=self.assessment_due,
                     assessment_status='not_included', cleanup_uncertain=self._cleanup_failed,
                     errors=[dict(e) for e in self._errors])
+        alignment = getattr(self._source, 'recording_alignment', None)
+        if alignment is not None and self._state in self._ACTIVE:
+            snapshot['recording_alignment'] = alignment()
+        return snapshot
+
+    def video_frames(self):
+        """Read presentation-only frame references for the exact live sample."""
+        if self._live is not None and self._state in self._ACTIVE:
+            read = getattr(self._source, 'video_frames', None)
+            if read is not None:
+                return read(self._live)
+        return ()

@@ -1,13 +1,14 @@
 import { active, api, currentAssessment, pollDelay, RejectedCommand } from './api.ts';
 import type { Command, Mission, Snapshot } from './api.ts';
 
-type Job = Command | { action: 'connect' };
+type Job = Command | { action: 'connect' } | { action: 'refresh_cameras' };
 type View = Snapshot & {
   missions: Mission[];
   connection: 'connecting' | 'online' | 'offline';
   pending: Job['action'] | null;
   queued: boolean;
   suspended: boolean;
+  evidenceVideo: boolean;
   message: string | null;
 };
 
@@ -22,8 +23,8 @@ function assessmentKey(snapshot: Snapshot) {
 }
 
 export class PlaybackSession {
-  private view: View = { selected: null, playback: null, assessment: null, missions: [],
-    connection: 'connecting', pending: null, queued: false, suspended: false, message: null };
+  private view: View = { selected: null, playback: null, assessment: null, cameras: null, missions: [],
+    connection: 'connecting', pending: null, queued: false, suspended: false, evidenceVideo: false, message: null };
   private readonly listeners = new Set<() => void>();
   private timer: number | undefined;
   private next: Job | null = null;
@@ -50,7 +51,7 @@ export class PlaybackSession {
 
   send(job: Job) {
     if (this.view.pending) {
-      if (!this.next && job.action !== 'connect' && ['poll', 'assess'].includes(this.view.pending)) {
+      if (!this.next && job.action !== 'connect' && ['poll', 'assess', 'refresh_cameras'].includes(this.view.pending)) {
         this.next = job;
         this.update({ queued: true });
       }
@@ -68,6 +69,13 @@ export class PlaybackSession {
     }
   }
 
+  setEvidenceVideo(enabled: boolean) {
+    this.update({ evidenceVideo: enabled, cameras: null });
+    if (enabled && this.view.selected === 'fire' && active(this.view.playback)) {
+      this.send({ action: 'refresh_cameras' });
+    }
+  }
+
   private update(change: Partial<View>) {
     this.view = { ...this.view, ...change };
     this.listeners.forEach(listener => listener());
@@ -77,7 +85,8 @@ export class PlaybackSession {
     const changed = this.view.playback?.runtime.mission?.clock_id !== snapshot.playback?.runtime.mission?.clock_id;
     if (changed) this.attemptedAssessment = null;
     const candidate = snapshot.assessment ?? (changed || replaceAssessment ? null : this.view.assessment);
-    this.update({ ...snapshot, assessment: currentAssessment(candidate, snapshot.playback) });
+    this.update({ ...snapshot, cameras: this.view.evidenceVideo ? snapshot.cameras : null,
+      assessment: currentAssessment(candidate, snapshot.playback) });
   }
 
   private async run(job: Job) {
@@ -85,12 +94,14 @@ export class PlaybackSession {
     try {
       if (job.action === 'connect') {
         const missions = await this.transport.catalog();
-        const snapshot = await this.transport.status();
+        const snapshot = await this.transport.status(this.view.evidenceVideo);
         this.accept(snapshot, true);
         this.update({ missions, connection: 'online', suspended: snapshot.playback?.runtime.state === 'running' });
+      } else if (job.action === 'refresh_cameras') {
+        this.accept(await this.transport.status(this.view.evidenceVideo), false);
       } else {
         if (job.action === 'assess') this.attemptedAssessment = assessmentKey(this.view);
-        this.accept(await this.transport.command(job), job.action === 'assess');
+        this.accept(await this.transport.command(job, this.view.evidenceVideo), job.action === 'assess');
         if (['start', 'resume', 'restart'].includes(job.action)) this.update({ suspended: false });
       }
     } catch (error) {
@@ -98,14 +109,16 @@ export class PlaybackSession {
       this.attemptedAssessment = null;
       const detail = error instanceof Error ? error.message : 'Request failed.';
       if (job.action === 'connect') {
-        this.update({ connection: 'offline', selected: null, playback: null, assessment: null,
+        this.update({ connection: 'offline', selected: null, playback: null, assessment: null, cameras: null,
           suspended: true, message: detail });
       } else {
-        const outcome = error instanceof RejectedCommand ? 'Command rejected.' : 'Command outcome uncertain.';
+        const outcome = job.action === 'refresh_cameras' ? 'Camera refresh failed.'
+          : error instanceof RejectedCommand ? 'Command rejected.' : 'Command outcome uncertain.';
         const message = `${outcome} ${detail}`;
-        this.update({ connection: 'connecting', selected: null, playback: null, assessment: null, suspended: true, message });
+        this.update({ connection: 'connecting', selected: null, playback: null, assessment: null, cameras: null,
+          suspended: true, message });
         try {
-          this.accept(await this.transport.status(), true);
+          this.accept(await this.transport.status(this.view.evidenceVideo), true);
           this.update({ connection: 'online', message: `${message} Current status checked.` });
         } catch {
           this.update({ connection: 'offline', message: `${message} Reconnect to check mission state.` });
@@ -132,11 +145,12 @@ export class PlaybackSession {
     if (!p || !active(p)) return;
     const assess = p.runtime.hasCurrent && !p.runtime.pending_return_control &&
       p.assessment_due && assessmentKey(this.view) !== this.attemptedAssessment;
-    if (!assess && p.runtime.state !== 'running') return;
+    const refresh = p.runtime.state === 'paused' ? this.view.cameras?.refresh_after_ns : null;
+    if (!assess && !refresh && p.runtime.state !== 'running') return;
     this.timer = this.timers.set(() => {
       this.timer = undefined;
-      this.send({ action: assess ? 'assess' : 'poll' });
-    }, assess ? 0 : pollDelay(p.wait_ns));
+      this.send({ action: assess ? 'assess' : refresh ? 'refresh_cameras' : 'poll' });
+    }, assess ? 0 : pollDelay(refresh ?? p.wait_ns));
   }
 }
 
