@@ -311,3 +311,11 @@ class PlaybackController:
         if self._visible["current"] is None:
             return None, None, ()
         return self._runtime.mission, self._visible["last_timestamp_ns"], self._visible_video
+
+    @_serialized
+    def project_published(self, projector):
+        """Project the visible decision without copying or consulting staged evidence."""
+        current = self._visible["current"]
+        if current is None:
+            return None
+        return projector(current)

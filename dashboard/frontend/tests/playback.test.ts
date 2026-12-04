@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { setImmediate } from 'node:timers/promises';
 import test from 'node:test';
-import { cameraUrl, currentAssessment, duration, parseSnapshot, pollDelay, RejectedCommand } from '../src/api.ts';
+import { api, cameraUrl, currentAssessment, duration, parseSnapshot, pollDelay, RejectedCommand } from '../src/api.ts';
 import type { Command, Snapshot, State } from '../src/api.ts';
 import { PlaybackSession } from '../src/playback.ts';
 
@@ -80,6 +80,20 @@ test('bad or future frame metadata fails validation and transport loss clears fo
   close();
 });
 
+test('overlay payload cannot migrate to another camera or unavailable frame', () => {
+  const overlay = { model: 'fire', state: 'observed', boxes: [{ label: 'smoke', confidence: .8, bounds: [10, 20, 30, 40] }] };
+  const valid = cameraWire();
+  const frame = { ...valid.cameras.feeds.rgb.frame, overlays: [overlay] };
+  valid.cameras.feeds.rgb.frame = frame;
+  assert.equal(parseSnapshot(valid).cameras?.feeds.rgb.frame?.overlays[0].boxes[0].label, 'smoke');
+  assert.throws(() => parseSnapshot({ ...valid, cameras: { ...valid.cameras, feeds: {
+    ...valid.cameras.feeds, thermal: { status: 'current', frame },
+  } } }), /overlay source/);
+  assert.throws(() => parseSnapshot({ ...valid, cameras: { ...valid.cameras, feeds: {
+    ...valid.cameras.feeds, rgb: { status: 'stale', frame: { ...frame, token: null } },
+  } } }), /overlay source/);
+});
+
 test('a paused presentation refresh uses read-only status without advancing the decision', async () => {
   let reads = 0;
   const commands: string[] = [];
@@ -108,6 +122,7 @@ test('native preview leaves JPEG encoding opt-out through startup and playback',
   const requests: (boolean | undefined)[] = [];
   const session = new PlaybackSession({
     catalog: async () => [],
+    inspect: async () => null,
     status: async (jpeg) => { requests.push(jpeg); return IDLE; },
     command: async (_command, jpeg) => {
       requests.push(jpeg);
@@ -123,14 +138,15 @@ test('native preview leaves JPEG encoding opt-out through startup and playback',
   close();
 });
 
-function fixture(command: (command: Command) => Promise<Snapshot>, status = async () => IDLE) {
+function fixture(command: (command: Command) => Promise<Snapshot>, status = async () => IDLE,
+  inspect: typeof api.inspect = async () => null) {
   let id = 0;
   const pending = new Map<number, { callback: () => void; ms: number }>();
   const timers = {
     set(callback: () => void, ms: number) { pending.set(++id, { callback, ms }); return id; },
     clear(timer: number) { pending.delete(timer); },
   };
-  const session = new PlaybackSession({ catalog: async () => [], status, command }, timers);
+  const session = new PlaybackSession({ catalog: async () => [], status, command, inspect }, timers);
   session.setEvidenceVideo(true);
   return {
     session, pending,
@@ -170,6 +186,64 @@ test('assessment requires exact mission, clock, timestamp and revision with live
   base.playback.runtime.pending_return_control = 'cancel';
   assert.equal(currentAssessment(snapshot.assessment, parseSnapshot(base).playback), null);
   assert.equal(currentAssessment(snapshot.assessment, parseSnapshot(wire('completed', EPOCH)).playback), null);
+});
+
+test('historical incidents are retained only as a separate same-clock assessment', async () => {
+  const base = wire('paused', EPOCH);
+  const last = String(BigInt(EPOCH) - 1n);
+  const next = String(BigInt(EPOCH) + 1n);
+  const item = { id: 'track:1', track_id: 1, kind: 'fire', semantic: 'fire', severity: 'critical', state: 'stale',
+    information_kind: 'observed', evidence_status: 'detector_supported', first_seen_ns: last, last_seen_ns: last,
+    reliability: .8, priority: 20, review: true, location: null, localization_reason: 'unlocalized',
+    evidence: [{ sensor_id: 'rgb', detector: 'fire', modality: 'rgb', source_timestamp_ns: last,
+      cached: true, confidence: .8, provenance: { model: 'FireWatch' } }], reasons: [], uncertainty: [] };
+  const visual_incidents = { total: 1, rows: [item] };
+  const { session } = fixture(async ({ action }) => {
+    if (action === 'assess') return parseSnapshot({ ...base, assessment: { ...report(), visual_incidents } });
+    if (action === 'step') return parseSnapshot(wire('paused', next));
+    if (action === 'restart') return parseSnapshot(wire('paused', next, { ...CLOCK, clock_id: 'new' }));
+    return parseSnapshot(base);
+  });
+  const close = session.subscribe(() => {});
+  await setImmediate();
+  session.send({ action: 'start', mission: 'demo', paused: true });
+  await setImmediate();
+  session.send({ action: 'assess' });
+  await setImmediate();
+  assert.equal(session.snapshot().assessment?.incidents?.rows[0].state, 'stale');
+  assert.deepEqual(session.snapshot().incidentReport?.incidents?.rows[0].evidence[0].provenance, [['model', 'FireWatch']]);
+  session.send({ action: 'step' });
+  await setImmediate();
+  assert.equal(session.snapshot().assessment, null);
+  assert.equal(session.snapshot().incidentReport?.timestamp_ns, EPOCH);
+  session.send({ action: 'restart', paused: true });
+  await setImmediate();
+  assert.equal(session.snapshot().incidentReport, null);
+  assert.throws(() => parseSnapshot({ ...base, assessment: { ...report(), visual_incidents:
+    { total: 1, rows: [{ ...item, last_seen_ns: next }] } } }), /future/);
+  close();
+});
+
+test('inspection accepts only the paused published decision and clears on step', async () => {
+  const next = String(BigInt(EPOCH) + 1n);
+  let timestamp = next;
+  const { session } = fixture(async ({ action }) => parseSnapshot(wire('paused', action === 'step' ? next : EPOCH)),
+    async () => IDLE, async () => ({ mission: CLOCK, timestamp, data: { evidence: 'published' } }));
+  const close = session.subscribe(() => {});
+  await setImmediate();
+  session.send({ action: 'start', mission: 'demo', paused: true });
+  await setImmediate();
+  session.send({ action: 'inspect' });
+  await setImmediate();
+  assert.equal(session.snapshot().inspection, null);
+  timestamp = EPOCH;
+  session.send({ action: 'inspect' });
+  await setImmediate();
+  assert.equal(session.snapshot().inspection?.data.evidence, 'published');
+  session.send({ action: 'step' });
+  await setImmediate();
+  assert.equal(session.snapshot().inspection, null);
+  close();
 });
 
 test('remounts share one poll and a queued pause takes priority over an assessment', async () => {

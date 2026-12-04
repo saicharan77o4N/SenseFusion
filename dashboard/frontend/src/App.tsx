@@ -1,7 +1,7 @@
 import { useState, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
 import {
-  Activity, ArrowUpRight, AudioLines, Crosshair, Flame, Layers3, Map, Navigation,
+  Activity, ArrowUpRight, AudioLines, Crosshair, Flame, Map,
   Pause, Play, Radio, RotateCcw, ScanLine, ShieldAlert, SkipForward, Square,
 } from 'lucide-react';
 import { active, duration } from './api.ts';
@@ -9,6 +9,8 @@ import type { Speed } from './api.ts';
 import { playbackSession as session } from './playback.ts';
 import { CameraPanel } from './CameraPanel';
 import { NativeVideoPair } from './NativeVideoPair';
+import { SensorPanels } from './SensorPanels';
+import { FusionPanel, IncidentPanel } from './IntelligencePanels';
 
 function Panel({ id, title, icon, action, children }: {
   id: string; title: string; icon: ReactNode; action?: ReactNode; children: ReactNode;
@@ -25,13 +27,6 @@ function Panel({ id, title, icon, action, children }: {
 function Metric({ label, children }: { label: string; children: ReactNode }) {
   return <div className="metric"><dt>{label}</dt><dd>{children}</dd></div>;
 }
-
-const reserved = [
-  { id: 'sensors', title: 'Sensor health', icon: <Radio />, description: 'Sensor availability, reliability and recovery cues.' },
-  { id: 'fusion', title: 'Fusion evidence', icon: <AudioLines />, description: 'Observed, inferred and unknown evidence.' },
-  { id: 'incidents', title: 'Incidents', icon: <ShieldAlert />, description: 'Incident priorities and localization provenance.' },
-  { id: 'navigation', title: 'Navigation', icon: <Navigation />, description: 'Position uncertainty, segment continuity and route status.' },
-];
 
 const speedOptions = [['0.5', '0.5×'], ['1', '1×'], ['2', '2×'], ['4', '4×'], ['unpaced', 'Unpaced']];
 
@@ -90,7 +85,7 @@ export default function App() {
       {r?.errors.map((error, index) =>
         <p className="error" role="alert" key={index}>{error.stage} · {error.message}</p>)}
       {r?.cleanup_uncertain && <p className="error" role="alert">Resource cleanup is uncertain. Restart the dashboard server before opening a mission.</p>}
-      <div className="workspace">
+      <div className={`workspace ${source?.mode === 'recorded_perception' ? '' : 'no-video'}`}>
         <Panel id="mission" title="Mission control" icon={<Activity />}>
           <div className="mission-body">
             <label htmlFor="source">Mission source</label>
@@ -127,14 +122,14 @@ export default function App() {
             <div><dt>Playback lag</dt><dd>{duration(p?.last_release_lag_ns)}</dd></div>
           </dl>
         </Panel>
-        <div aria-label="Recorded footage">
+        {source?.mode === 'recorded_perception' && <div aria-label="Recorded footage">
           {source?.mode === 'recorded_perception' && <div className="camera-mode">
             <label htmlFor="camera-mode">Footage mode</label>
             <select id="camera-mode" value={view.evidenceVideo ? 'evidence' : 'raw'}
               disabled={blocked}
               onChange={event => session.setEvidenceVideo(event.target.value === 'evidence')}>
               <option value="raw">Native raw preview</option>
-              <option value="evidence">Synchronized evidence (JPEG)</option>
+              <option value="evidence">Synchronized evidence · detections</option>
             </select>
           </div>}
           {p && isActive && view.selected === 'fire' && connected && !view.evidenceVideo &&
@@ -144,26 +139,33 @@ export default function App() {
                 <CameraPanel name="rgb" cameras={view.evidenceVideo ? view.cameras : null} recorded={view.selected === 'fire'} />
                 <CameraPanel name="thermal" cameras={view.evidenceVideo ? view.cameras : null} recorded={view.selected === 'fire'} />
               </div>}
-        </div>
+        </div>}
       </div>
+      <Panel id="incidents" title="Rescue incidents" icon={<ShieldAlert />}
+        action={<button disabled={!canAssess} onClick={() => session.send({ action: 'assess', force: true })}>Assess current tick</button>}>
+        <IncidentPanel report={view.incidentReport} current={view.incidentReport !== null && view.incidentReport === view.assessment}
+          synthetic={source?.mode === 'synthetic'} />
+      </Panel>
+      <Panel id="sensors" title="Sensor intelligence" icon={<Radio />}>
+        <SensorPanels visual={view.visualization} elapsed={r?.elapsed_ns ?? null} />
+      </Panel>
+      <Panel id="fusion" title="Fusion and reconstruction" icon={<AudioLines />}>
+        <FusionPanel visual={view.visualization} />
+        <details className="evidence-inspection">
+          <summary>Inspect published evidence</summary>
+          <p className="intel-muted">Pause playback to read the full evidence for the current decision.</p>
+          <button disabled={blocked || !paused || !r?.hasCurrent} onClick={() => session.send({ action: 'inspect' })}>Load decision evidence</button>
+          {view.inspection && <><div className="intel-muted">{view.inspection.timestamp} ns</div>
+            <pre>{JSON.stringify(view.inspection.data, null, 2)}</pre></>}
+        </details>
+      </Panel>
         <Panel id="spatial" title="Mission map" icon={<Map />} action={<span className="tag">Planned</span>}>
           <div className="map-placeholder">
             <span><Crosshair aria-hidden="true" /></span>
             <h3>3D visualization</h3>
             <p>Reserved for frame-aware localization, routes and spatial evidence.</p>
           </div>
-          <div className="assessment">
-            <div><h3><Layers3 aria-hidden="true" /> Current processed assessment</h3>
-              <p>{view.assessment ? `Report verified at ${duration(r?.elapsed_ns)} mission elapsed.` : 'No current report.'}</p></div>
-            <button disabled={!canAssess} onClick={() => session.send({ action: 'assess', force: true })}>Assess current tick</button>
-          </div>
         </Panel>
-      <div className="evidence" aria-label="Planned evidence views">
-        {reserved.map(({ id, title, icon, description }) =>
-          <Panel key={id} id={id} title={title} icon={icon} action={<span className="tag">Planned</span>}>
-            <p>{description}</p>
-          </Panel>)}
-      </div>
     </main>
   </>;
 }

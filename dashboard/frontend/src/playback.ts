@@ -1,7 +1,7 @@
 import { active, api, currentAssessment, pollDelay, RejectedCommand } from './api.ts';
 import type { Command, Mission, Snapshot } from './api.ts';
 
-type Job = Command | { action: 'connect' } | { action: 'refresh_cameras' };
+type Job = Command | { action: 'connect' } | { action: 'refresh_cameras' } | { action: 'inspect' };
 type View = Snapshot & {
   missions: Mission[];
   connection: 'connecting' | 'online' | 'offline';
@@ -10,6 +10,8 @@ type View = Snapshot & {
   suspended: boolean;
   evidenceVideo: boolean;
   message: string | null;
+  incidentReport: Snapshot['assessment'];
+  inspection: Awaited<ReturnType<typeof api.inspect>>;
 };
 
 const browserTimers = {
@@ -23,8 +25,9 @@ function assessmentKey(snapshot: Snapshot) {
 }
 
 export class PlaybackSession {
-  private view: View = { selected: null, playback: null, assessment: null, cameras: null, missions: [],
-    connection: 'connecting', pending: null, queued: false, suspended: false, evidenceVideo: false, message: null };
+  private view: View = { selected: null, playback: null, assessment: null, cameras: null, visualization: null, missions: [],
+    connection: 'connecting', pending: null, queued: false, suspended: false, evidenceVideo: false, message: null,
+    incidentReport: null, inspection: null };
   private readonly listeners = new Set<() => void>();
   private timer: number | undefined;
   private next: Job | null = null;
@@ -82,11 +85,19 @@ export class PlaybackSession {
   }
 
   private accept(snapshot: Snapshot, replaceAssessment: boolean) {
-    const changed = this.view.playback?.runtime.mission?.clock_id !== snapshot.playback?.runtime.mission?.clock_id;
+    const previous = this.view.playback?.runtime.mission;
+    const next = snapshot.playback?.runtime.mission;
+    const changed = previous?.clock_id !== next?.clock_id || previous?.mission_id !== next?.mission_id;
     if (changed) this.attemptedAssessment = null;
     const candidate = snapshot.assessment ?? (changed || replaceAssessment ? null : this.view.assessment);
+    const report = currentAssessment(candidate, snapshot.playback);
+    const live = active(snapshot.playback) && snapshot.playback?.runtime.hasCurrent;
+    const inspection = this.view.inspection;
     this.update({ ...snapshot, cameras: this.view.evidenceVideo ? snapshot.cameras : null,
-      assessment: currentAssessment(candidate, snapshot.playback) });
+      assessment: report,
+      incidentReport: live ? (report?.incidents ? report : changed ? null : this.view.incidentReport) : null,
+      inspection: live && !changed && inspection?.timestamp === snapshot.playback?.runtime.last_timestamp_ns
+        ? inspection : null });
   }
 
   private async run(job: Job) {
@@ -99,6 +110,16 @@ export class PlaybackSession {
         this.update({ missions, connection: 'online', suspended: snapshot.playback?.runtime.state === 'running' });
       } else if (job.action === 'refresh_cameras') {
         this.accept(await this.transport.status(this.view.evidenceVideo), false);
+      } else if (job.action === 'inspect') {
+        const runtime = this.view.playback?.runtime;
+        if (runtime?.state !== 'paused' || !runtime.hasCurrent) return;
+        const inspection = await this.transport.inspect();
+        if (inspection && inspection.mission.clock_id === runtime.mission?.clock_id &&
+            inspection.mission.mission_id === runtime.mission.mission_id && inspection.timestamp === runtime.last_timestamp_ns) {
+          this.update({ inspection });
+        } else {
+          this.update({ inspection: null, message: 'Detailed evidence no longer matches the published decision.' });
+        }
       } else {
         if (job.action === 'assess') this.attemptedAssessment = assessmentKey(this.view);
         this.accept(await this.transport.command(job, this.view.evidenceVideo), job.action === 'assess');
@@ -109,13 +130,15 @@ export class PlaybackSession {
       this.attemptedAssessment = null;
       const detail = error instanceof Error ? error.message : 'Request failed.';
       if (job.action === 'connect') {
-        this.update({ connection: 'offline', selected: null, playback: null, assessment: null, cameras: null,
+        this.update({ connection: 'offline', selected: null, playback: null, assessment: null, cameras: null, visualization: null,
+          incidentReport: null, inspection: null,
           suspended: true, message: detail });
       } else {
-        const outcome = job.action === 'refresh_cameras' ? 'Camera refresh failed.'
+        const outcome = job.action === 'refresh_cameras' ? 'Camera refresh failed.' : job.action === 'inspect' ? 'Evidence read failed.'
           : error instanceof RejectedCommand ? 'Command rejected.' : 'Command outcome uncertain.';
         const message = `${outcome} ${detail}`;
-        this.update({ connection: 'connecting', selected: null, playback: null, assessment: null, cameras: null,
+        this.update({ connection: 'connecting', selected: null, playback: null, assessment: null, cameras: null, visualization: null,
+          incidentReport: null, inspection: null,
           suspended: true, message });
         try {
           this.accept(await this.transport.status(this.view.evidenceVideo), true);

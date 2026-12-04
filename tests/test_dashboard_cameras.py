@@ -20,9 +20,10 @@ class CameraCacheTests(unittest.TestCase):
         self.cache = CameraCache(CameraSettings(12, 10, 70), clock=lambda: self.now)
         self.mission = MissionIdentity("fire", "clock", False)
 
-    def project(self, ns, *, frame_index=1, aligned=None, revision="", encode=True):
+    def project(self, ns, *, frame_index=1, aligned=None, revision="", encode=True, overlays=None):
         frame = SensorFrame("rgb", frame_index, ns / 1e9, np.full((40, 60, 3), 124, dtype=np.uint8), revision)
-        rows = self.cache.project(self.mission, ns, (("rgb", frame, ns if aligned is None else aligned),), encode=encode)
+        rows = self.cache.project(self.mission, ns, (("rgb", frame, ns if aligned is None else aligned),),
+                                  encode=encode, overlays=overlays)
         return rows["feeds"]["rgb"]
 
     def test_dimensions_rate_and_cached_identity(self):
@@ -74,6 +75,29 @@ class CameraCacheTests(unittest.TestCase):
         self.assertEqual(row["status"], "unavailable")
         self.assertIsNone(self.cache.image("rgb", first["token"], self.mission, 50_000_000))
 
+    def test_detection_frame_waits_for_the_jpeg_slot_and_keeps_its_identity(self):
+        def overlays(name, metadata):
+            return [{"boxes": ["test detection"]}] if metadata["frame_index"] == 2 else []
+
+        self.project(0)
+        self.now = 100_000_000
+        self.assertEqual(self.project(100_000_000, frame_index=2, overlays=overlays)["status"], "cached")
+        self.now = 200_000_000
+        picked = self.project(200_000_000, frame_index=3, overlays=overlays)
+        self.assertEqual(picked["status"], "cached")
+        self.assertEqual(picked["frame"]["frame_index"], 2)
+        self.assertTrue(picked["frame"]["overlays"])
+
+    def test_blackout_revokes_pending_detection_frame(self):
+        self.project(0)
+        self.now = 100_000_000
+        self.project(100_000_000, frame_index=2, overlays=lambda *_: [{"boxes": ["test detection"]}])
+        self.project(120_000_000, revision="|rgb:blackout:1")
+        self.now = 200_000_000
+        restored = self.project(200_000_000, frame_index=3, overlays=lambda *_: [])
+        self.assertEqual(restored["frame"]["frame_index"], 3)
+        self.assertEqual(restored["frame"]["overlays"], [])
+
 
 class CameraPublicationTests(unittest.TestCase):
     def setUp(self):
@@ -109,6 +133,18 @@ class CameraPublicationTests(unittest.TestCase):
         self.assertEqual(stepped["feeds"]["rgb"]["frame"]["frame_index"], 2)
         self.assertEqual(stepped["decision_timestamp_ns"], "1100000000")
         self.assertIsNotNone(self.service.camera_image("rgb", token))
+
+    def test_compact_visualization_cannot_see_staged_or_terminal_evidence(self):
+        def command(action, **fields):
+            return self.service.execute({"action": action, **fields}, compact=True, visualization=True)
+        self.assertIsNone(command("start", mission="fire")["visualization"])
+        first = command("poll")
+        self.assertEqual(first["playback"]["runtime"]["current"], {})
+        self.assertEqual(first["visualization"]["decision_timestamp_ns"], "1000000000")
+        self.assertEqual(command("poll")["visualization"], first["visualization"])
+        self.assertNotIn("visualization", self.service.status(compact=True))
+        self.assertTrue(self.service.status()["playback"]["runtime"]["current"]["observations"])
+        self.assertIsNone(command("stop")["visualization"])
 
     def test_restart_mission_switch_and_completion_clear_media(self):
         first = self.command("start", mission="fire", paused=True)

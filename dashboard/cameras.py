@@ -56,10 +56,11 @@ class CameraCache:
         self.images = {}
         self.superseded = {}
         self.last_attempt = {}
+        self.pending_evidence = {}
         self.tokens = {}
         self.refresh_after_ns = None
 
-    def project(self, mission, decision_ns, frames, *, encode):
+    def project(self, mission, decision_ns, frames, *, encode, overlays=None):
         if mission is None:
             self.clear()
             return None
@@ -70,13 +71,13 @@ class CameraCache:
         by_camera = {name: (frame, aligned_ns) for name, frame, aligned_ns in frames}
         rows = {}
         for name in CAMERAS:
-            state, metadata = self._project_camera(name, by_camera.get(name), decision_ns, encode)
+            state, metadata = self._project_camera(name, by_camera.get(name), decision_ns, encode, overlays)
             rows[name] = {"status": state, "frame": metadata}
         return {"mission_id": mission.mission_id, "clock_id": mission.clock_id,
                 "decision_timestamp_ns": decision_ns, "refresh_after_ns": self.refresh_after_ns,
                 "feeds": rows}
 
-    def _project_camera(self, name, candidate, decision_ns, encode):
+    def _project_camera(self, name, candidate, decision_ns, encode, overlays):
         if candidate is None:
             self._discard(name)
             return "unavailable", None
@@ -100,7 +101,7 @@ class CameraCache:
         elif f"|{name}:frozen:" in revision or decision_ns - aligned_ns > MAX_AGE_NS:
             state = "stale"
         else:
-            return self._eligible_image(name, pixels, metadata, decision_ns, encode)
+            return self._eligible_image(name, pixels, metadata, decision_ns, encode, overlays)
         self._discard(name)
         return state, metadata
 
@@ -108,32 +109,53 @@ class CameraCache:
         self.images.pop(name, None)
         self.superseded.pop(name, None)
         self.tokens.pop(name, None)
+        self.pending_evidence.pop(name, None)
 
-    def _eligible_image(self, name, pixels, metadata, decision_ns, encode):
+    def _eligible_image(self, name, pixels, metadata, decision_ns, encode, overlays):
         self.tokens.pop(name, None)
         previous, jpeg = self.images.get(name, (None, None))
         if previous and (previous["sensor_id"] != metadata["sensor_id"]
                          or previous["content_revision"] != metadata["content_revision"]
-                         or not 0 <= decision_ns - previous["aligned_timestamp_ns"] <= MAX_AGE_NS):
+                         or previous["original_width"] != metadata["original_width"]
+                         or previous["original_height"] != metadata["original_height"]):
             self._discard(name)
             previous = None
-        same = previous is not None and all(previous[key] == metadata[key] for key in (
-            "frame_index", "source_timestamp_seconds", "aligned_timestamp_ns", "original_width", "original_height"))
-        if encode and not same:
+        if previous and not 0 <= decision_ns - previous["aligned_timestamp_ns"] <= MAX_AGE_NS:
+            self.images.pop(name, None)
+            self.superseded.pop(name, None)
+            previous = None
+        frame_keys = ("frame_index", "source_timestamp_seconds", "aligned_timestamp_ns", "original_width", "original_height")
+        same = previous is not None and all(previous[key] == metadata[key] for key in frame_keys)
+        if not encode:
+            self.pending_evidence.pop(name, None)
+        elif not same:
+            groups = None if overlays is None else overlays(name, metadata)
+            pending = self.pending_evidence.get(name)
+            if pending is not None:
+                candidate = pending[1]
+                if (not 0 <= decision_ns - candidate["aligned_timestamp_ns"] <= MAX_AGE_NS
+                        or any(candidate[key] != metadata[key] for key in (
+                            "sensor_id", "content_revision", "original_width", "original_height"))):
+                    self.pending_evidence.pop(name, None)
+            if groups and any(group["boxes"] for group in groups):
+                self.pending_evidence[name] = pixels, metadata, groups
             now = self.clock()
             wait = self.last_attempt.get(name, -self.interval_ns) + self.interval_ns - now
             if wait > 0:
                 self.refresh_after_ns = min(self.refresh_after_ns or wait, wait)
             else:
                 self.last_attempt[name] = now
-                encoded = encode_jpeg(pixels, self.settings)
+                selected = self.pending_evidence.pop(name, (pixels, metadata, groups))
+                encoded = encode_jpeg(selected[0], self.settings)
                 if encoded is not None:
                     if previous is not None:
                         self.superseded[name] = previous, jpeg, now + SUPERSEDED_LEASE_NS
                     jpeg, width, height = encoded
-                    previous = {**metadata, "display_width": width, "display_height": height, "token": uuid4().hex}
+                    previous = {**selected[1], "display_width": width, "display_height": height, "token": uuid4().hex}
+                    if overlays is not None:
+                        previous["overlays"] = selected[2]
                     self.images[name] = previous, jpeg
-                    same = True
+                    same = all(previous[key] == metadata[key] for key in frame_keys)
         if previous is None:
             return "unavailable", metadata
         self.tokens[name] = previous["token"]

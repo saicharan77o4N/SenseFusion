@@ -11,7 +11,7 @@ function target(index: number, clock = 'run', content_revision = '', decision = 
       rgb: { status: 'current', frame: { token: index.toString(16).padStart(32, '0'),
         sensor_id: 'rgb', frame_index: index, source_timestamp_ns: time, source_timestamp_seconds: index / 10,
         aligned_timestamp_ns: time, content_revision, original_width: 1920, original_height: 1080,
-        display_width: 640, display_height: 360 } },
+        display_width: 640, display_height: 360, overlays: [] } },
       thermal: { status: 'unavailable', frame: null },
     },
   };

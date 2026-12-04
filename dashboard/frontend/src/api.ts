@@ -120,10 +120,13 @@ function parseAssessment(value: unknown) {
   const a = versioned(value, 'assessment');
   object(a.data, 'assessment data');
   if (a.assessment_status !== 'current_tick_only') invalid('assessment_status');
+  const identity = mission(a.mission);
+  const timestamp = nanos(a.timestamp_ns, 'assessment timestamp_ns');
   return {
-    mission: mission(a.mission),
-    timestamp_ns: nanos(a.timestamp_ns, 'assessment timestamp_ns'),
+    mission: identity,
+    timestamp_ns: timestamp,
     assessment_revision: count(a.assessment_revision, 'assessment revision'),
+    incidents: a.visual_incidents == null ? null : parseIncidents(a.visual_incidents, identity, timestamp),
   };
 }
 
@@ -133,6 +136,31 @@ export type CameraName = 'rgb' | 'thermal';
 function dimension(value: unknown, field: string) {
   const number = count(value, field);
   return number > 0 ? number : invalid(field);
+}
+
+function parseOverlays(value: unknown) {
+  if (value == null) return [];
+  if (!Array.isArray(value) || value.length > 2) invalid('overlay models');
+  return list(value, entry => {
+    const row = object(entry, 'overlay');
+    const state = choice(row.state, ['observed', 'stale', 'unavailable'] as const, 'overlay state');
+    const model = choice(row.model, ['person', 'fire', 'thermal'] as const, 'overlay model');
+    if (!Array.isArray(row.boxes) || row.boxes.length > 64 || (state !== 'observed' && row.boxes.length))
+      invalid('overlay boxes');
+    const boxes = list(row.boxes, entry => {
+      const box = object(entry, 'box');
+      const bounds = box.bounds;
+      if (!Array.isArray(bounds) || bounds.length !== 4 || !bounds.every(Number.isFinite)
+          || bounds[0] >= bounds[2] || bounds[1] >= bounds[3]) invalid('box bounds');
+      const confidence = box.confidence;
+      if (model === 'thermal' ? confidence !== null :
+        typeof confidence !== 'number' || !Number.isFinite(confidence) || confidence < 0 || confidence > 1)
+        invalid('box confidence');
+      return { label: string(box.label, 'box label'), bounds: bounds as [number, number, number, number],
+        confidence: confidence as number | null };
+    }, 'boxes');
+    return { model, state, boxes };
+  }, 'overlays');
 }
 
 function parseFrame(value: unknown) {
@@ -151,10 +179,11 @@ function parseFrame(value: unknown) {
     original_height: dimension(f.original_height, 'original_height'),
     display_width: f.display_width === null ? null : dimension(f.display_width, 'display_width'),
     display_height: f.display_height === null ? null : dimension(f.display_height, 'display_height'),
+    overlays: parseOverlays(f.overlays),
   };
 }
 
-function parseFeed(value: unknown, decision: string) {
+function parseFeed(value: unknown, decision: string, name: CameraName) {
   const f = object(value, 'camera feed');
   const status = choice(f.status, cameraStates, 'camera status');
   const frame = f.frame === null ? null : parseFrame(f.frame);
@@ -162,6 +191,8 @@ function parseFeed(value: unknown, decision: string) {
   if (display !== Boolean(frame?.token) ||
       (display && (!frame?.display_width || !frame.display_height)) ||
       (frame && BigInt(frame.aligned_timestamp_ns) > BigInt(decision))) invalid('camera frame eligibility');
+  if (frame?.overlays.some(group => (group.model === 'thermal') !== (name === 'thermal') || !display))
+    invalid('camera overlay source');
   return { status, frame };
 }
 
@@ -171,7 +202,7 @@ function parseCameras(value: unknown) {
   const feeds = object(c.feeds, 'camera feeds');
   return { ...mission(c), decision_timestamp_ns: stamp,
     refresh_after_ns: nullableNanos(c.refresh_after_ns, 'camera refresh_after_ns'),
-    feeds: { rgb: parseFeed(feeds.rgb, stamp), thermal: parseFeed(feeds.thermal, stamp) } };
+    feeds: { rgb: parseFeed(feeds.rgb, stamp, 'rgb'), thermal: parseFeed(feeds.thermal, stamp, 'thermal') } };
 }
 
 export type CameraFeed = ReturnType<typeof parseFeed>;
@@ -182,6 +213,148 @@ export function cameraUrl(name: CameraName, feed: CameraFeed | null) {
     ? `/api/camera/${name}?frame=${token}` : null;
 }
 
+export const modalities = ['rgb', 'thermal', 'audio', 'gas', 'temperature', 'gps', 'lidar', 'imu'] as const;
+export type Modality = (typeof modalities)[number];
+const healthStates = ['healthy', 'degraded', 'stale', 'unavailable', 'invalid', 'failed', 'recovering', 'unknown'] as const;
+const kinds = ['observed', 'inferred', 'unknown'] as const;
+const finite = (value: unknown, field: string) =>
+  typeof value === 'number' && Number.isFinite(value) ? value : invalid(field);
+const optionalNumber = (value: unknown, field: string) => value === null ? null : finite(value, field);
+const optionalText = (value: unknown, field: string) => value === null ? null : string(value, field);
+
+function bounded<T>(value: unknown, size: number, field: string, parse: (entry: unknown) => T) {
+  if (!Array.isArray(value) || value.length > size) invalid(field);
+  return list(value, parse, field);
+}
+
+function provenance(value: unknown) {
+  const fields = Object.entries(object(value, 'provenance'));
+  if (fields.length > 8) invalid('provenance capacity');
+  return fields.map(([key, value]) => [key, string(value, 'provenance value')] as const);
+}
+
+const reasons = (value: unknown) => bounded(value, 6, 'reasons', entry => string(entry, 'reason'));
+
+function sourceTime(value: unknown, now: string) {
+  const timestamp = nullableNanos(value, 'source timestamp');
+  if (timestamp !== null && BigInt(timestamp) > BigInt(now)) invalid('future source timestamp');
+  return timestamp;
+}
+
+function parseIncidents(value: unknown, identity: ReturnType<typeof mission>, now: string) {
+  const report = object(value, 'incidents');
+  const rows = bounded(report.rows, 24, 'incident rows', entry => {
+    const i = object(entry, 'incident');
+    const l = i.location === null ? null : object(i.location, 'location');
+    let location = null;
+    if (l) {
+      const ref = object(l.reference, 'spatial reference');
+      const spatialMission = mission(ref.mission);
+      const position = bounded(l.position_m, 3, 'position', entry => finite(entry, 'position coordinate'));
+      if (position.length !== 3 || spatialMission.clock_id !== identity.clock_id ||
+        spatialMission.mission_id !== identity.mission_id) invalid('incident location compatibility');
+      location = { position, coordinate_frame: string(ref.coordinate_frame, 'position frame'),
+        position_origin: string(ref.position_origin, 'position origin'),
+        segment: ref.segment === null ? null : count(ref.segment, 'segment'),
+        timestamp: sourceTime(l.timestamp_ns, now), uncertainty: finite(l.uncertainty_m, 'position uncertainty'),
+        method: string(l.method, 'position method'), provenance: string(l.provenance, 'position provenance') };
+    }
+    const first = sourceTime(i.first_seen_ns, now);
+    const last = sourceTime(i.last_seen_ns, now);
+    if (first !== null && (last === null || BigInt(first) > BigInt(last))) invalid('incident freshness');
+    const kind = choice(i.information_kind, kinds, 'information kind');
+    if (location && kind !== 'observed') invalid('incident spatial evidence kind');
+    return { id: string(i.id, 'incident id'), track: i.track_id === null ? null : count(i.track_id, 'track id'),
+      kind: string(i.kind, 'event kind'), semantic: string(i.semantic, 'semantic'),
+      severity: string(i.severity, 'severity'), state: choice(i.state, ['active', 'stale', 'resolved', 'unknown'] as const, 'track state'),
+      information_kind: kind, evidence_status: string(i.evidence_status, 'evidence status'),
+      last_seen_ns: last, first_seen_ns: first, reliability: optionalNumber(i.reliability, 'incident reliability'),
+      priority: optionalNumber(i.priority, 'priority'), review: bool(i.review, 'operator review'), location,
+      localization_reason: string(i.localization_reason, 'localization reason'),
+      reasons: reasons(i.reasons), uncertainty: reasons(i.uncertainty),
+      evidence: bounded(i.evidence, 6, 'incident evidence', entry => {
+        const e = object(entry, 'evidence source');
+        return { sensor_id: string(e.sensor_id, 'evidence sensor'), detector: string(e.detector, 'evidence detector'),
+          modality: string(e.modality, 'evidence modality'), timestamp: sourceTime(e.source_timestamp_ns, now),
+          cached: bool(e.cached, 'cached'), confidence: optionalNumber(e.confidence, 'confidence'),
+          provenance: provenance(e.provenance) };
+      }) };
+  });
+  const total = count(report.total, 'total incidents');
+  if (total < rows.length) invalid('incident total');
+  return { total, rows };
+}
+
+export function parseVisualization(value: unknown) {
+  const v = versioned(value, 'visualization');
+  const now = nanos(v.decision_timestamp_ns, 'visualization timestamp');
+  function stamp(value: unknown) {
+    return sourceTime(value, now);
+  }
+  const sensors = bounded(v.sensors, modalities.length, 'sensors', entry => {
+    const s = object(entry, 'sensor');
+    return { modality: choice(s.modality, modalities, 'modality'), sensor_id: optionalText(s.sensor_id, 'sensor id'),
+      availability: choice(s.availability, healthStates, 'availability'), health: choice(s.health, healthStates, 'health'),
+      freshness: choice(s.freshness, healthStates, 'freshness'), delivery: optionalText(s.delivery, 'delivery'),
+      source: choice(s.source ?? 'unavailable', ['recorded', 'simulated', 'unavailable'] as const, 'sensor source'),
+      reliability: optionalNumber(s.reliability, 'reliability'), recovery_factor: optionalNumber(s.recovery_factor, 'recovery factor'),
+      eligibility: optionalText(s.eligibility, 'eligibility'), recovery: optionalText(s.recovery, 'recovery'),
+      source_timestamp_ns: stamp(s.source_timestamp_ns), age_seconds: optionalNumber(s.age_seconds, 'age'),
+      reasons: bounded(s.reasons, 6, 'health reasons', item => string(item, 'reason')) };
+  });
+  if (sensors.length !== modalities.length || new Set(sensors.map(row => row.modality)).size !== modalities.length)
+    invalid('sensor catalog');
+  const measurements = bounded(v.measurements, 24, 'measurements', entry => {
+    const m = object(entry, 'measurement');
+    const kind = choice(m.kind, kinds, 'measurement kind');
+    const value = optionalNumber(m.value, 'measurement value');
+    const timestamp = stamp(m.source_timestamp_ns);
+    if ((kind === 'unknown') !== (value === null) || (kind === 'observed' && timestamp === null))
+      invalid('measurement evidence');
+    return { key: string(m.key, 'metric'), modality: choice(m.modality, modalities, 'measurement modality'),
+      value, units: string(m.units, 'units'), kind, state: string(m.state, 'measurement state'),
+      source_timestamp_ns: timestamp, provenance: provenance(m.provenance) };
+  });
+  if (new Set(measurements.map(row => row.key)).size !== measurements.length) invalid('duplicate metrics');
+  const fusion = bounded(v.fusion ?? [], 16, 'fusion', entry => {
+    const row = object(entry, 'fusion assessment');
+    return { task: string(row.task, 'fusion task'), support: optionalNumber(row.support, 'support'),
+      coverage: optionalNumber(row.coverage, 'coverage'), disagreement: reasons(row.disagreement),
+      reasons: reasons(row.reasons), uncertainty: reasons(row.uncertainty),
+      contributions: bounded(row.contributions, 20, 'fusion contributions', entry => {
+        const item = object(entry, 'contribution');
+        return { modality: string(item.modality, 'contribution modality'), detector: string(item.detector, 'detector'),
+          sensor_id: string(item.sensor_id, 'contribution source'), polarity: string(item.polarity, 'polarity'),
+          cached: bool(item.cached, 'cached'), eligible: bool(item.eligible, 'eligibility'),
+          weight: optionalNumber(item.weight, 'weight'), reliability: optionalNumber(item.reliability, 'source reliability'),
+          confidence: optionalNumber(item.confidence, 'model confidence'), timestamp: stamp(item.source_timestamp_ns),
+          reasons: reasons(item.reasons) };
+      }) };
+  });
+  const missing = bounded(v.missing ?? [], 24, 'missing estimates', entry => {
+    const row = object(entry, 'missing estimate');
+    const interval = row.interval === null ? null : bounded(row.interval, 2, 'interval', entry => finite(entry, 'interval bound'));
+    if (interval && (interval.length !== 2 || interval[0] > interval[1])) invalid('interval bounds');
+    const kind = choice(row.kind, kinds, 'estimate kind');
+    const value = optionalNumber(row.value, 'estimate value');
+    if (kind === 'unknown' && value !== null) invalid('unknown estimate value');
+    return { key: string(row.key, 'estimate key'), kind, value, units: optionalText(row.units, 'estimate units'),
+      category: choice(row.category, ['inferences', 'reconstructions'] as const, 'estimate category'),
+      method: optionalText(row.method, 'estimate method'), interval, confidence: optionalNumber(row.confidence, 'estimate confidence'),
+      source_timestamp_ns: stamp(row.source_timestamp_ns), provenance: provenance(row.provenance),
+      reasons: reasons(row.reasons), uncertainty: reasons(row.uncertainty),
+      sources: bounded(row.sources, 6, 'estimate sources', entry => {
+        const source = object(entry, 'estimate source');
+        return { sensor_id: string(source.sensor_id, 'estimate source id'), timestamp: stamp(source.source_timestamp_ns),
+          detector: optionalText(source.detector, 'estimate detector'), reliability: optionalNumber(source.reliability, 'estimate reliability') };
+      }) };
+  });
+  return { ...mission(v), decision_timestamp_ns: now, mode: choice(v.mode, modes, 'visualization mode'),
+    sensors, measurements, fusion, missing, recalibration: optionalText(v.recalibration ?? null, 'recalibration') };
+}
+
+export type Visualization = ReturnType<typeof parseVisualization>;
+
 export function parseSnapshot(value: unknown) {
   const s = object(value, 'snapshot');
   const playback = s.playback === null ? null : parsePlayback(s.playback);
@@ -189,6 +362,9 @@ export function parseSnapshot(value: unknown) {
   if ((selected === null) !== (playback === null)) invalid('selected playback');
   const cameras = s.cameras == null ? null : parseCameras(s.cameras);
   const runtime = playback?.runtime;
+  const visual = s.visualization == null ? null : parseVisualization(s.visualization);
+  const visualCompatible = runtime?.hasCurrent && runtime.mission?.mission_id === visual?.mission_id &&
+    runtime.mission?.clock_id === visual?.clock_id && runtime.last_timestamp_ns === visual?.decision_timestamp_ns;
   const compatible = selected === 'fire' && active(playback) && runtime?.hasCurrent &&
     cameras?.mission_id === runtime.mission?.mission_id && cameras?.clock_id === runtime.mission?.clock_id &&
     cameras?.decision_timestamp_ns === runtime.last_timestamp_ns;
@@ -196,6 +372,7 @@ export function parseSnapshot(value: unknown) {
     selected, playback,
     assessment: s.assessment === undefined || s.assessment === null ? null : parseAssessment(s.assessment),
     cameras: compatible ? cameras : null,
+    visualization: visualCompatible ? visual : null,
   };
 }
 
@@ -227,10 +404,11 @@ export function pollDelay(wait: string) {
 
 export class RejectedCommand extends Error {}
 
-async function request(path: string, command?: Command, cameras = false): Promise<unknown> {
+async function request(path: string, command?: Command, cameras = false, compact = true): Promise<unknown> {
   const response = await fetch(path, {
     signal: AbortSignal.timeout(30_000),
-    headers: { 'X-SenseFusion-Telemetry': 'compact', ...(command && { 'Content-Type': 'application/json', 'X-SenseFusion-Command': '1' }),
+    headers: { ...(compact && { 'X-SenseFusion-Telemetry': 'compact', 'X-SenseFusion-Visualization': '1' }),
+      ...(command && { 'Content-Type': 'application/json', 'X-SenseFusion-Command': '1' }),
       ...(cameras && { 'X-SenseFusion-Cameras': '1' }) },
     ...(command && { method: 'POST',
       body: JSON.stringify(command) }),
@@ -245,8 +423,17 @@ async function request(path: string, command?: Command, cameras = false): Promis
   return body;
 }
 
+export function parseInspection(value: unknown) {
+  const snapshot = parseSnapshot(value);
+  const runtime = snapshot.playback?.runtime;
+  if (!runtime?.hasCurrent) return null;
+  const data = object(object(object(value, 'snapshot').playback, 'playback').runtime, 'runtime').current;
+  return { mission: runtime.mission!, timestamp: runtime.last_timestamp_ns!, data: object(data, 'inspection evidence') };
+}
+
 export const api = {
   async catalog() { return parseCatalog(await request('/api/missions')); },
   async status(cameras = false) { return parseSnapshot(await request('/api/status', undefined, cameras)); },
   async command(command: Command, cameras = false) { return parseSnapshot(await request('/api/command', command, cameras)); },
+  async inspect() { return parseInspection(await request('/api/status', undefined, false, false)); },
 };

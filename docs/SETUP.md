@@ -89,3 +89,22 @@ After replay returns `None`, inspect `pipeline.final_speech_result` for the coll
 Install the pinned direct dependencies in `requirements.txt` after reviewing their licenses. The optional faster-whisper dependency adds CTranslate2, ONNX Runtime and PyAV; use CPU INT8 and retain the existing CUDA PyTorch installation. Commands for the pinned model, Windows voice synthesis and evaluation are in [SPEECH_PERCEPTION.md](SPEECH_PERCEPTION.md). Model acquisition requires network access. The recordings are staged and not evidence of real distress.
 
 Keep the Conda CPU ONNX Runtime distribution installed when using the optional recorded FireWatch CUDA launcher. The [CMD launcher and throughput reproduction](RECORDED_THROUGHPUT_39A6D.md) document the operator's `candidate_local` overlay and the optional profiler requirements.
+
+## Build and launch the React dashboard
+
+From the repository root in Windows CMD, use Node.js 24 and the project Conda interpreter.
+
+```cmd
+npm.cmd --prefix dashboard\frontend ci
+npm.cmd --prefix dashboard\frontend test
+npm.cmd --prefix dashboard\frontend run build
+.conda-env\python.exe -B -m dashboard.server --port 8765 --optimized-playback
+```
+
+Open `http://127.0.0.1:8765/` for React or `http://127.0.0.1:8765/classic` for the independent fallback. Recharts 3.8.0 and React Is 19.3.1 are pinned locally. For the already installed CUDA candidate, launch instead with the existing isolated overlay.
+
+```cmd
+.conda-env\python.exe -B scripts\run_firewatch_candidate.py --overlay outputs\firewatch-ort132\candidate_local dashboard --port 8766 --optimized-playback --opencv-threads 4
+```
+
+Select **Recorded fire perception** and **Synchronized evidence · detections** to view frame-bound boxes. **Native raw preview** uses independent video playback. Select the industrial demo to inspect the eight simulated modalities. Pause and expand **Inspect published evidence** to request the full current decision. [Verification and feature limits](VISUAL_INTELLIGENCE_39BCD.md)

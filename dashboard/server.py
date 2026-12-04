@@ -107,7 +107,7 @@ class Handler(BaseHTTPRequestHandler):
         elif path == '/api/missions':
             self._json(200,{'missions':self.server.mission_call(self.server.service.catalog)})
         elif path == '/api/status':
-            kwargs = {"compact": True} if self._wants_compact() else {}
+            kwargs = self._presentation_options()
             self._json(200,self.server.mission_call(self.server.service.status,cameras=self._wants_cameras(), **kwargs))
         elif (recording := RECORDING_URL.fullmatch(self.path)) is not None:
             self._recording(recording[1])
@@ -199,7 +199,7 @@ class Handler(BaseHTTPRequestHandler):
             if not 0 < length <= 4096:
                 self._error(413,'Command length outside limits'); return
             command=json.loads(self.rfile.read(length))
-            kwargs = {"compact": True} if self._wants_compact() else {}
+            kwargs = self._presentation_options()
             self._json(200,self.server.mission_call(self.server.service.execute,command,cameras=self._wants_cameras(), **kwargs))
         except (ValueError,TypeError) as exc:
             self._error(400,str(exc))
@@ -213,6 +213,12 @@ class Handler(BaseHTTPRequestHandler):
 
     def _wants_compact(self):
         return self.headers.get('X-SenseFusion-Telemetry') == 'compact'
+
+    def _presentation_options(self):
+        options = {"compact": True} if self._wants_compact() else {}
+        if options and self.headers.get('X-SenseFusion-Visualization') == '1':
+            options["visualization"] = True
+        return options
 
 
 def main(argv=None):

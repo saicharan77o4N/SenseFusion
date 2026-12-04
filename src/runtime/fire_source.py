@@ -27,6 +27,7 @@ def _component_details(name, evidence):
         return {"detections": [asdict(detection) for detection in evidence.detections]}
     if name == "thermal":
         return {"candidates": [asdict(candidate) for candidate in evidence.candidates],
+                "evidence_sensor_id": evidence.sensor_id, "evidence_timestamp_seconds": evidence.timestamp_seconds,
                 "method": evidence.method, "provenance": evidence.provenance,
                 "limitations": evidence.limitations}
     if name in ("environment_gas", "environment_temperature"):
