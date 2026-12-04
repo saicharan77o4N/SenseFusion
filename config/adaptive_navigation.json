@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "lidar_position_anchor_m": 0.15,
+  "lidar_orientation_anchor_rad": 0.05,
+  "lidar_position_growth_m_s": 0.02,
+  "lidar_position_growth_per_m": 0.05,
+  "lidar_orientation_growth_rad_s": 0.01,
+  "lidar_orientation_growth_per_rad": 0.05,
+  "lidar_position_registration_rmse_factor": 0.05,
+  "lidar_orientation_registration_rmse_rad_per_m": 0.05,
+  "gps_position_floor_m": 0.5,
+  "gps_age_growth_m_s": 0.5,
+  "max_position_uncertainty_m": 5.0,
+  "max_orientation_uncertainty_rad": 0.5
+}

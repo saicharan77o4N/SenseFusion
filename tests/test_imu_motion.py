@@ -137,6 +137,15 @@ class ImuMotionTests(unittest.TestCase):
         self.assertIsNotNone(result.state.position_m)
         self.assertFalse(np.allclose(lidar_pose_to_imu(pose,ext)[:3,3],pose[:3,3]))
 
+    def test_compatible_anchor_preserves_translation_but_segment_change_does_not(self):
+        ext=load_extrinsic(Path('data/trajectories/newer_college/calibration/ouster_imu_lidar_transforms.yaml'))
+        self.engine.initialize(ORIGIN,rotation_world_from_imu=np.eye(3),position_m=(0,0,0),velocity_m_s=(1,2,3),gravity_world_m_s2=(0,0,-9.81),coordinate_frame='lidar_segment_0')
+        odom=SimpleNamespace(status=OdometryStatus.ACCEPTED,continuity=True,local_pose=np.eye(4),frame='os1_lidar',timestamp_ns=ORIGIN,segment=0)
+        self.engine.anchor_lidar(odom,ext,ORIGIN)
+        np.testing.assert_allclose(self.engine.v,(1,2,3)); np.testing.assert_allclose(self.engine.gravity,(0,0,-9.81))
+        self.engine.anchor_lidar(replace_dummy(odom,timestamp_ns=ORIGIN+1,segment=1),ext,ORIGIN+1)
+        self.assertIsNone(self.engine.v); self.assertIsNone(self.engine.gravity)
+
     def test_uncertainty_limit_abstains(self):
         self.initialize(); self.engine.config['max_uncertainty']=.001
         result=self.engine.consume(item(.01,self.monitor))

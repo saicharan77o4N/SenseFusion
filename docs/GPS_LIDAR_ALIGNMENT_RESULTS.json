@@ -1,0 +1,5101 @@
+{
+  "recorded": [
+    {
+      "mission": "newer_college_01.json",
+      "observations": 100,
+      "eligible_gps_observations": 100,
+      "distinct_gps": 50,
+      "alignment_available_observations": 0,
+      "corrected_observations": 0,
+      "alignment_reasons": {
+        "unverified_sensor_origins": 100
+      },
+      "modes": {
+        "lidar_only": 100
+      },
+      "engine_latency_ms": {
+        "median": 11.398299999999999,
+        "p95": 13.134954999999998,
+        "max": 14.9066
+      },
+      "sensor_origin_compatibility": "unverified",
+      "alignment_rmse_m": null,
+      "transform_error": null,
+      "position_rmse_m": null,
+      "note": "Recorded sensor-origin relationship is unverified or GPS is absent; no reference poses are used."
+    },
+    {
+      "mission": "newer_college_extended_12_23.json",
+      "observations": 109,
+      "eligible_gps_observations": 0,
+      "distinct_gps": 0,
+      "alignment_available_observations": 0,
+      "corrected_observations": 0,
+      "alignment_reasons": {
+        "insufficient_correspondences": 109
+      },
+      "modes": {
+        "lidar_only": 108,
+        "lidar_imu": 1
+      },
+      "engine_latency_ms": {
+        "median": 11.8903,
+        "p95": 19.642279999999996,
+        "max": 22.8455
+      },
+      "sensor_origin_compatibility": "no_gps",
+      "alignment_rmse_m": null,
+      "transform_error": null,
+      "position_rmse_m": null,
+      "note": "Recorded sensor-origin relationship is unverified or GPS is absent; no reference poses are used."
+    }
+  ],
+  "synthetic": {
+    "description": "Deterministic 3D trajectory; co-located origins, 0.05 m Gaussian GPS noise, linearly accumulating LiDAR drift; GPS every 0.5 s, scan decisions every 0.1 s.",
+    "seed": 3202,
+    "observations": 160,
+    "outage_indices": [
+      65,
+      105
+    ],
+    "alignment_available_observations": 135,
+    "first_alignment_index": 25,
+    "alignment_rmse_m": 0.06301440005690058,
+    "alignment_correspondences": 6,
+    "rotation_error_rad": 0.11889128850348914,
+    "translation_error_m": 0.047243352979811866,
+    "position_comparison_count": 160,
+    "lidar_only_rmse_m": 0.4620074404162773,
+    "corrected_rmse_m": 0.35695599910030074,
+    "max_correction_offset_m": 0.5330106609148428,
+    "max_correction_step_m": 0.05000000000000001,
+    "non_new_gps_correction_changes": 0,
+    "outage_correction_changes": 0,
+    "outage_continuous_positions": 40,
+    "outage_positions": 40,
+    "restoration_correction_step_m": 0.05,
+    "restoration_continuity": true,
+    "engine_latency_ms": {
+      "median": 0.04005,
+      "p95": 0.0595,
+      "max": 0.2376
+    },
+    "rows": [
+      {
+        "index": 0,
+        "time_s": 0.0,
+        "gps_new": true,
+        "gps_interrupted": false,
+        "gps_distinct": true,
+        "alignment_available": false,
+        "continuity": false,
+        "lidar_position_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "truth_position_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "corrected_position_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "correction_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "correction_step_m": 0.0,
+        "reasons": [
+          "gps_and_local_frames_not_aligned"
+        ]
+      },
+      {
+        "index": 1,
+        "time_s": 0.1,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": false,
+        "continuity": true,
+        "lidar_position_m": [
+          0.03949999999999999,
+          0.06547722105649036,
+          0.0084992187744137
+        ],
+        "truth_position_m": [
+          0.034999999999999996,
+          0.06747722105649036,
+          0.007499218774413699
+        ],
+        "corrected_position_m": [
+          0.03949999999999999,
+          0.06547722105649036,
+          0.0084992187744137
+        ],
+        "correction_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "correction_step_m": 0.0,
+        "reasons": [
+          "gps_and_local_frames_not_aligned"
+        ]
+      },
+      {
+        "index": 2,
+        "time_s": 0.2,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": false,
+        "continuity": true,
+        "lidar_position_m": [
+          0.07899999999999999,
+          0.13081782379701656,
+          0.0169937507812035
+        ],
+        "truth_position_m": [
+          0.06999999999999999,
+          0.13481782379701657,
+          0.014993750781203498
+        ],
+        "corrected_position_m": [
+          0.07899999999999999,
+          0.13081782379701656,
+          0.0169937507812035
+        ],
+        "correction_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "correction_step_m": 0.0,
+        "reasons": [
+          "gps_and_local_frames_not_aligned"
+        ]
+      },
+      {
+        "index": 3,
+        "time_s": 0.30000000000000004,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": false,
+        "continuity": true,
+        "lidar_position_m": [
+          0.11850000000000001,
+          0.1958854665110225,
+          0.025478912181822706
+        ],
+        "truth_position_m": [
+          0.10500000000000001,
+          0.20188546651102252,
+          0.022478912181822706
+        ],
+        "corrected_position_m": [
+          0.11850000000000001,
+          0.1958854665110225,
+          0.025478912181822706
+        ],
+        "correction_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "correction_step_m": 0.0,
+        "reasons": [
+          "gps_and_local_frames_not_aligned"
+        ]
+      },
+      {
+        "index": 4,
+        "time_s": 0.4,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": false,
+        "continuity": true,
+        "lidar_position_m": [
+          0.15799999999999997,
+          0.2605443601387363,
+          0.03395002499404845
+        ],
+        "truth_position_m": [
+          0.13999999999999999,
+          0.2685443601387363,
+          0.029950024994048446
+        ],
+        "corrected_position_m": [
+          0.15799999999999997,
+          0.2605443601387363,
+          0.03395002499404845
+        ],
+        "correction_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "correction_step_m": 0.0,
+        "reasons": [
+          "gps_and_local_frames_not_aligned"
+        ]
+      },
+      {
+        "index": 5,
+        "time_s": 0.5,
+        "gps_new": true,
+        "gps_interrupted": false,
+        "gps_distinct": true,
+        "alignment_available": false,
+        "continuity": true,
+        "lidar_position_m": [
+          0.19749999999999998,
+          0.32465954319761814,
+          0.04240242001556831
+        ],
+        "truth_position_m": [
+          0.175,
+          0.33465954319761815,
+          0.03740242001556831
+        ],
+        "corrected_position_m": [
+          0.19749999999999998,
+          0.32465954319761814,
+          0.04240242001556831
+        ],
+        "correction_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "correction_step_m": 0.0,
+        "reasons": [
+          "gps_and_local_frames_not_aligned"
+        ]
+      },
+      {
+        "index": 6,
+        "time_s": 0.6000000000000001,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": false,
+        "continuity": true,
+        "lidar_position_m": [
+          0.23700000000000002,
+          0.3880971550332468,
+          0.05083143974207977
+        ],
+        "truth_position_m": [
+          0.21000000000000002,
+          0.40009715503324683,
+          0.04483143974207977
+        ],
+        "corrected_position_m": [
+          0.23700000000000002,
+          0.3880971550332468,
+          0.05083143974207977
+        ],
+        "correction_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "correction_step_m": 0.0,
+        "reasons": [
+          "gps_and_local_frames_not_aligned"
+        ]
+      },
+      {
+        "index": 7,
+        "time_s": 0.7000000000000001,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": false,
+        "continuity": true,
+        "lidar_position_m": [
+          0.27649999999999997,
+          0.45072470684140437,
+          0.05923244127807879
+        ],
+        "truth_position_m": [
+          0.245,
+          0.4647247068414044,
+          0.052232441278078794
+        ],
+        "corrected_position_m": [
+          0.27649999999999997,
+          0.45072470684140437,
+          0.05923244127807879
+        ],
+        "correction_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "correction_step_m": 0.0,
+        "reasons": [
+          "gps_and_local_frames_not_aligned"
+        ]
+      },
+      {
+        "index": 8,
+        "time_s": 0.8,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": false,
+        "continuity": true,
+        "lidar_position_m": [
+          0.31599999999999995,
+          0.512411349912635,
+          0.06760079923851836
+        ],
+        "truth_position_m": [
+          0.27999999999999997,
+          0.528411349912635,
+          0.05960079923851836
+        ],
+        "corrected_position_m": [
+          0.31599999999999995,
+          0.512411349912635,
+          0.06760079923851836
+        ],
+        "correction_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "correction_step_m": 0.0,
+        "reasons": [
+          "gps_and_local_frames_not_aligned"
+        ]
+      },
+      {
+        "index": 9,
+        "time_s": 0.9,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": false,
+        "continuity": true,
+        "lidar_position_m": [
+          0.3555,
+          0.5730281405561706,
+          0.07593190863952362
+        ],
+        "truth_position_m": [
+          0.315,
+          0.5910281405561706,
+          0.06693190863952363
+        ],
+        "corrected_position_m": [
+          0.3555,
+          0.5730281405561706,
+          0.07593190863952362
+        ],
+        "correction_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "correction_step_m": 0.0,
+        "reasons": [
+          "gps_and_local_frames_not_aligned"
+        ]
+      },
+      {
+        "index": 10,
+        "time_s": 1.0,
+        "gps_new": true,
+        "gps_interrupted": false,
+        "gps_distinct": true,
+        "alignment_available": false,
+        "continuity": true,
+        "lidar_position_m": [
+          0.39499999999999996,
+          0.6324483011668454,
+          0.08422118777635687
+        ],
+        "truth_position_m": [
+          0.35,
+          0.6524483011668454,
+          0.07422118777635688
+        ],
+        "corrected_position_m": [
+          0.39499999999999996,
+          0.6324483011668454,
+          0.08422118777635687
+        ],
+        "correction_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "correction_step_m": 0.0,
+        "reasons": [
+          "gps_and_local_frames_not_aligned"
+        ]
+      },
+      {
+        "index": 11,
+        "time_s": 1.1,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": false,
+        "continuity": true,
+        "lidar_position_m": [
+          0.4345,
+          0.6905474769064261,
+          0.09246408108683385
+        ],
+        "truth_position_m": [
+          0.385,
+          0.7125474769064262,
+          0.08146408108683385
+        ],
+        "corrected_position_m": [
+          0.4345,
+          0.6905474769064261,
+          0.09246408108683385
+        ],
+        "correction_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "correction_step_m": 0.0,
+        "reasons": [
+          "gps_and_local_frames_not_aligned"
+        ]
+      },
+      {
+        "index": 12,
+        "time_s": 1.2000000000000002,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": false,
+        "continuity": true,
+        "lidar_position_m": [
+          0.47400000000000003,
+          0.7472039874796698,
+          0.10065606199840188
+        ],
+        "truth_position_m": [
+          0.42000000000000004,
+          0.7712039874796698,
+          0.08865606199840188
+        ],
+        "corrected_position_m": [
+          0.47400000000000003,
+          0.7472039874796698,
+          0.10065606199840188
+        ],
+        "correction_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "correction_step_m": 0.0,
+        "reasons": [
+          "gps_and_local_frames_not_aligned"
+        ]
+      },
+      {
+        "index": 13,
+        "time_s": 1.3,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": false,
+        "continuity": true,
+        "lidar_position_m": [
+          0.5135,
+          0.8022990734953415,
+          0.10879263575710028
+        ],
+        "truth_position_m": [
+          0.45499999999999996,
+          0.8282990734953415,
+          0.09579263575710029
+        ],
+        "corrected_position_m": [
+          0.5135,
+          0.8022990734953415,
+          0.10879263575710028
+        ],
+        "correction_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "correction_step_m": 0.0,
+        "reasons": [
+          "gps_and_local_frames_not_aligned"
+        ]
+      },
+      {
+        "index": 14,
+        "time_s": 1.4000000000000001,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": false,
+        "continuity": true,
+        "lidar_position_m": [
+          0.5529999999999999,
+          0.8557171369134045,
+          0.11686934223663542
+        ],
+        "truth_position_m": [
+          0.49,
+          0.8837171369134045,
+          0.10286934223663542
+        ],
+        "corrected_position_m": [
+          0.5529999999999999,
+          0.8557171369134045,
+          0.11686934223663542
+        ],
+        "correction_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "correction_step_m": 0.0,
+        "reasons": [
+          "gps_and_local_frames_not_aligned"
+        ]
+      },
+      {
+        "index": 15,
+        "time_s": 1.5,
+        "gps_new": true,
+        "gps_interrupted": false,
+        "gps_distinct": true,
+        "alignment_available": false,
+        "continuity": true,
+        "lidar_position_m": [
+          0.5924999999999999,
+          0.9073459750915498,
+          0.12488175872581427
+        ],
+        "truth_position_m": [
+          0.5249999999999999,
+          0.9373459750915498,
+          0.10988175872581427
+        ],
+        "corrected_position_m": [
+          0.5924999999999999,
+          0.9073459750915498,
+          0.12488175872581427
+        ],
+        "correction_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "correction_step_m": 0.0,
+        "reasons": [
+          "gps_and_local_frames_not_aligned"
+        ]
+      },
+      {
+        "index": 16,
+        "time_s": 1.6,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": false,
+        "continuity": true,
+        "lidar_position_m": [
+          0.6319999999999999,
+          0.9570770079572097,
+          0.13282550269259513
+        ],
+        "truth_position_m": [
+          0.5599999999999999,
+          0.9890770079572098,
+          0.11682550269259515
+        ],
+        "corrected_position_m": [
+          0.6319999999999999,
+          0.9570770079572097,
+          0.13282550269259513
+        ],
+        "correction_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "correction_step_m": 0.0,
+        "reasons": [
+          "gps_and_local_frames_not_aligned"
+        ]
+      },
+      {
+        "index": 17,
+        "time_s": 1.7000000000000002,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": false,
+        "continuity": true,
+        "lidar_position_m": [
+          0.6715,
+          1.004805497845102,
+          0.14069623452302743
+        ],
+        "truth_position_m": [
+          0.595,
+          1.038805497845102,
+          0.12369623452302743
+        ],
+        "corrected_position_m": [
+          0.6715,
+          1.004805497845102,
+          0.14069623452302743
+        ],
+        "correction_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "correction_step_m": 0.0,
+        "reasons": [
+          "gps_and_local_frames_not_aligned"
+        ]
+      },
+      {
+        "index": 18,
+        "time_s": 1.8,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": false,
+        "continuity": true,
+        "lidar_position_m": [
+          0.711,
+          1.0504307615552138,
+          0.14848966023336907
+        ],
+        "truth_position_m": [
+          0.63,
+          1.0864307615552138,
+          0.13048966023336905
+        ],
+        "corrected_position_m": [
+          0.711,
+          1.0504307615552138,
+          0.14848966023336907
+        ],
+        "correction_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "correction_step_m": 0.0,
+        "reasons": [
+          "gps_and_local_frames_not_aligned"
+        ]
+      },
+      {
+        "index": 19,
+        "time_s": 1.9000000000000001,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": false,
+        "continuity": true,
+        "lidar_position_m": [
+          0.7505000000000001,
+          1.0938563742018794,
+          0.15620153415368665
+        ],
+        "truth_position_m": [
+          0.665,
+          1.1318563742018795,
+          0.13720153415368663
+        ],
+        "corrected_position_m": [
+          0.7505000000000001,
+          1.0938563742018794,
+          0.15620153415368665
+        ],
+        "correction_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "correction_step_m": 0.0,
+        "reasons": [
+          "gps_and_local_frames_not_aligned"
+        ]
+      },
+      {
+        "index": 20,
+        "time_s": 2.0,
+        "gps_new": true,
+        "gps_interrupted": false,
+        "gps_distinct": true,
+        "alignment_available": false,
+        "continuity": true,
+        "lidar_position_m": [
+          0.7899999999999999,
+          1.1349903644412251,
+          0.16382766158126089
+        ],
+        "truth_position_m": [
+          0.7,
+          1.1749903644412252,
+          0.1438276615812609
+        ],
+        "corrected_position_m": [
+          0.7899999999999999,
+          1.1349903644412251,
+          0.16382766158126089
+        ],
+        "correction_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "correction_step_m": 0.0,
+        "reasons": [
+          "gps_and_local_frames_not_aligned"
+        ]
+      },
+      {
+        "index": 21,
+        "time_s": 2.1,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": false,
+        "continuity": true,
+        "lidar_position_m": [
+          0.8295,
+          1.1737454006817145,
+          0.17136390140213933
+        ],
+        "truth_position_m": [
+          0.735,
+          1.2157454006817145,
+          0.15036390140213934
+        ],
+        "corrected_position_m": [
+          0.8295,
+          1.1737454006817145,
+          0.17136390140213933
+        ],
+        "correction_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "correction_step_m": 0.0,
+        "reasons": [
+          "gps_and_local_frames_not_aligned"
+        ]
+      },
+      {
+        "index": 22,
+        "time_s": 2.2,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": false,
+        "continuity": true,
+        "lidar_position_m": [
+          0.869,
+          1.2100389679007808,
+          0.17880616867919774
+        ],
+        "truth_position_m": [
+          0.77,
+          1.2540389679007808,
+          0.15680616867919775
+        ],
+        "corrected_position_m": [
+          0.869,
+          1.2100389679007808,
+          0.17880616867919774
+        ],
+        "correction_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "correction_step_m": 0.0,
+        "reasons": [
+          "gps_and_local_frames_not_aligned"
+        ]
+      },
+      {
+        "index": 23,
+        "time_s": 2.3000000000000003,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": false,
+        "continuity": true,
+        "lidar_position_m": [
+          0.9085000000000001,
+          1.243793534709552,
+          0.18615043720509278
+        ],
+        "truth_position_m": [
+          0.805,
+          1.289793534709552,
+          0.16315043720509279
+        ],
+        "corrected_position_m": [
+          0.9085000000000001,
+          1.243793534709552,
+          0.18615043720509278
+        ],
+        "correction_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "correction_step_m": 0.0,
+        "reasons": [
+          "gps_and_local_frames_not_aligned"
+        ]
+      },
+      {
+        "index": 24,
+        "time_s": 2.4000000000000004,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": false,
+        "continuity": true,
+        "lidar_position_m": [
+          0.9480000000000001,
+          1.2749367103274214,
+          0.19339274201851064
+        ],
+        "truth_position_m": [
+          0.8400000000000001,
+          1.3229367103274214,
+          0.16939274201851065
+        ],
+        "corrected_position_m": [
+          0.9480000000000001,
+          1.2749367103274214,
+          0.19339274201851064
+        ],
+        "correction_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "correction_step_m": 0.0,
+        "reasons": [
+          "gps_and_local_frames_not_aligned"
+        ]
+      },
+      {
+        "index": 25,
+        "time_s": 2.5,
+        "gps_new": true,
+        "gps_interrupted": false,
+        "gps_distinct": true,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          0.9875,
+          1.3034013911486426,
+          0.20052918188213864
+        ],
+        "truth_position_m": [
+          0.875,
+          1.3534013911486427,
+          0.17552918188213865
+        ],
+        "corrected_position_m": [
+          0.9928572387338653,
+          1.3052945605419723,
+          0.20113313315242534
+        ],
+        "correction_m": [
+          0.005357238733865295,
+          0.001893169393329804,
+          0.0006039512702866956
+        ],
+        "correction_step_m": 0.005713917600066375,
+        "reasons": []
+      },
+      {
+        "index": 26,
+        "time_s": 2.6,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          1.027,
+          1.3291258966042034,
+          0.20755592172081186
+        ],
+        "truth_position_m": [
+          0.9099999999999999,
+          1.3811258966042035,
+          0.18155592172081186
+        ],
+        "corrected_position_m": [
+          1.0323572387338653,
+          1.3310190659975332,
+          0.20815987299109856
+        ],
+        "correction_m": [
+          0.005357238733865295,
+          0.001893169393329804,
+          0.0006039512702866956
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 27,
+        "time_s": 2.7,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          1.0665,
+          1.3520540940438996,
+          0.21446919501830997
+        ],
+        "truth_position_m": [
+          0.945,
+          1.4060540940438997,
+          0.18746919501830997
+        ],
+        "corrected_position_m": [
+          1.0718572387338654,
+          1.3539472634372294,
+          0.21507314628859667
+        ],
+        "correction_m": [
+          0.005357238733865295,
+          0.001893169393329804,
+          0.0006039512702866956
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 28,
+        "time_s": 2.8000000000000003,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          1.1059999999999999,
+          1.3721355123857737,
+          0.22126530617130732
+        ],
+        "truth_position_m": [
+          0.98,
+          1.4281355123857737,
+          0.19326530617130733
+        ],
+        "corrected_position_m": [
+          1.1113572387338653,
+          1.3740286817791034,
+          0.22186925744159403
+        ],
+        "correction_m": [
+          0.005357238733865295,
+          0.001893169393329804,
+          0.0006039512702866956
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 29,
+        "time_s": 2.9000000000000004,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          1.1455000000000002,
+          1.3893254443028082,
+          0.2279406327990049
+        ],
+        "truth_position_m": [
+          1.0150000000000001,
+          1.4473254443028083,
+          0.1989406327990049
+        ],
+        "corrected_position_m": [
+          1.1508572387338656,
+          1.391218613696138,
+          0.2285445840692916
+        ],
+        "correction_m": [
+          0.005357238733865295,
+          0.001893169393329804,
+          0.0006039512702866956
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 30,
+        "time_s": 3.0,
+        "gps_new": true,
+        "gps_interrupted": false,
+        "gps_distinct": true,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          1.1849999999999998,
+          1.4035850367399885,
+          0.23449162800700024
+        ],
+        "truth_position_m": [
+          1.0499999999999998,
+          1.4635850367399885,
+          0.20449162800700024
+        ],
+        "corrected_position_m": [
+          1.184982661236911,
+          1.408818922536913,
+          0.23700807266301385
+        ],
+        "correction_m": [
+          -1.7338763088923202e-05,
+          0.005233885796924496,
+          0.0025164446560136137
+        ],
+        "correction_step_m": 0.006610907676746253,
+        "reasons": []
+      },
+      {
+        "index": 31,
+        "time_s": 3.1,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          1.2245,
+          1.414881369578462,
+          0.24091482260398106
+        ],
+        "truth_position_m": [
+          1.085,
+          1.476881369578462,
+          0.20991482260398106
+        ],
+        "corrected_position_m": [
+          1.224482661236911,
+          1.4201152553753864,
+          0.24343126725999467
+        ],
+        "correction_m": [
+          -1.7338763088923202e-05,
+          0.005233885796924496,
+          0.0025164446560136137
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 32,
+        "time_s": 3.2,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          1.2639999999999998,
+          1.4231875222875296,
+          0.24720682726985682
+        ],
+        "truth_position_m": [
+          1.1199999999999999,
+          1.4871875222875297,
+          0.21520682726985682
+        ],
+        "corrected_position_m": [
+          1.263982661236911,
+          1.4284214080844542,
+          0.24972327192587043
+        ],
+        "correction_m": [
+          -1.7338763088923202e-05,
+          0.005233885796924496,
+          0.0025164446560136137
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 33,
+        "time_s": 3.3000000000000003,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          1.3035,
+          1.428482628429524,
+          0.25336433467397357
+        ],
+        "truth_position_m": [
+          1.155,
+          1.494482628429524,
+          0.22036433467397357
+        ],
+        "corrected_position_m": [
+          1.3034826612369113,
+          1.4337165142264485,
+          0.2558807793299872
+        ],
+        "correction_m": [
+          -1.7338763088923202e-05,
+          0.005233885796924496,
+          0.0025164446560136137
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 34,
+        "time_s": 3.4000000000000004,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          1.343,
+          1.430751917907214,
+          0.2593841215420878
+        ],
+        "truth_position_m": [
+          1.19,
+          1.498751917907214,
+          0.2253841215420878
+        ],
+        "corrected_position_m": [
+          1.3429826612369111,
+          1.4359858037041384,
+          0.2619005661981014
+        ],
+        "correction_m": [
+          -1.7338763088923202e-05,
+          0.005233885796924496,
+          0.0025164446560136137
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 35,
+        "time_s": 3.5,
+        "gps_new": true,
+        "gps_interrupted": false,
+        "gps_distinct": true,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          1.3824999999999998,
+          1.4299867468682046,
+          0.26526305067080813
+        ],
+        "truth_position_m": [
+          1.2249999999999999,
+          1.4999867468682047,
+          0.2302630506708081
+        ],
+        "corrected_position_m": [
+          1.3822460019070284,
+          1.435593538715414,
+          0.28543554733285487
+        ],
+        "correction_m": [
+          -0.0002539980929715512,
+          0.005606791847209263,
+          0.020172496662046725
+        ],
+        "correction_step_m": 0.017661575212888157,
+        "reasons": []
+      },
+      {
+        "index": 36,
+        "time_s": 3.6,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          1.422,
+          1.426184615205786,
+          0.270998072888245
+        ],
+        "truth_position_m": [
+          1.26,
+          1.498184615205786,
+          0.234998072888245
+        ],
+        "corrected_position_m": [
+          1.4217460019070285,
+          1.4317914070529953,
+          0.29117056955029175
+        ],
+        "correction_m": [
+          -0.0002539980929715512,
+          0.005606791847209263,
+          0.020172496662046725
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 37,
+        "time_s": 3.7,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          1.4615,
+          1.4193491716207935,
+          0.27658622895964424
+        ],
+        "truth_position_m": [
+          1.295,
+          1.4933491716207936,
+          0.23958622895964427
+        ],
+        "corrected_position_m": [
+          1.4612460019070286,
+          1.424955963468003,
+          0.296758725621691
+        ],
+        "correction_m": [
+          -0.0002539980929715512,
+          0.005606791847209263,
+          0.020172496662046725
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 38,
+        "time_s": 3.8000000000000003,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          1.5010000000000001,
+          1.409490206234237,
+          0.2820246514368121
+        ],
+        "truth_position_m": [
+          1.33,
+          1.485490206234237,
+          0.24402465143681212
+        ],
+        "corrected_position_m": [
+          1.5007460019070287,
+          1.4150969980814463,
+          0.30219714809885884
+        ],
+        "correction_m": [
+          -0.0002539980929715512,
+          0.005606791847209263,
+          0.020172496662046725
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 39,
+        "time_s": 3.9000000000000004,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          1.5405,
+          1.3966236307656492,
+          0.2873105664501773
+        ],
+        "truth_position_m": [
+          1.365,
+          1.4746236307656493,
+          0.2483105664501773
+        ],
+        "corrected_position_m": [
+          1.5402460019070285,
+          1.4022304226128586,
+          0.307483063112224
+        ],
+        "correction_m": [
+          -0.0002539980929715512,
+          0.005606791847209263,
+          0.020172496662046725
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 40,
+        "time_s": 4.0,
+        "gps_new": true,
+        "gps_interrupted": false,
+        "gps_distinct": true,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          1.5799999999999998,
+          1.3807714463172927,
+          0.2924412954423689
+        ],
+        "truth_position_m": [
+          1.4,
+          1.4607714463172927,
+          0.25244129544236893
+        ],
+        "corrected_position_m": [
+          1.573784417895994,
+          1.3851540337181367,
+          0.32526891586097123
+        ],
+        "correction_m": [
+          -0.006215582104005812,
+          0.0043825874008441386,
+          0.0328276204186023
+        ],
+        "correction_step_m": 0.01404248260603718,
+        "reasons": []
+      },
+      {
+        "index": 41,
+        "time_s": 4.1000000000000005,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          1.6195000000000002,
+          1.3619616988294432,
+          0.297414256842228
+        ],
+        "truth_position_m": [
+          1.435,
+          1.4439616988294433,
+          0.256414256842228
+        ],
+        "corrected_position_m": [
+          1.6132844178959944,
+          1.3663442862302873,
+          0.3302418772608303
+        ],
+        "correction_m": [
+          -0.006215582104005812,
+          0.0043825874008441386,
+          0.0328276204186023
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 42,
+        "time_s": 4.2,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          1.659,
+          1.3402284222969456,
+          0.30222696767820506
+        ],
+        "truth_position_m": [
+          1.47,
+          1.4242284222969457,
+          0.2602269676782051
+        ],
+        "corrected_position_m": [
+          1.6527844178959943,
+          1.3446110096977897,
+          0.3350545880968074
+        ],
+        "correction_m": [
+          -0.006215582104005812,
+          0.0043825874008441386,
+          0.0328276204186023
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 43,
+        "time_s": 4.3,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          1.6985,
+          1.3156115698620028,
+          0.30687704513013664
+        ],
+        "truth_position_m": [
+          1.505,
+          1.4016115698620029,
+          0.26387704513013666
+        ],
+        "corrected_position_m": [
+          1.6922844178959942,
+          1.3199941572628469,
+          0.33970466554873896
+        ],
+        "correction_m": [
+          -0.006215582104005812,
+          0.0043825874008441386,
+          0.0328276204186023
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 44,
+        "time_s": 4.4,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          1.738,
+          1.2881569329227145,
+          0.3113622080184306
+        ],
+        "truth_position_m": [
+          1.54,
+          1.3761569329227146,
+          0.26736220801843064
+        ],
+        "corrected_position_m": [
+          1.7317844178959942,
+          1.2925395203235586,
+          0.34418982843703294
+        ],
+        "correction_m": [
+          -0.006215582104005812,
+          0.0043825874008441386,
+          0.0328276204186023
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 45,
+        "time_s": 4.5,
+        "gps_new": true,
+        "gps_interrupted": false,
+        "gps_distinct": true,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          1.7774999999999999,
+          1.2579160484211436,
+          0.31568027822972855
+        ],
+        "truth_position_m": [
+          1.575,
+          1.3479160484211437,
+          0.27068027822972857
+        ],
+        "corrected_position_m": [
+          1.7540994775013963,
+          1.258737559685044,
+          0.35421416063470185
+        ],
+        "correction_m": [
+          -0.023400522498603596,
+          0.0008215112639004328,
+          0.0385338824049733
+        ],
+        "correction_step_m": 0.018454399623832017,
+        "reasons": []
+      },
+      {
+        "index": 46,
+        "time_s": 4.6000000000000005,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          1.8170000000000002,
+          1.2249460944986168,
+          0.3198291820781563
+        ],
+        "truth_position_m": [
+          1.61,
+          1.3169460944986169,
+          0.2738291820781563
+        ],
+        "corrected_position_m": [
+          1.7935994775013966,
+          1.2257676057625173,
+          0.3583630644831296
+        ],
+        "correction_m": [
+          -0.023400522498603596,
+          0.0008215112639004328,
+          0.0385338824049733
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 47,
+        "time_s": 4.7,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          1.8565,
+          1.1893097747295283,
+          0.3238069516013099
+        ],
+        "truth_position_m": [
+          1.645,
+          1.2833097747295283,
+          0.2768069516013099
+        ],
+        "corrected_position_m": [
+          1.8330994775013965,
+          1.1901312859934288,
+          0.3623408340062832
+        ],
+        "correction_m": [
+          -0.023400522498603596,
+          0.0008215112639004328,
+          0.0385338824049733
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 48,
+        "time_s": 4.800000000000001,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          1.8960000000000001,
+          1.1510751911680241,
+          0.3276117257901679
+        ],
+        "truth_position_m": [
+          1.6800000000000002,
+          1.2470751911680242,
+          0.2796117257901679
+        ],
+        "corrected_position_m": [
+          1.8725994775013965,
+          1.1518967024319247,
+          0.3661456081951412
+        ],
+        "correction_m": [
+          -0.023400522498603596,
+          0.0008215112639004328,
+          0.0385338824049733
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 49,
+        "time_s": 4.9,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          1.9355,
+          1.1103157064646172,
+          0.3312417517521616
+        ],
+        "truth_position_m": [
+          1.715,
+          1.2083157064646173,
+          0.2822417517521616
+        ],
+        "corrected_position_m": [
+          1.9120994775013964,
+          1.1111372177285177,
+          0.3697756341571349
+        ],
+        "correction_m": [
+          -0.023400522498603596,
+          0.0008215112639004328,
+          0.0385338824049733
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 50,
+        "time_s": 5.0,
+        "gps_new": true,
+        "gps_interrupted": false,
+        "gps_distinct": true,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          1.975,
+          1.0671097953318818,
+          0.33469538580667585
+        ],
+        "truth_position_m": [
+          1.75,
+          1.1671097953318819,
+          0.28469538580667586
+        ],
+        "corrected_position_m": [
+          1.9260333847343656,
+          1.065289539129961,
+          0.37914334347018425
+        ],
+        "correction_m": [
+          -0.0489666152656344,
+          -0.0018202562019208187,
+          0.0444479576635084
+        ],
+        "correction_step_m": 0.026373856769147615,
+        "reasons": []
+      },
+      {
+        "index": 51,
+        "time_s": 5.1000000000000005,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          2.0145,
+          1.0215408856599797,
+          0.3379710945122958
+        ],
+        "truth_position_m": [
+          1.7850000000000001,
+          1.1235408856599798,
+          0.2869710945122958
+        ],
+        "corrected_position_m": [
+          1.9655333847343655,
+          1.019720629458059,
+          0.3824190521758042
+        ],
+        "correction_m": [
+          -0.0489666152656344,
+          -0.0018202562019208187,
+          0.0444479576635084
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 52,
+        "time_s": 5.2,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          2.054,
+          0.9736971896036889,
+          0.3410674556251579
+        ],
+        "truth_position_m": [
+          1.8199999999999998,
+          1.0776971896036889,
+          0.2890674556251579
+        ],
+        "corrected_position_m": [
+          2.0050333847343653,
+          0.9718769334017681,
+          0.3855154132886663
+        ],
+        "correction_m": [
+          -0.0489666152656344,
+          -0.0018202562019208187,
+          0.0444479576635084
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 53,
+        "time_s": 5.300000000000001,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          2.0935,
+          0.9236715249829298,
+          0.3439831589878061
+        ],
+        "truth_position_m": [
+          1.8550000000000002,
+          1.0296715249829298,
+          0.29098315898780613
+        ],
+        "corrected_position_m": [
+          2.0445333847343656,
+          0.921851268781009,
+          0.3884311166513145
+        ],
+        "correction_m": [
+          -0.0489666152656344,
+          -0.0018202562019208187,
+          0.0444479576635084
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 54,
+        "time_s": 5.4,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          2.133,
+          0.8715611273583973,
+          0.3467170073479977
+        ],
+        "truth_position_m": [
+          1.89,
+          0.9795611273583973,
+          0.2927170073479977
+        ],
+        "corrected_position_m": [
+          2.0840333847343655,
+          0.8697408711564765,
+          0.3911649650115061
+        ],
+        "correction_m": [
+          -0.0489666152656344,
+          -0.0018202562019208187,
+          0.0444479576635084
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 55,
+        "time_s": 5.5,
+        "gps_new": true,
+        "gps_interrupted": false,
+        "gps_distinct": true,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          2.1725,
+          0.817467453162774,
+          0.34926791710694666
+        ],
+        "truth_position_m": [
+          1.9249999999999998,
+          0.927467453162774,
+          0.29426791710694666
+        ],
+        "corrected_position_m": [
+          2.1158812631909454,
+          0.8182158588489811,
+          0.3927648733065129
+        ],
+        "correction_m": [
+          -0.056618736809054465,
+          0.0007484056862070783,
+          0.04349695619956625
+        ],
+        "correction_step_m": 0.008127569857910442,
+        "reasons": []
+      },
+      {
+        "index": 56,
+        "time_s": 5.6000000000000005,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          2.2119999999999997,
+          0.7614959742861224,
+          0.35163491899653804
+        ],
+        "truth_position_m": [
+          1.96,
+          0.8734959742861224,
+          0.29563491899653804
+        ],
+        "corrected_position_m": [
+          2.1553812631909453,
+          0.7622443799723294,
+          0.39513187519610427
+        ],
+        "correction_m": [
+          -0.056618736809054465,
+          0.0007484056862070783,
+          0.04349695619956625
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 57,
+        "time_s": 5.7,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          2.2515,
+          0.7037559645313474,
+          0.35381715868508856
+        ],
+        "truth_position_m": [
+          1.9949999999999999,
+          0.8177559645313474,
+          0.29681715868508857
+        ],
+        "corrected_position_m": [
+          2.1948812631909456,
+          0.7045043702175544,
+          0.3973141148846548
+        ],
+        "correction_m": [
+          -0.056618736809054465,
+          0.0007484056862070783,
+          0.04349695619956625
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 58,
+        "time_s": 5.800000000000001,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          2.2910000000000004,
+          0.6443602783720797,
+          0.35581389731127655
+        ],
+        "truth_position_m": [
+          2.0300000000000002,
+          0.7603602783720796,
+          0.29781389731127655
+        ],
+        "corrected_position_m": [
+          2.234381263190946,
+          0.6451086840582867,
+          0.3993108535108428
+        ],
+        "correction_m": [
+          -0.056618736809054465,
+          0.0007484056862070783,
+          0.04349695619956625
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 59,
+        "time_s": 5.9,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          2.3305,
+          0.5834251224609351,
+          0.3576245119459058
+        ],
+        "truth_position_m": [
+          2.065,
+          0.7014251224609351,
+          0.2986245119459058
+        ],
+        "corrected_position_m": [
+          2.2738812631909453,
+          0.5841735281471422,
+          0.401121468145472
+        ],
+        "correction_m": [
+          -0.056618736809054465,
+          0.0007484056862070783,
+          0.04349695619956625
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 60,
+        "time_s": 6.0,
+        "gps_new": true,
+        "gps_interrupted": false,
+        "gps_distinct": true,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          2.3699999999999997,
+          0.5210698203507447,
+          0.35924849598121633
+        ],
+        "truth_position_m": [
+          2.0999999999999996,
+          0.6410698203507447,
+          0.29924849598121633
+        ],
+        "corrected_position_m": [
+          2.2893904376698018,
+          0.5257446031849089,
+          0.3984856335723833
+        ],
+        "correction_m": [
+          -0.0806095623301977,
+          0.004674782834164242,
+          0.039237137591166975
+        ],
+        "correction_step_m": 0.0246804011569991,
+        "reasons": []
+      },
+      {
+        "index": 61,
+        "time_s": 6.1000000000000005,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          2.4095000000000004,
+          0.4574165709051353,
+          0.36068545944749764
+        ],
+        "truth_position_m": [
+          2.1350000000000002,
+          0.5794165709051353,
+          0.29968545944749764
+        ],
+        "corrected_position_m": [
+          2.3288904376698025,
+          0.46209135373929955,
+          0.3999225970386646
+        ],
+        "correction_m": [
+          -0.0806095623301977,
+          0.004674782834164242,
+          0.039237137591166975
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 62,
+        "time_s": 6.2,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          2.449,
+          0.392590200887585,
+          0.3619351292568071
+        ],
+        "truth_position_m": [
+          2.17,
+          0.516590200887585,
+          0.2999351292568071
+        ],
+        "corrected_position_m": [
+          2.368390437669802,
+          0.39726498372174923,
+          0.4011722668479741
+        ],
+        "correction_m": [
+          -0.0806095623301977,
+          0.004674782834164242,
+          0.039237137591166975
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 63,
+        "time_s": 6.300000000000001,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          2.4885,
+          0.3267179122298792,
+          0.3629973493736409
+        ],
+        "truth_position_m": [
+          2.205,
+          0.4527179122298792,
+          0.2999973493736409
+        ],
+        "corrected_position_m": [
+          2.4078904376698023,
+          0.33139269506404345,
+          0.4022344869648079
+        ],
+        "correction_m": [
+          -0.0806095623301977,
+          0.004674782834164242,
+          0.039237137591166975
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 64,
+        "time_s": 6.4,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          2.5279999999999996,
+          0.25992902449166555,
+          0.36387208091245155
+        ],
+        "truth_position_m": [
+          2.2399999999999998,
+          0.38792902449166555,
+          0.29987208091245154
+        ],
+        "corrected_position_m": [
+          2.4473904376698017,
+          0.2646038073258298,
+          0.4031092185036185
+        ],
+        "correction_m": [
+          -0.0806095623301977,
+          0.004674782834164242,
+          0.039237137591166975
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 65,
+        "time_s": 6.5,
+        "gps_new": false,
+        "gps_interrupted": true,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          2.5675,
+          0.19235471303253,
+          0.3645594021619495
+        ],
+        "truth_position_m": [
+          2.275,
+          0.32235471303253,
+          0.2995594021619495
+        ],
+        "corrected_position_m": [
+          2.486890437669802,
+          0.19702949586669424,
+          0.40379653975311647
+        ],
+        "correction_m": [
+          -0.0806095623301977,
+          0.004674782834164242,
+          0.039237137591166975
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 66,
+        "time_s": 6.6000000000000005,
+        "gps_new": false,
+        "gps_interrupted": true,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          2.607,
+          0.12412774342671795,
+          0.36505950853617564
+        ],
+        "truth_position_m": [
+          2.31,
+          0.25612774342671796,
+          0.29905950853617563
+        ],
+        "corrected_position_m": [
+          2.5263904376698023,
+          0.1288025262608822,
+          0.4042966461273426
+        ],
+        "correction_m": [
+          -0.0806095623301977,
+          0.004674782834164242,
+          0.039237137591166975
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 67,
+        "time_s": 6.7,
+        "gps_new": false,
+        "gps_interrupted": true,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          2.6464999999999996,
+          0.05538220265821156,
+          0.36537271245237396
+        ],
+        "truth_position_m": [
+          2.3449999999999998,
+          0.18938220265821157,
+          0.29837271245237396
+        ],
+        "corrected_position_m": [
+          2.5658904376698017,
+          0.0600569854923758,
+          0.40460985004354094
+        ],
+        "correction_m": [
+          -0.0806095623301977,
+          0.004674782834164242,
+          0.039237137591166975
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 68,
+        "time_s": 6.800000000000001,
+        "gps_new": false,
+        "gps_interrupted": true,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          2.686,
+          -0.013746772359596995,
+          0.36549944313574056
+        ],
+        "truth_position_m": [
+          2.38,
+          0.12225322764040301,
+          0.29749944313574056
+        ],
+        "corrected_position_m": [
+          2.605390437669802,
+          -0.009071989525432754,
+          0.40473658072690755
+        ],
+        "correction_m": [
+          -0.0806095623301977,
+          0.004674782834164242,
+          0.039237137591166975
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 69,
+        "time_s": 6.9,
+        "gps_new": false,
+        "gps_interrupted": true,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          2.7255000000000003,
+          -0.08312326838997634,
+          0.3654402463511723
+        ],
+        "truth_position_m": [
+          2.415,
+          0.05487673161002367,
+          0.2964402463511723
+        ],
+        "corrected_position_m": [
+          2.6448904376698024,
+          -0.0784484855558121,
+          0.40467738394233926
+        ],
+        "correction_m": [
+          -0.0806095623301977,
+          0.004674782834164242,
+          0.039237137591166975
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 70,
+        "time_s": 7.0,
+        "gps_new": false,
+        "gps_interrupted": true,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          2.7649999999999997,
+          -0.15261087105072293,
+          0.36519578406218106
+        ],
+        "truth_position_m": [
+          2.4499999999999997,
+          -0.012610871050722929,
+          0.29519578406218105
+        ],
+        "corrected_position_m": [
+          2.684390437669802,
+          -0.14793608821655868,
+          0.40443292165334804
+        ],
+        "correction_m": [
+          -0.0806095623301977,
+          0.004674782834164242,
+          0.039237137591166975
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 71,
+        "time_s": 7.1000000000000005,
+        "gps_new": false,
+        "gps_interrupted": true,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          2.8045,
+          -0.22207294100667338,
+          0.36476683401718857
+        ],
+        "truth_position_m": [
+          2.485,
+          -0.08007294100667336,
+          0.29376683401718856
+        ],
+        "corrected_position_m": [
+          2.723890437669802,
+          -0.21739815817250913,
+          0.40400397160835555
+        ],
+        "correction_m": [
+          -0.0806095623301977,
+          0.004674782834164242,
+          0.039237137591166975
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 72,
+        "time_s": 7.2,
+        "gps_new": false,
+        "gps_interrupted": true,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          2.844,
+          -0.291372890617663,
+          0.36415428926345855
+        ],
+        "truth_position_m": [
+          2.52,
+          -0.147372890617663,
+          0.29215428926345854
+        ],
+        "corrected_position_m": [
+          2.763390437669802,
+          -0.2866981077834988,
+          0.40339142685462553
+        ],
+        "correction_m": [
+          -0.0806095623301977,
+          0.004674782834164242,
+          0.039237137591166975
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 73,
+        "time_s": 7.300000000000001,
+        "gps_new": false,
+        "gps_interrupted": true,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          2.8835,
+          -0.36037446048183336,
+          0.3633591575889715
+        ],
+        "truth_position_m": [
+          2.555,
+          -0.21437446048183334,
+          0.2903591575889715
+        ],
+        "corrected_position_m": [
+          2.8028904376698023,
+          -0.35569967764766913,
+          0.4025962951801385
+        ],
+        "correction_m": [
+          -0.0806095623301977,
+          0.004674782834164242,
+          0.039237137591166975
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 74,
+        "time_s": 7.4,
+        "gps_new": false,
+        "gps_interrupted": true,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          2.923,
+          -0.4289419953143548,
+          0.36238256089258997
+        ],
+        "truth_position_m": [
+          2.59,
+          -0.28094199531435476,
+          0.28838256089258996
+        ],
+        "corrected_position_m": [
+          2.842390437669802,
+          -0.42426721248019056,
+          0.40161969848375695
+        ],
+        "correction_m": [
+          -0.0806095623301977,
+          0.004674782834164242,
+          0.039237137591166975
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 75,
+        "time_s": 7.5,
+        "gps_new": false,
+        "gps_interrupted": true,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          2.9625,
+          -0.4969407186030327,
+          0.3612257344829081
+        ],
+        "truth_position_m": [
+          2.625,
+          -0.3469407186030327,
+          0.2862257344829081
+        ],
+        "corrected_position_m": [
+          2.881890437669802,
+          -0.49226593576886846,
+          0.4004628720740751
+        ],
+        "correction_m": [
+          -0.0806095623301977,
+          0.004674782834164242,
+          0.039237137591166975
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 76,
+        "time_s": 7.6000000000000005,
+        "gps_new": false,
+        "gps_interrupted": true,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          3.0020000000000002,
+          -0.5642370054846866,
+          0.35989002630622435
+        ],
+        "truth_position_m": [
+          2.66,
+          -0.4122370054846866,
+          0.28389002630622434
+        ],
+        "corrected_position_m": [
+          2.9213904376698023,
+          -0.5595622226505224,
+          0.39912716389739133
+        ],
+        "correction_m": [
+          -0.0806095623301977,
+          0.004674782834164242,
+          0.039237137591166975
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 77,
+        "time_s": 7.7,
+        "gps_new": false,
+        "gps_interrupted": true,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          3.0414999999999996,
+          -0.6306986532898393,
+          0.35837689610411844
+        ],
+        "truth_position_m": [
+          2.695,
+          -0.4766986532898393,
+          0.2813768961041184
+        ],
+        "corrected_position_m": [
+          2.9608904376698018,
+          -0.6260238704556751,
+          0.3976140336952854
+        ],
+        "correction_m": [
+          -0.0806095623301977,
+          0.004674782834164242,
+          0.039237137591166975
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 78,
+        "time_s": 7.800000000000001,
+        "gps_new": false,
+        "gps_interrupted": true,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          3.081,
+          -0.6961951492079529,
+          0.3566879145011608
+        ],
+        "truth_position_m": [
+          2.73,
+          -0.5401951492079529,
+          0.27868791450116076
+        ],
+        "corrected_position_m": [
+          3.000390437669802,
+          -0.6915203663737887,
+          0.39592505209232776
+        ],
+        "correction_m": [
+          -0.0806095623301977,
+          0.004674782834164242,
+          0.039237137591166975
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 79,
+        "time_s": 7.9,
+        "gps_new": false,
+        "gps_interrupted": true,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          3.1205000000000003,
+          -0.7605979345312718,
+          0.35482476202332314
+        ],
+        "truth_position_m": [
+          2.765,
+          -0.6025979345312718,
+          0.2758247620233231
+        ],
+        "corrected_position_m": [
+          3.0398904376698024,
+          -0.7559231516971076,
+          0.3940618996144901
+        ],
+        "correction_m": [
+          -0.0806095623301977,
+          0.004674782834164242,
+          0.039237137591166975
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 80,
+        "time_s": 8.0,
+        "gps_new": false,
+        "gps_interrupted": true,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          3.1599999999999997,
+          -0.8237806649422788,
+          0.3527892280477045
+        ],
+        "truth_position_m": [
+          2.8,
+          -0.6637806649422787,
+          0.2727892280477045
+        ],
+        "corrected_position_m": [
+          3.079390437669802,
+          -0.8191058821081145,
+          0.3920263656388715
+        ],
+        "correction_m": [
+          -0.0806095623301977,
+          0.004674782834164242,
+          0.039237137591166975
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 81,
+        "time_s": 8.1,
+        "gps_new": false,
+        "gps_interrupted": true,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          3.1994999999999996,
+          -0.8856194663177664,
+          0.35058320968422874
+        ],
+        "truth_position_m": [
+          2.8349999999999995,
+          -0.7236194663177664,
+          0.2695832096842287
+        ],
+        "corrected_position_m": [
+          3.1188904376698017,
+          -0.8809446834836022,
+          0.3898203472753957
+        ],
+        "correction_m": [
+          -0.0806095623301977,
+          0.004674782834164242,
+          0.039237137591166975
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 82,
+        "time_s": 8.200000000000001,
+        "gps_new": false,
+        "gps_interrupted": true,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          3.2390000000000003,
+          -0.9459931855316105,
+          0.34820871059001257
+        ],
+        "truth_position_m": [
+          2.87,
+          -0.7819931855316105,
+          0.26620871059001255
+        ],
+        "corrected_position_m": [
+          3.1583904376698024,
+          -0.9413184026974463,
+          0.38744584818117955
+        ],
+        "correction_m": [
+          -0.0806095623301977,
+          0.004674782834164242,
+          0.039237137591166975
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 83,
+        "time_s": 8.3,
+        "gps_new": false,
+        "gps_interrupted": true,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          3.2785,
+          -1.0047836357484492,
+          0.3456678397171453
+        ],
+        "truth_position_m": [
+          2.9050000000000002,
+          -0.8387836357484493,
+          0.2626678397171453
+        ],
+        "corrected_position_m": [
+          3.1978904376698023,
+          -1.000108852914285,
+          0.3849049773083123
+        ],
+        "correction_m": [
+          -0.0806095623301977,
+          0.004674782834164242,
+          0.039237137591166975
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 84,
+        "time_s": 8.4,
+        "gps_new": false,
+        "gps_interrupted": true,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          3.318,
+          -1.0618758357116462,
+          0.3429628099946621
+        ],
+        "truth_position_m": [
+          2.94,
+          -0.8938758357116463,
+          0.2589628099946621
+        ],
+        "corrected_position_m": [
+          3.237390437669802,
+          -1.057201052877482,
+          0.3821999475858291
+        ],
+        "correction_m": [
+          -0.0806095623301977,
+          0.004674782834164242,
+          0.039237137591166975
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 85,
+        "time_s": 8.5,
+        "gps_new": false,
+        "gps_interrupted": true,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          3.3574999999999995,
+          -1.1171582425410431,
+          0.34009593694553564
+        ],
+        "truth_position_m": [
+          2.9749999999999996,
+          -0.9471582425410432,
+          0.2550959369455356
+        ],
+        "corrected_position_m": [
+          3.2768904376698016,
+          -1.112483459706879,
+          0.3793330745367026
+        ],
+        "correction_m": [
+          -0.0806095623301977,
+          0.004674782834164242,
+          0.039237137591166975
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 86,
+        "time_s": 8.6,
+        "gps_new": false,
+        "gps_interrupted": true,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          3.397,
+          -1.1705229775691788,
+          0.3370696372395493
+        ],
+        "truth_position_m": [
+          3.01,
+          -0.9985229775691788,
+          0.2510696372395493
+        ],
+        "corrected_position_m": [
+          3.316390437669802,
+          -1.1658481947350146,
+          0.3763067748307163
+        ],
+        "correction_m": [
+          -0.0806095623301977,
+          0.004674782834164242,
+          0.039237137591166975
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 87,
+        "time_s": 8.700000000000001,
+        "gps_new": false,
+        "gps_interrupted": true,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          3.4365000000000006,
+          -1.2218660447587297,
+          0.33388642718295775
+        ],
+        "truth_position_m": [
+          3.0450000000000004,
+          -1.0478660447587298,
+          0.24688642718295775
+        ],
+        "corrected_position_m": [
+          3.3558904376698027,
+          -1.2171912619245655,
+          0.3731235647741247
+        ],
+        "correction_m": [
+          -0.0806095623301977,
+          0.004674782834164242,
+          0.039237137591166975
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 88,
+        "time_s": 8.8,
+        "gps_new": false,
+        "gps_interrupted": true,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          3.476,
+          -1.2710875412589497,
+          0.33054892114587703
+        ],
+        "truth_position_m": [
+          3.08,
+          -1.0950875412589498,
+          0.242548921145877
+        ],
+        "corrected_position_m": [
+          3.395390437669802,
+          -1.2664127584247855,
+          0.369786058737044
+        ],
+        "correction_m": [
+          -0.0806095623301977,
+          0.004674782834164242,
+          0.039237137591166975
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 89,
+        "time_s": 8.9,
+        "gps_new": false,
+        "gps_interrupted": true,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          3.5155,
+          -1.3180918596748072,
+          0.32705982992838833
+        ],
+        "truth_position_m": [
+          3.1149999999999998,
+          -1.1400918596748073,
+          0.2380598299283883
+        ],
+        "corrected_position_m": [
+          3.434890437669802,
+          -1.313417076840643,
+          0.3662969675195553
+        ],
+        "correction_m": [
+          -0.0806095623301977,
+          0.004674782834164242,
+          0.039237137591166975
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 90,
+        "time_s": 9.0,
+        "gps_new": false,
+        "gps_interrupted": true,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          3.5549999999999997,
+          -1.3627878816392924,
+          0.3234219590663764
+        ],
+        "truth_position_m": [
+          3.15,
+          -1.1827878816392925,
+          0.23342195906637636
+        ],
+        "corrected_position_m": [
+          3.474390437669802,
+          -1.3581130988051282,
+          0.36265909665754337
+        ],
+        "correction_m": [
+          -0.0806095623301977,
+          0.004674782834164242,
+          0.039237137591166975
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 91,
+        "time_s": 9.1,
+        "gps_new": false,
+        "gps_interrupted": true,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          3.5944999999999996,
+          -1.4050891622969732,
+          0.3196382070781607
+        ],
+        "truth_position_m": [
+          3.1849999999999996,
+          -1.2230891622969733,
+          0.22863820707816068
+        ],
+        "corrected_position_m": [
+          3.5138904376698017,
+          -1.400414379462809,
+          0.3588753446693277
+        ],
+        "correction_m": [
+          -0.0806095623301977,
+          0.004674782834164242,
+          0.039237137591166975
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 92,
+        "time_s": 9.200000000000001,
+        "gps_new": false,
+        "gps_interrupted": true,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          3.6340000000000003,
+          -1.4449141053252925,
+          0.315711563653016
+        ],
+        "truth_position_m": [
+          3.22,
+          -1.2609141053252926,
+          0.223711563653016
+        ],
+        "corrected_position_m": [
+          3.5533904376698024,
+          -1.4402393224911283,
+          0.354948701244183
+        ],
+        "correction_m": [
+          -0.0806095623301977,
+          0.004674782834164242,
+          0.039237137591166975
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 93,
+        "time_s": 9.3,
+        "gps_new": false,
+        "gps_interrupted": true,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          3.6734999999999998,
+          -1.482186128139236,
+          0.31164510778271404
+        ],
+        "truth_position_m": [
+          3.255,
+          -1.296186128139236,
+          0.218645107782714
+        ],
+        "corrected_position_m": [
+          3.592890437669802,
+          -1.4775113453050717,
+          0.350882245373881
+        ],
+        "correction_m": [
+          -0.0806095623301977,
+          0.004674782834164242,
+          0.039237137591166975
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 94,
+        "time_s": 9.4,
+        "gps_new": false,
+        "gps_interrupted": true,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          3.713,
+          -1.516833816944904,
+          0.3074420058372533
+        ],
+        "truth_position_m": [
+          3.29,
+          -1.328833816944904,
+          0.21344200583725328
+        ],
+        "corrected_position_m": [
+          3.632390437669802,
+          -1.5121590341107398,
+          0.34667914342842027
+        ],
+        "correction_m": [
+          -0.0806095623301977,
+          0.004674782834164242,
+          0.039237137591166975
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 95,
+        "time_s": 9.5,
+        "gps_new": false,
+        "gps_interrupted": true,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          3.7524999999999995,
+          -1.5487910713280397,
+          0.30310550958598154
+        ],
+        "truth_position_m": [
+          3.3249999999999997,
+          -1.3587910713280398,
+          0.20810550958598154
+        ],
+        "corrected_position_m": [
+          3.6718904376698016,
+          -1.5441162884938755,
+          0.3423426471771485
+        ],
+        "correction_m": [
+          -0.0806095623301977,
+          0.004674782834164242,
+          0.039237137591166975
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 96,
+        "time_s": 9.600000000000001,
+        "gps_new": false,
+        "gps_interrupted": true,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          3.7920000000000003,
+          -1.5779972380847822,
+          0.2986389541653452
+        ],
+        "truth_position_m": [
+          3.3600000000000003,
+          -1.3859972380847823,
+          0.2026389541653452
+        ],
+        "corrected_position_m": [
+          3.7113904376698024,
+          -1.573322455250618,
+          0.3378760917565122
+        ],
+        "correction_m": [
+          -0.0806095623301977,
+          0.004674782834164242,
+          0.039237137591166975
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 97,
+        "time_s": 9.700000000000001,
+        "gps_new": false,
+        "gps_interrupted": true,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          3.8315,
+          -1.6043972340236778,
+          0.2940457559945383
+        ],
+        "truth_position_m": [
+          3.395,
+          -1.410397234023678,
+          0.1970457559945383
+        ],
+        "corrected_position_m": [
+          3.7508904376698022,
+          -1.5997224511895136,
+          0.3332828935857053
+        ],
+        "correction_m": [
+          -0.0806095623301977,
+          0.004674782834164242,
+          0.039237137591166975
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 98,
+        "time_s": 9.8,
+        "gps_new": false,
+        "gps_interrupted": true,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          3.871,
+          -1.6279416574903245,
+          0.2893294106403511
+        ],
+        "truth_position_m": [
+          3.43,
+          -1.4319416574903245,
+          0.19132941064035108
+        ],
+        "corrected_position_m": [
+          3.790390437669802,
+          -1.6232668746561603,
+          0.3285665482315181
+        ],
+        "correction_m": [
+          -0.0806095623301977,
+          0.004674782834164242,
+          0.039237137591166975
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 99,
+        "time_s": 9.9,
+        "gps_new": false,
+        "gps_interrupted": true,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          3.9105,
+          -1.6485868883888386,
+          0.2844934906325548
+        ],
+        "truth_position_m": [
+          3.465,
+          -1.4505868883888386,
+          0.1854934906325548
+        ],
+        "corrected_position_m": [
+          3.829890437669802,
+          -1.6439121055546744,
+          0.3237306282237218
+        ],
+        "correction_m": [
+          -0.0806095623301977,
+          0.004674782834164242,
+          0.039237137591166975
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 100,
+        "time_s": 10.0,
+        "gps_new": false,
+        "gps_interrupted": true,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          3.95,
+          -1.6662951764976455,
+          0.2795416432311869
+        ],
+        "truth_position_m": [
+          3.5,
+          -1.4662951764976455,
+          0.17954164323118693
+        ],
+        "corrected_position_m": [
+          3.8693904376698023,
+          -1.6616203936634812,
+          0.3187787808223539
+        ],
+        "correction_m": [
+          -0.0806095623301977,
+          0.004674782834164242,
+          0.039237137591166975
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 101,
+        "time_s": 10.100000000000001,
+        "gps_new": false,
+        "gps_interrupted": true,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          3.9895,
+          -1.6810347179007796,
+          0.27447758814713225
+        ],
+        "truth_position_m": [
+          3.535,
+          -1.4790347179007797,
+          0.17347758814713224
+        ],
+        "corrected_position_m": [
+          3.908890437669802,
+          -1.6763599350666154,
+          0.3137147257382992
+        ],
+        "correction_m": [
+          -0.0806095623301977,
+          0.004674782834164242,
+          0.039237137591166975
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 102,
+        "time_s": 10.200000000000001,
+        "gps_new": false,
+        "gps_interrupted": true,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          4.029,
+          -1.692779719379945,
+          0.269305115217425
+        ],
+        "truth_position_m": [
+          3.5700000000000003,
+          -1.488779719379945,
+          0.167305115217425
+        ],
+        "corrected_position_m": [
+          3.948390437669802,
+          -1.6881049365457808,
+          0.308542252808592
+        ],
+        "correction_m": [
+          -0.0806095623301977,
+          0.004674782834164242,
+          0.039237137591166975
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 103,
+        "time_s": 10.3,
+        "gps_new": false,
+        "gps_interrupted": true,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          4.0685,
+          -1.7015104506369716,
+          0.26402808203672345
+        ],
+        "truth_position_m": [
+          3.605,
+          -1.4955104506369716,
+          0.16102808203672342
+        ],
+        "corrected_position_m": [
+          3.9878904376698023,
+          -1.6968356678028074,
+          0.30326521962789044
+        ],
+        "correction_m": [
+          -0.0806095623301977,
+          0.004674782834164242,
+          0.039237137591166975
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 104,
+        "time_s": 10.4,
+        "gps_new": false,
+        "gps_interrupted": true,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          4.108,
+          -1.707213284240926,
+          0.25865041154643925
+        ],
+        "truth_position_m": [
+          3.6399999999999997,
+          -1.499213284240926,
+          0.15465041154643924
+        ],
+        "corrected_position_m": [
+          4.027390437669802,
+          -1.7025385014067618,
+          0.29788754913760623
+        ],
+        "correction_m": [
+          -0.0806095623301977,
+          0.004674782834164242,
+          0.039237137591166975
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 105,
+        "time_s": 10.5,
+        "gps_new": true,
+        "gps_interrupted": false,
+        "gps_distinct": true,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          4.1475,
+          -1.7098807232190025,
+          0.25317608958302673
+        ],
+        "truth_position_m": [
+          3.675,
+          -1.4998807232190026,
+          0.14817608958302675
+        ],
+        "corrected_position_m": [
+          4.020846552575288,
+          -1.7098278380750491,
+          0.3113499298212861
+        ],
+        "correction_m": [
+          -0.1266534474247119,
+          5.288514395350007e-05,
+          0.0581738402382594
+        ],
+        "correction_step_m": 0.05,
+        "reasons": []
+      },
+      {
+        "index": 106,
+        "time_s": 10.600000000000001,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          4.187,
+          -1.7095114162353313,
+          0.24760916238696468
+        ],
+        "truth_position_m": [
+          3.7100000000000004,
+          -1.4975114162353313,
+          0.14160916238696467
+        ],
+        "corrected_position_m": [
+          4.060346552575289,
+          -1.709458531091378,
+          0.30578300262522407
+        ],
+        "correction_m": [
+          -0.1266534474247119,
+          5.288514395350007e-05,
+          0.0581738402382594
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 107,
+        "time_s": 10.700000000000001,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          4.2265,
+          -1.7061101603269724,
+          0.2419537340739881
+        ],
+        "truth_position_m": [
+          3.745,
+          -1.4921101603269724,
+          0.13495373407398809
+        ],
+        "corrected_position_m": [
+          4.099846552575288,
+          -1.706057275183019,
+          0.3001275743122475
+        ],
+        "correction_m": [
+          -0.1266534474247119,
+          5.288514395350007e-05,
+          0.0581738402382594
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 108,
+        "time_s": 10.8,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          4.266,
+          -1.6996878911915547,
+          0.23621396407014894
+        ],
+        "truth_position_m": [
+          3.78,
+          -1.4836878911915548,
+          0.12821396407014893
+        ],
+        "corrected_position_m": [
+          4.139346552575288,
+          -1.6996350060476013,
+          0.29438780430840833
+        ],
+        "correction_m": [
+          -0.1266534474247119,
+          5.288514395350007e-05,
+          0.0581738402382594
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 109,
+        "time_s": 10.9,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          4.3055,
+          -1.690261661046224,
+          0.23039406451231062
+        ],
+        "truth_position_m": [
+          3.815,
+          -1.472261661046224,
+          0.12139406451231062
+        ],
+        "corrected_position_m": [
+          4.178846552575289,
+          -1.6902087759022706,
+          0.28856790475057004
+        ],
+        "correction_m": [
+          -0.1266534474247119,
+          5.288514395350007e-05,
+          0.0581738402382594
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 110,
+        "time_s": 11.0,
+        "gps_new": true,
+        "gps_interrupted": false,
+        "gps_distinct": true,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          4.345,
+          -1.6778546041027311,
+          0.2244982976156995
+        ],
+        "truth_position_m": [
+          3.8499999999999996,
+          -1.4578546041027312,
+          0.11449829761569952
+        ],
+        "corrected_position_m": [
+          4.1720340909345195,
+          -1.6806050516529552,
+          0.3013080500285251
+        ],
+        "correction_m": [
+          -0.17296590906547993,
+          -0.002750447550224099,
+          0.07680975241282559
+        ],
+        "correction_step_m": 0.04999999999999999,
+        "reasons": []
+      },
+      {
+        "index": 111,
+        "time_s": 11.100000000000001,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          4.3845,
+          -1.6624958897285573,
+          0.21853097301015895
+        ],
+        "truth_position_m": [
+          3.8850000000000002,
+          -1.4404958897285574,
+          0.10753097301015892
+        ],
+        "corrected_position_m": [
+          4.21153409093452,
+          -1.6652463372787814,
+          0.2953407254229845
+        ],
+        "correction_m": [
+          -0.17296590906547993,
+          -0.002750447550224099,
+          0.07680975241282559
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 112,
+        "time_s": 11.200000000000001,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          4.4239999999999995,
+          -1.644220663388913,
+          0.2124964450467714
+        ],
+        "truth_position_m": [
+          3.92,
+          -1.420220663388913,
+          0.1004964450467714
+        ],
+        "corrected_position_m": [
+          4.251034090934519,
+          -1.646971110939137,
+          0.28930619745959696
+        ],
+        "correction_m": [
+          -0.17296590906547993,
+          -0.002750447550224099,
+          0.07680975241282559
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 113,
+        "time_s": 11.3,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          4.4635,
+          -1.6230699754891782,
+          0.20639911007653014
+        ],
+        "truth_position_m": [
+          3.955,
+          -1.3970699754891782,
+          0.09339911007653014
+        ],
+        "corrected_position_m": [
+          4.2905340909345195,
+          -1.6258204230394022,
+          0.28320886248935573
+        ],
+        "correction_m": [
+          -0.17296590906547993,
+          -0.002750447550224099,
+          0.07680975241282559
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 114,
+        "time_s": 11.4,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          4.503,
+          -1.5990906982618605,
+          0.20024340370276333
+        ],
+        "truth_position_m": [
+          3.9899999999999998,
+          -1.3710906982618605,
+          0.08624340370276332
+        ],
+        "corrected_position_m": [
+          4.33003409093452,
+          -1.6018411458120845,
+          0.2770531561155889
+        ],
+        "correction_m": [
+          -0.17296590906547993,
+          -0.002750447550224099,
+          0.07680975241282559
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 115,
+        "time_s": 11.5,
+        "gps_new": true,
+        "gps_interrupted": false,
+        "gps_distinct": true,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          4.5424999999999995,
+          -1.572335430866337,
+          0.19403379800902626
+        ],
+        "truth_position_m": [
+          4.0249999999999995,
+          -1.342335430866337,
+          0.07903379800902625
+        ],
+        "corrected_position_m": [
+          4.321258837410718,
+          -1.5827002079525696,
+          0.28140394259874324
+        ],
+        "correction_m": [
+          -0.22124116258928156,
+          -0.010364777086232494,
+          0.08737014458971697
+        ],
+        "correction_step_m": 0.05,
+        "reasons": []
+      },
+      {
+        "index": 116,
+        "time_s": 11.600000000000001,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          4.582000000000001,
+          -1.542862392893533,
+          0.18777479876419462
+        ],
+        "truth_position_m": [
+          4.0600000000000005,
+          -1.310862392893533,
+          0.0717747987641946
+        ],
+        "corrected_position_m": [
+          4.360758837410719,
+          -1.5532271699797655,
+          0.2751449433539116
+        ],
+        "correction_m": [
+          -0.22124116258928156,
+          -0.010364777086232494,
+          0.08737014458971697
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 117,
+        "time_s": 11.700000000000001,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          4.6215,
+          -1.510735306491143,
+          0.181470942606506
+        ],
+        "truth_position_m": [
+          4.095,
+          -1.276735306491143,
+          0.064470942606506
+        ],
+        "corrected_position_m": [
+          4.4002588374107185,
+          -1.5211000835773756,
+          0.26884108719622296
+        ],
+        "correction_m": [
+          -0.22124116258928156,
+          -0.010364777086232494,
+          0.08737014458971697
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 118,
+        "time_s": 11.8,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          4.661,
+          -1.4760232673480536,
+          0.17512679420830812
+        ],
+        "truth_position_m": [
+          4.13,
+          -1.2400232673480536,
+          0.05712679420830811
+        ],
+        "corrected_position_m": [
+          4.439758837410718,
+          -1.486388044434286,
+          0.2624969387980251
+        ],
+        "correction_m": [
+          -0.22124116258928156,
+          -0.010364777086232494,
+          0.08737014458971697
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 119,
+        "time_s": 11.9,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          4.7005,
+          -1.438800604799184,
+          0.16874694342328747
+        ],
+        "truth_position_m": [
+          4.165,
+          -1.200800604799184,
+          0.04974694342328746
+        ],
+        "corrected_position_m": [
+          4.479258837410718,
+          -1.4491653818854164,
+          0.2561170880130044
+        ],
+        "correction_m": [
+          -0.22124116258928156,
+          -0.010364777086232494,
+          0.08737014458971697
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 120,
+        "time_s": 12.0,
+        "gps_new": true,
+        "gps_interrupted": false,
+        "gps_distinct": true,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          4.739999999999999,
+          -1.3991467313339807,
+          0.16233600241796015
+        ],
+        "truth_position_m": [
+          4.199999999999999,
+          -1.1591467313339807,
+          0.042336002417960164
+        ],
+        "corrected_position_m": [
+          4.471084878921689,
+          -1.4206997045180283,
+          0.25980654056749386
+        ],
+        "correction_m": [
+          -0.26891512107831045,
+          -0.021552973184047506,
+          0.09747053814953374
+        ],
+        "correction_step_m": 0.05000000000000001,
+        "reasons": []
+      },
+      {
+        "index": 121,
+        "time_s": 12.100000000000001,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          4.7795000000000005,
+          -1.3571459818132616,
+          0.15589860278921788
+        ],
+        "truth_position_m": [
+          4.235,
+          -1.1151459818132616,
+          0.03489860278921788
+        ],
+        "corrected_position_m": [
+          4.51058487892169,
+          -1.3786989549973092,
+          0.2533691409387516
+        ],
+        "correction_m": [
+          -0.26891512107831045,
+          -0.021552973184047506,
+          0.09747053814953374
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 122,
+        "time_s": 12.200000000000001,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          4.819000000000001,
+          -1.3128874427199422,
+          0.14943939266973102
+        ],
+        "truth_position_m": [
+          4.2700000000000005,
+          -1.0688874427199422,
+          0.027439392669731024
+        ],
+        "corrected_position_m": [
+          4.55008487892169,
+          -1.3344404159039898,
+          0.24690993081926477
+        ],
+        "correction_m": [
+          -0.26891512107831045,
+          -0.021552973184047506,
+          0.09747053814953374
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 123,
+        "time_s": 12.3,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          4.858499999999999,
+          -1.266464771789341,
+          0.1429630338230164
+        ],
+        "truth_position_m": [
+          4.305,
+          -1.020464771789341,
+          0.01996303382301638
+        ],
+        "corrected_position_m": [
+          4.589584878921689,
+          -1.2880177449733885,
+          0.24043357197255014
+        ],
+        "correction_m": [
+          -0.26891512107831045,
+          -0.021552973184047506,
+          0.09747053814953374
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 124,
+        "time_s": 12.4,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          4.898,
+          -1.2179760083842752,
+          0.13647419872998717
+        ],
+        "truth_position_m": [
+          4.34,
+          -0.9699760083842752,
+          0.012474198729987148
+        ],
+        "corrected_position_m": [
+          4.629084878921689,
+          -1.2395289815683228,
+          0.23394473687952091
+        ],
+        "correction_m": [
+          -0.26891512107831045,
+          -0.021552973184047506,
+          0.09747053814953374
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 125,
+        "time_s": 12.5,
+        "gps_new": true,
+        "gps_interrupted": false,
+        "gps_distinct": true,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          4.9375,
+          -1.1675233749988476,
+          0.12997756766880436
+        ],
+        "truth_position_m": [
+          4.375,
+          -0.9175233749988477,
+          0.004977567668804372
+        ],
+        "corrected_position_m": [
+          4.62582604203164,
+          -1.1943317214244986,
+          0.2449277279171951
+        ],
+        "correction_m": [
+          -0.31167395796836,
+          -0.0268083464256509,
+          0.11495016024839075
+        ],
+        "correction_step_m": 0.04649165805622847,
+        "reasons": []
+      },
+      {
+        "index": 126,
+        "time_s": 12.600000000000001,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          4.977,
+          -1.1152130702928247,
+          0.1234778257898553
+        ],
+        "truth_position_m": [
+          4.41,
+          -0.8632130702928246,
+          -0.0025221742101447188
+        ],
+        "corrected_position_m": [
+          4.665326042031641,
+          -1.1420214167184757,
+          0.23842798603824605
+        ],
+        "correction_m": [
+          -0.31167395796836,
+          -0.0268083464256509,
+          0.11495016024839075
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 127,
+        "time_s": 12.700000000000001,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          5.016500000000001,
+          -1.0611550540756407,
+          0.11697966018768735
+        ],
+        "truth_position_m": [
+          4.445,
+          -0.8071550540756407,
+          -0.010020339812312649
+        ],
+        "corrected_position_m": [
+          4.704826042031641,
+          -1.0879634005012917,
+          0.2319298204360781
+        ],
+        "correction_m": [
+          -0.31167395796836,
+          -0.0268083464256509,
+          0.11495016024839075
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 128,
+        "time_s": 12.8,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          5.055999999999999,
+          -1.0054628246753525,
+          0.11048775697172597
+        ],
+        "truth_position_m": [
+          4.4799999999999995,
+          -0.7494628246753525,
+          -0.017512243028274026
+        ],
+        "corrected_position_m": [
+          4.7443260420316395,
+          -1.0322711711010035,
+          0.22543791722011672
+        ],
+        "correction_m": [
+          -0.31167395796836,
+          -0.0268083464256509,
+          0.11495016024839075
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 129,
+        "time_s": 12.9,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          5.0954999999999995,
+          -0.9482531891433099,
+          0.10400679833760915
+        ],
+        "truth_position_m": [
+          4.515,
+          -0.6902531891433099,
+          -0.02499320166239085
+        ],
+        "corrected_position_m": [
+          4.78382604203164,
+          -0.9750615355689608,
+          0.2189569585859999
+        ],
+        "correction_m": [
+          -0.31167395796836,
+          -0.0268083464256509,
+          0.11495016024839075
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 130,
+        "time_s": 13.0,
+        "gps_new": true,
+        "gps_interrupted": false,
+        "gps_distinct": true,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          5.135,
+          -0.8896460267597883,
+          0.0975414596409675
+        ],
+        "truth_position_m": [
+          4.55,
+          -0.6296460267597883,
+          -0.03245854035903251
+        ],
+        "corrected_position_m": [
+          4.7759237291176895,
+          -0.924413207920874,
+          0.21987736014786485
+        ],
+        "correction_m": [
+          -0.35907627088231053,
+          -0.03476718116108567,
+          0.12233590050689734
+        ],
+        "correction_step_m": 0.04862994426383983,
+        "reasons": []
+      },
+      {
+        "index": 131,
+        "time_s": 13.100000000000001,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          5.1745,
+          -0.8297640463194085,
+          0.091096406475479
+        ],
+        "truth_position_m": [
+          4.585,
+          -0.5677640463194085,
+          -0.03990359352452101
+        ],
+        "corrected_position_m": [
+          4.81542372911769,
+          -0.8645312274804942,
+          0.21343230698237634
+        ],
+        "correction_m": [
+          -0.35907627088231053,
+          -0.03476718116108567,
+          0.12233590050689734
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 132,
+        "time_s": 13.200000000000001,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          5.214,
+          -0.7687325376877563,
+          0.0846762917570254
+        ],
+        "truth_position_m": [
+          4.62,
+          -0.5047325376877563,
+          -0.0473237082429746
+        ],
+        "corrected_position_m": [
+          4.85492372911769,
+          -0.803499718848842,
+          0.20701219226392276
+        ],
+        "correction_m": [
+          -0.35907627088231053,
+          -0.03476718116108567,
+          0.12233590050689734
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 133,
+        "time_s": 13.3,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          5.253500000000001,
+          -0.7066791181322167,
+          0.07828575281577049
+        ],
+        "truth_position_m": [
+          4.655,
+          -0.44067911813221666,
+          -0.054714247184229514
+        ],
+        "corrected_position_m": [
+          4.89442372911769,
+          -0.7414462992933024,
+          0.20062165332266785
+        ],
+        "correction_m": [
+          -0.35907627088231053,
+          -0.03476718116108567,
+          0.12233590050689734
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 134,
+        "time_s": 13.4,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          5.292999999999999,
+          -0.6437334739406124,
+          0.07192940849798009
+        ],
+        "truth_position_m": [
+          4.6899999999999995,
+          -0.3757334739406124,
+          -0.06207059150201992
+        ],
+        "corrected_position_m": [
+          4.933923729117689,
+          -0.6785006551016981,
+          0.19426530900487743
+        ],
+        "correction_m": [
+          -0.35907627088231053,
+          -0.03476718116108567,
+          0.12233590050689734
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 135,
+        "time_s": 13.5,
+        "gps_new": true,
+        "gps_interrupted": false,
+        "gps_distinct": true,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          5.3325,
+          -0.580027097850785,
+          0.06561185627939346
+        ],
+        "truth_position_m": [
+          4.725,
+          -0.31002709785078497,
+          -0.06938814372060655
+        ],
+        "corrected_position_m": [
+          4.95206667395888,
+          -0.6292296706733073,
+          0.2085510213522963
+        ],
+        "correction_m": [
+          -0.3804333260411192,
+          -0.049202572822522286,
+          0.14293916507290283
+        ],
+        "correction_step_m": 0.03299998254927245,
+        "reasons": []
+      },
+      {
+        "index": 136,
+        "time_s": 13.600000000000001,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          5.372,
+          -0.51569302282273,
+          0.05933766939195051
+        ],
+        "truth_position_m": [
+          4.76,
+          -0.24369302282272995,
+          -0.0766623306080495
+        ],
+        "corrected_position_m": [
+          4.99156667395888,
+          -0.5648955956452523,
+          0.20227683446485334
+        ],
+        "correction_m": [
+          -0.3804333260411192,
+          -0.049202572822522286,
+          0.14293916507290283
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 137,
+        "time_s": 13.700000000000001,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          5.4115,
+          -0.45086555269231454,
+          0.05311139396567113
+        ],
+        "truth_position_m": [
+          4.795,
+          -0.17686555269231452,
+          -0.08388860603432888
+        ],
+        "corrected_position_m": [
+          5.031066673958881,
+          -0.5000681255148368,
+          0.19605055903857396
+        ],
+        "correction_m": [
+          -0.3804333260411192,
+          -0.049202572822522286,
+          0.14293916507290283
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 138,
+        "time_s": 13.8,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          5.4510000000000005,
+          -0.38567999025189337,
+          0.046937546187471216
+        ],
+        "truth_position_m": [
+          4.83,
+          -0.10967999025189332,
+          -0.0910624538125288
+        ],
+        "corrected_position_m": [
+          5.070566673958881,
+          -0.43488256307441564,
+          0.18987671126037403
+        ],
+        "correction_m": [
+          -0.3804333260411192,
+          -0.049202572822522286,
+          0.14293916507290283
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 139,
+        "time_s": 13.9,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          5.4905,
+          -0.32027236330839276,
+          0.04082060947869329
+        ],
+        "truth_position_m": [
+          4.865,
+          -0.042272363308392714,
+          -0.09817939052130673
+        ],
+        "corrected_position_m": [
+          5.1100666739588805,
+          -0.36947493613091503,
+          0.18375977455159612
+        ],
+        "correction_m": [
+          -0.3804333260411192,
+          -0.049202572822522286,
+          0.14293916507290283
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 140,
+        "time_s": 14.0,
+        "gps_new": true,
+        "gps_interrupted": false,
+        "gps_distinct": true,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          5.529999999999999,
+          -0.25477914927347545,
+          0.03476503169311407
+        ],
+        "truth_position_m": [
+          4.8999999999999995,
+          0.02522085072652457,
+          -0.10523496830688595
+        ],
+        "corrected_position_m": [
+          5.121517986686377,
+          -0.30953676861576207,
+          0.19396525696058187
+        ],
+        "correction_m": [
+          -0.4084820133136225,
+          -0.05475761934228662,
+          0.1592002252674678
+        ],
+        "correction_step_m": 0.032893912479343354,
+        "reasons": []
+      },
+      {
+        "index": 141,
+        "time_s": 14.100000000000001,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          5.569500000000001,
+          -0.1893369988434222,
+          0.028775222337180426
+        ],
+        "truth_position_m": [
+          4.9350000000000005,
+          0.09266300115657783,
+          -0.11222477766281959
+        ],
+        "corrected_position_m": [
+          5.161017986686378,
+          -0.24409461818570882,
+          0.18797544760464824
+        ],
+        "correction_m": [
+          -0.4084820133136225,
+          -0.05475761934228662,
+          0.1592002252674678
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 142,
+        "time_s": 14.200000000000001,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          5.609,
+          -0.1240824593281647,
+          0.022855549814211965
+        ],
+        "truth_position_m": [
+          4.97,
+          0.15991754067183533,
+          -0.11914445018578805
+        ],
+        "corrected_position_m": [
+          5.2005179866863775,
+          -0.17884007867045132,
+          0.18205577508167975
+        ],
+        "correction_m": [
+          -0.4084820133136225,
+          -0.05475761934228662,
+          0.1592002252674678
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 143,
+        "time_s": 14.3,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          5.6485,
+          -0.059151698189634117,
+          0.017010338694290333
+        ],
+        "truth_position_m": [
+          5.005,
+          0.22684830181036592,
+          -0.12598966130570968
+        ],
+        "corrected_position_m": [
+          5.240017986686378,
+          -0.11390931753192074,
+          0.17621056396175813
+        ],
+        "correction_m": [
+          -0.4084820133136225,
+          -0.05475761934228662,
+          0.1592002252674678
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 144,
+        "time_s": 14.4,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          5.688,
+          0.005319772650816346,
+          0.011243867011544284
+        ],
+        "truth_position_m": [
+          5.04,
+          0.2933197726508164,
+          -0.13275613298845573
+        ],
+        "corrected_position_m": [
+          5.279517986686377,
+          -0.04943784669147028,
+          0.17044409227901208
+        ],
+        "correction_m": [
+          -0.4084820133136225,
+          -0.05475761934228662,
+          0.1592002252674678
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 145,
+        "time_s": 14.5,
+        "gps_new": true,
+        "gps_interrupted": false,
+        "gps_distinct": true,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          5.727499999999999,
+          0.06919737117774954,
+          0.005560363590517314
+        ],
+        "truth_position_m": [
+          5.074999999999999,
+          0.3591973711777495,
+          -0.13943963640948268
+        ],
+        "corrected_position_m": [
+          5.296132185579902,
+          0.013609405407356528,
+          0.18488192841940151
+        ],
+        "correction_m": [
+          -0.4313678144200973,
+          -0.055587965770393016,
+          0.1793215648288842
+        ],
+        "correction_step_m": 0.030484712122990656,
+        "reasons": []
+      },
+      {
+        "index": 146,
+        "time_s": 14.600000000000001,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          5.767,
+          0.1323477177642407,
+          -3.5994596709915117e-05
+        ],
+        "truth_position_m": [
+          5.11,
+          0.42434771776424074,
+          -0.14603599459670993
+        ],
+        "corrected_position_m": [
+          5.335632185579903,
+          0.07675975199384769,
+          0.17928557023217429
+        ],
+        "correction_m": [
+          -0.4313678144200973,
+          -0.055587965770393016,
+          0.1793215648288842
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 147,
+        "time_s": 14.700000000000001,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          5.806500000000001,
+          0.1946389052200408,
+          -0.005541085040990906
+        ],
+        "truth_position_m": [
+          5.1450000000000005,
+          0.48863890522004083,
+          -0.15254108504099093
+        ],
+        "corrected_position_m": [
+          5.375132185579903,
+          0.13905093944964778,
+          0.1737804797878933
+        ],
+        "correction_m": [
+          -0.4313678144200973,
+          -0.055587965770393016,
+          0.1793215648288842
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 148,
+        "time_s": 14.8,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          5.846,
+          0.25594076585857695,
+          -0.010950842272548
+        ],
+        "truth_position_m": [
+          5.18,
+          0.551940765858577,
+          -0.15895084227254802
+        ],
+        "corrected_position_m": [
+          5.414632185579903,
+          0.20035280008818393,
+          0.1683707225563362
+        ],
+        "correction_m": [
+          -0.4313678144200973,
+          -0.055587965770393016,
+          0.1793215648288842
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 149,
+        "time_s": 14.9,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          5.8854999999999995,
+          0.3161251350420275,
+          -0.016261260401757988
+        ],
+        "truth_position_m": [
+          5.215,
+          0.6141251350420275,
+          -0.16526126040175798
+        ],
+        "corrected_position_m": [
+          5.454132185579902,
+          0.2605371692716345,
+          0.1630603044271262
+        ],
+        "correction_m": [
+          -0.4313678144200973,
+          -0.055587965770393016,
+          0.1793215648288842
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 150,
+        "time_s": 15.0,
+        "gps_new": true,
+        "gps_interrupted": false,
+        "gps_distinct": true,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          5.925,
+          0.3750661106709264,
+          -0.021468395622703113
+        ],
+        "truth_position_m": [
+          5.25,
+          0.6750661106709264,
+          -0.1714683956227031
+        ],
+        "corrected_position_m": [
+          5.465748443682993,
+          0.31119624286790126,
+          0.17749782650314205
+        ],
+        "correction_m": [
+          -0.45925155631700687,
+          -0.06386986780302512,
+          0.19896622212584517
+        ],
+        "correction_step_m": 0.03509993623593392,
+        "reasons": []
+      },
+      {
+        "index": 151,
+        "time_s": 15.100000000000001,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          5.9645,
+          0.4326403080928949,
+          -0.026568368677921367
+        ],
+        "truth_position_m": [
+          5.285,
+          0.7346403080928949,
+          -0.1775683686779214
+        ],
+        "corrected_position_m": [
+          5.505248443682993,
+          0.36877044028986977,
+          0.1723978534479238
+        ],
+        "correction_m": [
+          -0.45925155631700687,
+          -0.06386986780302512,
+          0.19896622212584517
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 152,
+        "time_s": 15.200000000000001,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          6.0040000000000004,
+          0.4887271099143973,
+          -0.031557367282815746
+        ],
+        "truth_position_m": [
+          5.32,
+          0.7927271099143973,
+          -0.18355736728281577
+        ],
+        "corrected_position_m": [
+          5.544748443682994,
+          0.42485724211137216,
+          0.16740885484302942
+        ],
+        "correction_m": [
+          -0.45925155631700687,
+          -0.06386986780302512,
+          0.19896622212584517
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 153,
+        "time_s": 15.3,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          6.0435,
+          0.5432089102097557,
+          -0.036431648508208625
+        ],
+        "truth_position_m": [
+          5.3549999999999995,
+          0.8492089102097558,
+          -0.18943164850820862
+        ],
+        "corrected_position_m": [
+          5.584248443682993,
+          0.4793390424067306,
+          0.16253457361763654
+        ],
+        "correction_m": [
+          -0.45925155631700687,
+          -0.06386986780302512,
+          0.19896622212584517
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 154,
+        "time_s": 15.4,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          6.082999999999999,
+          0.5959713526329595,
+          -0.0411875411195502
+        ],
+        "truth_position_m": [
+          5.39,
+          0.9039713526329595,
+          -0.1951875411195502
+        ],
+        "corrected_position_m": [
+          5.6237484436829925,
+          0.5321014848299344,
+          0.15777868100629497
+        ],
+        "correction_m": [
+          -0.45925155631700687,
+          -0.06386986780302512,
+          0.19896622212584517
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 155,
+        "time_s": 15.5,
+        "gps_new": true,
+        "gps_interrupted": false,
+        "gps_distinct": true,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          6.1225,
+          0.6469035619501919,
+          -0.04582144787132081
+        ],
+        "truth_position_m": [
+          5.425,
+          0.956903561950192,
+          -0.2008214478713208
+        ],
+        "corrected_position_m": [
+          5.633790381310778,
+          0.5827314685103764,
+          0.1570213870355721
+        ],
+        "correction_m": [
+          -0.48870961868922136,
+          -0.06417209343981559,
+          0.20284283490689292
+        ],
+        "correction_step_m": 0.029713581166109806,
+        "reasons": []
+      },
+      {
+        "index": 156,
+        "time_s": 15.600000000000001,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          6.162,
+          0.6958983685242932,
+          -0.0503298477551922
+        ],
+        "truth_position_m": [
+          5.46,
+          1.0078983685242933,
+          -0.20632984775519222
+        ],
+        "corrected_position_m": [
+          5.673290381310778,
+          0.6317262750844777,
+          0.15251298715170072
+        ],
+        "correction_m": [
+          -0.48870961868922136,
+          -0.06417209343981559,
+          0.20284283490689292
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 157,
+        "time_s": 15.700000000000001,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          6.2015,
+          0.742852525296656,
+          -0.054709298200543016
+        ],
+        "truth_position_m": [
+          5.495,
+          1.056852525296656,
+          -0.21170929820054302
+        ],
+        "corrected_position_m": [
+          5.7127903813107785,
+          0.6786804318568405,
+          0.1481335367063499
+        ],
+        "correction_m": [
+          -0.48870961868922136,
+          -0.06417209343981559,
+          0.20284283490689292
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 158,
+        "time_s": 15.8,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          6.2410000000000005,
+          0.7876669168272403,
+          -0.05895643722595362
+        ],
+        "truth_position_m": [
+          5.53,
+          1.1036669168272404,
+          -0.21695643722595362
+        ],
+        "corrected_position_m": [
+          5.752290381310779,
+          0.7234948233874248,
+          0.1438863976809393
+        ],
+        "correction_m": [
+          -0.48870961868922136,
+          -0.06417209343981559,
+          0.20284283490689292
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      },
+      {
+        "index": 159,
+        "time_s": 15.9,
+        "gps_new": false,
+        "gps_interrupted": false,
+        "gps_distinct": false,
+        "alignment_available": true,
+        "continuity": true,
+        "lidar_position_m": [
+          6.2805,
+          0.8302467599694727,
+          -0.06306798554033491
+        ],
+        "truth_position_m": [
+          5.5649999999999995,
+          1.1482467599694728,
+          -0.2220679855403349
+        ],
+        "corrected_position_m": [
+          5.791790381310778,
+          0.7660746665296572,
+          0.139774849366558
+        ],
+        "correction_m": [
+          -0.48870961868922136,
+          -0.06417209343981559,
+          0.20284283490689292
+        ],
+        "correction_step_m": 0.0,
+        "reasons": []
+      }
+    ]
+  },
+  "limitations": [
+    "Recorded origin compatibility is not assumed; no reference poses are read.",
+    "Synthetic truth is used only to generate inputs and score outputs after each engine decision.",
+    "Position uncertainty and alignment gates are provisional; one synthetic trajectory is not general validation."
+  ]
+}

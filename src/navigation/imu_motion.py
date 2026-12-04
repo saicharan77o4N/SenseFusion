@@ -152,6 +152,15 @@ class ImuMotionEstimator:
             raise ValueError('LiDAR anchor must be accepted and causal at decision time')
         pose=lidar_pose_to_imu(result.local_pose,extrinsic)
         if (velocity_m_s is None)!=(gravity_world_m_s2 is None): raise ValueError('Velocity and gravity must be supplied together')
+        # A causal held-sample prediction may bridge the short interval from
+        # the most recent valid sample to this decision, subject to all the
+        # estimator's normal gap, horizon and uncertainty limits.
+        if (velocity_m_s is None and (self.time==decision_timestamp_ns or self._last_decision==decision_timestamp_ns) and
+                self.frame=='lidar_segment_'+str(result.segment) and
+                self.p is not None and self.v is not None and self.gravity is not None and not self._blocked):
+            predicted=self.predict(decision_timestamp_ns)
+            if predicted.state.status==MotionStatus.TRANSLATION and predicted.state.velocity_m_s is not None:
+                velocity_m_s=predicted.state.velocity_m_s; gravity_world_m_s2=self.gravity.copy()
         self.initialize(decision_timestamp_ns,rotation_world_from_imu=pose[:3,:3],
                         position_m=pose[:3,3] if velocity_m_s is not None else None,velocity_m_s=velocity_m_s,
                         gravity_world_m_s2=gravity_world_m_s2,coordinate_frame='lidar_segment_'+str(result.segment),provenance='causal_lidar_anchor:'+str(result.segment))

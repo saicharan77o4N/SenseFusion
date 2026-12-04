@@ -58,6 +58,7 @@ class RegistrationResult:
     target_scan_id: str = ''
     source_provenance: dict | None = None
     target_provenance: dict | None = None
+    initial_guess_source: str = 'identity'
 
 
 @dataclass(frozen=True)
@@ -108,21 +109,28 @@ class LidarOdometry:
             cloud.estimate_normals(o3d.geometry.KDTreeSearchParamHybrid(radius=c['normal_radius_m'],max_nn=c['normal_max_neighbors']))
         return PreprocessedCloud(scan.sensor_id,scan.scan_id,scan.timestamp_ns,scan.coordinate_frame,dict(scan.provenance),len(xyz),len(points),len(down),eigen,'rejected' if reason else 'ready',reason,(time.perf_counter_ns()-start)/1e6,cloud)
 
-    def register(self,source,target):
+    def register(self,source,target,initial_transform=None,*,initial_guess_source='provided'):
+        if initial_transform is None:
+            initial=np.eye(4); initial_guess_source='identity'
+        else:
+            if not valid_transform(initial_transform): raise ValueError('Invalid initial rigid transformation')
+            initial=initial_transform.copy()
+            if initial_guess_source not in ('provided','imu_rotation'): raise ValueError('Invalid initial guess source')
         start=time.perf_counter_ns(); c=self.config
         try:
             estimation=(o3d.pipelines.registration.TransformationEstimationPointToPoint() if c['method']=='point_to_point' else o3d.pipelines.registration.TransformationEstimationPointToPlane())
-            result=o3d.pipelines.registration.registration_icp(source.cloud,target.cloud,c['max_correspondence_m'],np.eye(4),estimation,o3d.pipelines.registration.ICPConvergenceCriteria(max_iteration=c['max_iterations']))
+            result=o3d.pipelines.registration.registration_icp(source.cloud,target.cloud,c['max_correspondence_m'],initial,estimation,o3d.pipelines.registration.ICPConvergenceCriteria(max_iteration=c['max_iterations']))
             t=np.asarray(result.transformation).copy(); fitness=float(result.fitness); rmse=float(result.inlier_rmse); count=len(result.correspondence_set)
             valid=valid_transform(t) and math.isfinite(fitness) and 0<=fitness<=1 and math.isfinite(rmse) and rmse>=0
             trans=float(np.linalg.norm(t[:3,3])) if valid else None
             angle=float(math.acos(np.clip((np.trace(t[:3,:3])-1)/2,-1,1))) if valid else None
             reason=('invalid_transform' if not valid else 'insufficient_overlap' if count<c['min_points'] or fitness<c['min_fitness'] else 'excessive_rmse' if rmse>c['max_rmse_m'] else 'implausible_motion' if trans>c['max_translation_m'] or angle>c['max_rotation_rad'] else '')
-            return RegistrationResult(source.timestamp_ns,target.timestamp_ns,source.frame,target.frame,c['method'],t if valid else None,fitness,rmse,count,trans,angle,(time.perf_counter_ns()-start)/1e6,'rejected' if reason else 'accepted',reason,source.sensor_id,target.sensor_id,source.scan_id,target.scan_id,source.provenance,target.provenance)
+            return RegistrationResult(source.timestamp_ns,target.timestamp_ns,source.frame,target.frame,c['method'],t if valid else None,fitness,rmse,count,trans,angle,(time.perf_counter_ns()-start)/1e6,'rejected' if reason else 'accepted',reason,source.sensor_id,target.sensor_id,source.scan_id,target.scan_id,source.provenance,target.provenance,initial_guess_source)
         except Exception as exc:
-            return RegistrationResult(source.timestamp_ns,target.timestamp_ns,source.frame,target.frame,c['method'],None,None,None,0,None,None,(time.perf_counter_ns()-start)/1e6,'rejected','registration_error:'+type(exc).__name__,source.sensor_id,target.sensor_id,source.scan_id,target.scan_id,source.provenance,target.provenance)
+            return RegistrationResult(source.timestamp_ns,target.timestamp_ns,source.frame,target.frame,c['method'],None,None,None,0,None,None,(time.perf_counter_ns()-start)/1e6,'rejected','registration_error:'+type(exc).__name__,source.sensor_id,target.sensor_id,source.scan_id,target.scan_id,source.provenance,target.provenance,initial_guess_source)
 
-    def process(self,item):
+    def process(self,item,*,initial_transform=None,initial_target_timestamp_ns=None,initial_guess_source='provided'):
+        if initial_transform is not None and not valid_transform(initial_transform): raise ValueError('Invalid initial rigid transformation')
         obs=item.observation; now=obs.timestamp_ns; scan=obs.lidar
         if type(now) is not int: raise ValueError('Decision timestamp must be integer nanoseconds')
         health=getattr(item,'health',None)
@@ -160,7 +168,11 @@ class LidarOdometry:
         if self._previous is None:
             self._segment+=1; self._previous=pre; self._pose=np.eye(4)
             return OdometryResult(now,scan.sensor_id,scan.scan_id,scan.coordinate_frame,OdometryStatus.INITIALIZED,'new_local_segment',self._segment,self._pose.copy(),False,score,pre,None,dict(scan.provenance))
-        reg=self.register(pre,self._previous)
+        # A prior is usable only for the exact source/target scan interval.
+        if initial_transform is not None and initial_target_timestamp_ns==self._previous.timestamp_ns:
+            reg=self.register(pre,self._previous,initial_transform,initial_guess_source=initial_guess_source)
+        else:
+            reg=self.register(pre,self._previous)
         if reg.status!='accepted':
             self._previous=None; self._pose=None
             return OdometryResult(now,scan.sensor_id,scan.scan_id,scan.coordinate_frame,OdometryStatus.REJECTED,reg.reason,None,None,False,score,pre,reg,dict(scan.provenance))
