@@ -72,7 +72,7 @@ class PerceptionPipeline:
         context = cfg['speech_context_seconds']
         if any(isinstance(v,bool) or not isinstance(v,(int,float)) or not math.isfinite(v) or v<=0 for v in (self.speech_max_age,context)):
             raise ValueError('Invalid speech context or maximum age')
-        self.mission = mission; self._closed = False; self._last_time = None
+        self.mission = mission; self._closed = False; self._close_error = None; self._last_time = None
         try:
             if health_monitor is None:
                 health_path = root / 'config/sensor_health.json'
@@ -294,8 +294,15 @@ class PerceptionPipeline:
                 reliability = ReliabilityReport(now, (), (f'reliability_assessment_error: {type(exc).__name__}: {exc}',))
             epochs = self.injection_state.stream_generations if self.injection_state is not None else ()
             return PerceptionObservation(now, mission, results, health, reliability=reliability, stream_epochs=epochs)
-        except BaseException:
-            self.close(); raise
+        except BaseException as primary:
+            try:
+                self.close()
+            except (Exception, KeyboardInterrupt) as cleanup:
+                if isinstance(cleanup, KeyboardInterrupt) and not isinstance(primary, KeyboardInterrupt):
+                    raise
+                if cleanup is not primary:
+                    primary.add_note(f'Perception cleanup also failed: {cleanup}')
+            raise
 
     def _speech(self, now, acoustic):
         if not self.enabled['speech']: return ComponentResult('disabled')
@@ -341,19 +348,22 @@ class PerceptionPipeline:
                                measurement_id=self._future_identity, content_revision=self._future_revision)
 
     def close(self):
-        if self._closed: return
+        if self._closed:
+            if self._close_error is not None:
+                raise self._close_error
+            return
         self._closed = True
         errors = []
         if self.failure_injector is not None and self._last_time is not None:
             try:
                 self.injection_state = self.failure_injector.advance(self._last_time)
                 self._audio_generation = self.injection_state.audio_generation
-            except Exception as exc:
+            except (Exception, KeyboardInterrupt) as exc:
                 errors.append(exc)
         if self._executor is not None:
             try:
                 self._executor.shutdown(wait=True, cancel_futures=False)
-            except Exception as exc:
+            except (Exception, KeyboardInterrupt) as exc:
                 errors.append(exc)
             if self._future is not None:
                 try:
@@ -367,6 +377,8 @@ class PerceptionPipeline:
                     else:
                         self.final_speech_result = ComponentResult('stale' if age>self.speech_max_age else value.status,
                             source,completed,age,value,value.error,self._future_generation,self._future_start,self._future_identity,self._future_revision)
+                except KeyboardInterrupt as exc:
+                    errors.append(exc)
                 except Exception as exc:
                     self.final_speech_result = ComponentResult('error',self._future_time,error=f'{type(exc).__name__}: {exc}',
                         audio_generation=self._future_generation, source_start_timestamp_seconds=self._future_start,
@@ -375,8 +387,18 @@ class PerceptionPipeline:
         for resource in (self._ast_audio,self._speech_audio,self.mission):
             if resource is not None:
                 try: resource.close()
-                except Exception as exc: errors.append(exc)
-        if errors: raise RuntimeError('Resource cleanup failed: '+ '; '.join(str(e) for e in errors)) from errors[0]
+                except (Exception, KeyboardInterrupt) as exc:
+                    errors.append(exc)
+        if errors:
+            interrupt = next((exc for exc in errors if isinstance(exc, KeyboardInterrupt)), None)
+            if interrupt is not None:
+                self._close_error = interrupt
+                for exc in errors:
+                    if exc is not interrupt:
+                        interrupt.add_note(f'Additional cleanup failure: {type(exc).__name__}: {exc}')
+                raise interrupt
+            self._close_error = RuntimeError('Resource cleanup failed: '+ '; '.join(str(e) for e in errors))
+            raise self._close_error from errors[0]
 
     def __enter__(self): return self
     def __exit__(self, *args): self.close()

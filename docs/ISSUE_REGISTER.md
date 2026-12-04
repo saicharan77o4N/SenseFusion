@@ -439,3 +439,38 @@ EVAL-02 remains open for Day 5 performance optimization. Integrated route assess
 All 483 unit tests and 23 integrated synthetic evaluation checks passed. Eight recorded experiments processed 836 navigation ticks without unsupported route clearance.
 
 See [MISSION_NAVIGATION_COMPARISON_35F.md](MISSION_NAVIGATION_COMPARISON_35F.md).
+
+## Step 36A mission runtime findings
+
+| ID | Subsystem | Description | Priority | Status | Revisit |
+|---|---|---|---|---|---|
+| RUNTIME-01 | Assessment identity | A valid envelope previously admitted a stale or foreign Step 35 report. The runtime now checks reports that declare current-tick status. Adapters must validate the raw report before wrapping it. | P1 | Runtime fixed, adapter enforcement pending | Step 36B |
+| RUNTIME-02 | Perception clock | Distinct perception observations can share a timestamp, including after conversion to integer nanoseconds. The runtime requires strictly advancing decision ticks. | P2 | Open | Step 36B: group equal-time evidence with original timestamps and identities, or report an explicit source error. |
+| RUNTIME-03 | Snapshot and assessment cost | Tick admission and snapshot return each serialize and parse the payload. Explicit repeated same-tick assessments rerun source work. The independent review measured roughly 1.96 ms median per poll and 0.96 ms per snapshot for a synthetic 500 KiB payload before the corrections. | P2 | Open | Day 5 performance review: profile realistic adapter payloads and assessment cadence alongside EVAL-02. |
+
+Step 36A also verifies interrupt propagation, cleanup uncertainty and nested JSON key rejection. [Runtime contract](MISSION_RUNTIME_36A.md)
+
+### Step 36B.1 recorded fire follow-up
+
+- `RUNTIME-01` is covered at the fire adapter boundary. Both the tracker snapshot and priority report must match the live mission, clock and timestamp. Other adapter boundaries remain to be verified.
+- `RUNTIME-02` is covered for recorded fire. The bounded group preserves every equal-time observation and its original source identity. Controlled tests cover true and nanosecond-rounded ties. The short recorded run had no ties.
+- `RUNTIME-03` remains open. The opening 165-tick recorded replay measured 25.903 ms median and 390.150 ms P95 for runtime polls, plus 2.085 ms median per payload normalization call. This run did not establish sustained performance or dashboard cadence. [Recorded smoke measurements](RECORDED_FIRE_RUNTIME_36B1.md)
+
+### Step 36B.2 recorded navigation follow-up
+
+- `RUNTIME-01` is covered at both recorded adapter boundaries. Navigation also checks epochs on route validation payloads and rejects stale reports before wrapping. Any future source must enforce its own raw report contract.
+- `RUNTIME-03` remains open. The two short navigation replays exercised report serialization and bounded display payloads. Assessment latency varied with route and map work, so sustained load and cadence still need measurement.
+- `TRAJ-05` and `TRAJ-06` retain their dashboard integration work. Runtime telemetry distinguishes GPS startup absence and in-mission loss. Pending controls invalidate the preceding assessment, and each new assessment uses current evidence.
+
+The smoke replay issued no preferred return candidates. Recorded GPS alignment, recorded IMU translation initialization, independently supported scene coverage and operational route clearance remain open. [Recorded navigation runtime](RECORDED_NAVIGATION_RUNTIME_36B2.md)
+
+### Step 36C playback follow-up
+
+- `RUNTIME-03` remains open for sustained playback and dashboard load review. The controlled scheduler reports achieved speed and release lag, and assessment work has a separate cadence. Short recorded checks reached 0.915× at requested 1× and 1.654× at requested 4×. [Playback smoke measurements](MISSION_PLAYBACK_36C.md)
+- `TRAJ-06` remains open for dashboard integration. Playback status supplies the published tick and assessment revision as invalidation keys. Exact epoch nanoseconds have a decimal-string transport helper for future browser integration.
+
+### Step 36D integration evaluation follow-up
+
+- `RUNTIME-01` and `TRAJ-06` were checked on both recorded navigation missions. Assessment while a tick is staged was blocked, restart changed the clock, stale reports were rejected, and cancellation removed route and validation data. Dashboard-side invalidation remains pending.
+- `RUNTIME-03` and `EVAL-02` remain open for **Step 42**. Full fire replay achieved 0.428× in unpaced mode, with 326.47 ms P95 polling, peak assessment payload near 944 kB and peak working set of 2,079 MiB. Navigation assessment P95 reached 147.93 ms in the original replay. Profile detector work, payload projection, transport and assessment cadence independently under sustained load.
+- The three recorded runs exited cleanly with matching input and output observation digests. Recorded GPS alignment, IMU translation and independent spatial coverage retain their existing issue entries. [Unified runtime evaluation](MISSION_RUNTIME_EVALUATION_36D.md)

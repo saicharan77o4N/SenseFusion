@@ -1,0 +1,300 @@
+{
+  "schema_version": 1,
+  "runs": [
+    {
+      "mission": "fire_scene_01",
+      "requested_speed": "unpaced",
+      "controls": [],
+      "source_counts": {
+        "pre_roll": 4,
+        "eligible": 5564
+      },
+      "published_counts": {
+        "eligible": 5564
+      },
+      "ticks": 5564,
+      "observation_sha256": "55a7a8822e1a14cc169f2b599a9f0d957cc408752e5f3e3b2684eb7cb69e5ae2",
+      "terminal_state": "completed",
+      "achieved_speed": 0.4280405465131028,
+      "startup_ms": 9388.9541,
+      "processing_wall_seconds": 435.4450695,
+      "total_poll_seconds": 397.16112320000013,
+      "poll_latency": {
+        "n": 5564,
+        "median_ms": 41.576499999999996,
+        "p95_ms": 326.4715399999976,
+        "max_ms": 1816.5744
+      },
+      "assessments": 186,
+      "total_assessment_seconds": 8.6252436,
+      "assessment_latency": {
+        "n": 186,
+        "median_ms": 38.58435,
+        "p95_ms": 91.70479999999999,
+        "max_ms": 258.3339
+      },
+      "browser_tick_bytes": [
+        43148,
+        170032
+      ],
+      "browser_report_bytes": [
+        12963,
+        943952
+      ],
+      "memory_samples": [
+        {
+          "tick": 1,
+          "working_set_bytes": 1959612416,
+          "process_lifetime_peak_bytes": 1971408896
+        },
+        {
+          "tick": 501,
+          "working_set_bytes": 2145853440,
+          "process_lifetime_peak_bytes": 2163118080
+        },
+        {
+          "tick": 1001,
+          "working_set_bytes": 2146975744,
+          "process_lifetime_peak_bytes": 2164183040
+        },
+        {
+          "tick": 1501,
+          "working_set_bytes": 2149265408,
+          "process_lifetime_peak_bytes": 2166558720
+        },
+        {
+          "tick": 2001,
+          "working_set_bytes": 2152505344,
+          "process_lifetime_peak_bytes": 2169798656
+        },
+        {
+          "tick": 2501,
+          "working_set_bytes": 2155786240,
+          "process_lifetime_peak_bytes": 2173878272
+        },
+        {
+          "tick": 3001,
+          "working_set_bytes": 2156691456,
+          "process_lifetime_peak_bytes": 2173984768
+        },
+        {
+          "tick": 3501,
+          "working_set_bytes": 2157445120,
+          "process_lifetime_peak_bytes": 2175488000
+        },
+        {
+          "tick": 4001,
+          "working_set_bytes": 2158772224,
+          "process_lifetime_peak_bytes": 2176409600
+        },
+        {
+          "tick": 4501,
+          "working_set_bytes": 2159398912,
+          "process_lifetime_peak_bytes": 2176692224
+        },
+        {
+          "tick": 5001,
+          "working_set_bytes": 2160828416,
+          "process_lifetime_peak_bytes": 2179092480
+        },
+        {
+          "tick": 5501,
+          "working_set_bytes": 2161266688,
+          "process_lifetime_peak_bytes": 2179375104
+        },
+        {
+          "tick": 5564,
+          "working_set_bytes": 1843425280,
+          "process_lifetime_peak_bytes": 2179760128
+        }
+      ],
+      "sampled_bounds": {
+        "incident_tracks": 27
+      },
+      "modes": {},
+      "gps": {},
+      "routes": {},
+      "validation": {}
+    },
+    {
+      "mission": "newer_college_01",
+      "requested_speed": "unpaced",
+      "controls": [
+        "pending_hidden",
+        "pending_assessment_and_return_blocked",
+        "pause_resume",
+        "staged_step",
+        "speed_change",
+        "stop_discards_pending",
+        "restart_clock_and_state",
+        "foreign_stale_report_rejected"
+      ],
+      "source_counts": {
+        "eligible": 100
+      },
+      "published_counts": {
+        "eligible": 100,
+        "return_requested": 40,
+        "total_failure_abstentions": 5
+      },
+      "ticks": 100,
+      "observation_sha256": "32cc31f9b71beed12e54b3ac7bf465cb32422bc3e9d611d8c5743ce3f9c9522c",
+      "terminal_state": "completed",
+      "achieved_speed": 1.4016992394166785,
+      "startup_ms": 1380.7725,
+      "processing_wall_seconds": 7.1291415,
+      "total_poll_seconds": 6.6689897,
+      "poll_latency": {
+        "n": 100,
+        "median_ms": 69.68735000000001,
+        "p95_ms": 86.742565,
+        "max_ms": 92.3488
+      },
+      "assessments": 10,
+      "total_assessment_seconds": 0.4086192,
+      "assessment_latency": {
+        "n": 10,
+        "median_ms": 20.6433,
+        "p95_ms": 147.9295849999998,
+        "max_ms": 226.1606
+      },
+      "browser_tick_bytes": [
+        6268,
+        7535
+      ],
+      "browser_report_bytes": [
+        5344,
+        26095
+      ],
+      "memory_samples": [
+        {
+          "tick": 1,
+          "working_set_bytes": 95809536,
+          "process_lifetime_peak_bytes": 103616512
+        },
+        {
+          "tick": 100,
+          "working_set_bytes": 99516416,
+          "process_lifetime_peak_bytes": 109879296
+        }
+      ],
+      "sampled_bounds": {
+        "incident_tracks": 0,
+        "display_cells_per_kind": 512,
+        "trajectory_waypoints": 11
+      },
+      "modes": {
+        "lidar_only": 90,
+        "unavailable": 6,
+        "gps_assisted_partial": 4
+      },
+      "gps": {
+        "healthy": 91,
+        "lost_after_healthy": 9
+      },
+      "routes": {
+        "not_requested": 6,
+        "partial_segment_candidate": 2,
+        "rejected": 2
+      },
+      "validation": {
+        "blocked": 2,
+        "unknown": 2
+      }
+    },
+    {
+      "mission": "newer_college_extended_12_23",
+      "requested_speed": "unpaced",
+      "controls": [
+        "pending_hidden",
+        "pending_assessment_and_return_blocked",
+        "pause_resume",
+        "staged_step",
+        "speed_change",
+        "stop_discards_pending",
+        "restart_clock_and_state",
+        "foreign_stale_report_rejected"
+      ],
+      "source_counts": {
+        "eligible": 109
+      },
+      "published_counts": {
+        "eligible": 109,
+        "return_requested": 44,
+        "total_failure_abstentions": 5
+      },
+      "ticks": 109,
+      "observation_sha256": "11c737470c23ba19912044c256c9691d0cfdb270ea3d2a4fca9b7e164761ea46",
+      "terminal_state": "completed",
+      "achieved_speed": 1.3580379932101094,
+      "startup_ms": 1200.4818,
+      "processing_wall_seconds": 7.9954734,
+      "total_poll_seconds": 7.542482899999998,
+      "poll_latency": {
+        "n": 109,
+        "median_ms": 72.0629,
+        "p95_ms": 93.33087999999998,
+        "max_ms": 109.5332
+      },
+      "assessments": 12,
+      "total_assessment_seconds": 0.39823509999999995,
+      "assessment_latency": {
+        "n": 12,
+        "median_ms": 22.336550000000003,
+        "p95_ms": 105.69159499999992,
+        "max_ms": 162.2531
+      },
+      "browser_tick_bytes": [
+        5793,
+        6992
+      ],
+      "browser_report_bytes": [
+        10502,
+        23897
+      ],
+      "memory_samples": [
+        {
+          "tick": 1,
+          "working_set_bytes": 96288768,
+          "process_lifetime_peak_bytes": 104865792
+        },
+        {
+          "tick": 109,
+          "working_set_bytes": 103940096,
+          "process_lifetime_peak_bytes": 110374912
+        }
+      ],
+      "sampled_bounds": {
+        "incident_tracks": 0,
+        "display_cells_per_kind": 512,
+        "trajectory_waypoints": 11
+      },
+      "modes": {
+        "lidar_only": 98,
+        "unavailable": 6,
+        "imu_only": 4,
+        "lidar_imu": 1
+      },
+      "gps": {
+        "unavailable_before_healthy": 109
+      },
+      "routes": {
+        "not_requested": 7,
+        "partial_segment_candidate": 5
+      },
+      "validation": {
+        "blocked": 4,
+        "unknown": 1
+      }
+    }
+  ],
+  "execution": {
+    "scope": "one complete replay per mission",
+    "separate_processes": true,
+    "processes_started_concurrently": true,
+    "cancellation_follow_up_verified": [
+      "newer_college_01",
+      "newer_college_extended_12_23"
+    ]
+  }
+}

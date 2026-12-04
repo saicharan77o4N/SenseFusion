@@ -21,6 +21,8 @@ Navigation: LidarSensor + ImuSensor + optional GpsSensor
 
 ## Fire mission
 
+The recorded fire runtime wraps the existing fire mission stack through missing-sensor inference and rescue tracking. It preserves the runtime-assigned mission clock, processes pre-roll upstream, groups equal-time evidence into one published decision, and computes incident histories and priority only on assessment. Each decision contains compact source, health and evidence metadata. [Recorded fire runtime](RECORDED_FIRE_RUNTIME_36B1.md)
+
 ### Optional adaptive evidence fusion
 
 `src/fusion` wraps an existing perception pipeline: `FusionPipeline(perception)` returns the unchanged `PerceptionObservation` and a separate typed `FusionReport`. Ten task assessments cover person, fire, smoke, relative thermal hazard, possible distress, explosion-like sound, CO, H2S, oxygen and temperature. The configured mapping uses person detections; FireWatch fire/smoke detections; ordered-palette thermal candidates; cough/scream and accepted distress-phrase cues; explosion-like acoustic matches; and individual environmental demonstration rules. Fire crackle is also a fire cue. Unverified FLAME 2 palette output does not produce thermal hotspot evidence. Environmental values and their individual units, provenance and validity are retained without inferring missing values.
@@ -79,6 +81,8 @@ Automatic video alignment computes grayscale, edge, and optical-flow motion feat
 
 ## Navigation experiment
 
+The recorded navigation runtime advances the monitored stream, adaptive engine and mission controller once per epoch tick. Assessment runs current-evidence mapping and route planning separately and publishes bounded display cells. Return requests and cancellations apply at the next navigation tick. The recorded navigation and fire missions retain separate clock and spatial identities. [Recorded navigation runtime](RECORDED_NAVIGATION_RUNTIME_36B2.md)
+
 ### Causal IMU motion
 
 `ImuMotionEstimator` consumes only monitored IMU batches and optional causal accepted LiDAR anchors. Integer nanosecond differences drive SO(3) gyro integration and, only when explicit orientation, gravity, position and velocity are supplied, specific-force integration. Otherwise it reports relative orientation only. Gaps, invalid health and expired horizons require reinitialization. The LiDAR–IMU transform is validated algebraically and carries its lever arm; the camera-offset file is not treated as an IMU–LiDAR offset. Biases and uncertainty rates are configured engineering assumptions, not measured calibrations. See `config/imu_motion.json` and [IMU_MOTION_EVALUATION.md](IMU_MOTION_EVALUATION.md).
@@ -118,6 +122,10 @@ Navigation injection uses relative nanosecond half-open intervals and serialized
 `NavigationPipeline` exposes calibration metadata but applies no transformation and does not read reference poses. The two coordinate frames and their relationship remain unverified for fusion. `simulate_gps` alone reads reference poses to create the simulated input; the original reference is evaluation-only.
 
 ## Ownership and limitations
+
+The cooperative `PlaybackController` owns a single mission runtime, paces exact source timestamps against a monotonic wall clock and keeps one unpublished tick private until release. Sensor ticks and expensive assessments have separate calls. Browser transport can preserve epoch identity by encoding nanosecond fields as decimal strings. [Playback pacing and controls](MISSION_PLAYBACK_36C.md)
+
+The Step 36D evaluator compares ordered source and published observation identities, exercises staged-tick controls on recorded navigation, and measures complete recorded runs. Its benchmark and process-memory samples establish a baseline for Step 42. [Unified runtime evaluation](MISSION_RUNTIME_EVALUATION_36D.md)
 
 Pipelines own their child readers and release them on close, exhaustion, initialization failure, or runtime failure. Use `with` or call `close()`. LiDAR, IMU, GPS, numeric and audio inputs are streamed; manifest entries and one LiDAR scan or observation batch remain in memory. CSV data is validated as read, unless preflight scans it first. Missing files and malformed readings raise errors; no zero replacement or interpolation of live measurements is performed. Replay pacing uses a monotonic clock. The OpenCV preview implements its own pacing with replay pacing disabled.
 

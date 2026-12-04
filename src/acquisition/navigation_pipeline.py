@@ -37,6 +37,7 @@ class NavigationPipeline:
         self.imu = None
         self.gps = None
         self._closed = False
+        self._close_error = None
         self._previous = None
         self._wall_start = None
         self.playback_speed = playback_speed
@@ -49,8 +50,8 @@ class NavigationPipeline:
             self.calibration = self.lidar.calibration
             self.provenance = {**self.lidar.provenance, "imu_path": str(imu_path),
                                "synchronization": "Independent navigation recording; not synchronized with the fire mission"}
-        except BaseException:
-            self.close()
+        except BaseException as primary:
+            self._close_after_failure(primary)
             raise
 
     def read(self) -> Optional[NavigationObservation]:
@@ -81,23 +82,38 @@ class NavigationPipeline:
             self._previous = scan.timestamp_ns
             return NavigationObservation(scan, readings, previous, scan.timestamp_ns,
                                          scan.relative_timestamp_ns, state, self.provenance, gps)
-        except BaseException:
-            self.close()
+        except BaseException as primary:
+            self._close_after_failure(primary)
             raise
 
+    def _close_after_failure(self, primary):
+        try:
+            self.close()
+        except (Exception, KeyboardInterrupt) as cleanup:
+            if isinstance(cleanup, KeyboardInterrupt) and not isinstance(primary, KeyboardInterrupt):
+                raise
+            if cleanup is not primary:
+                primary.add_note(f"Navigation cleanup also failed: {cleanup}")
+
     def close(self):
-        if not self._closed:
-            self._closed = True
-            try:
+        if self._closed:
+            if self._close_error is not None:
+                raise self._close_error
+            return
+        self._closed = True
+        errors = []
+        for reader in (self.gps, self.imu, self.lidar):
+            if reader is not None:
                 try:
-                    if self.gps is not None:
-                        self.gps.close()
-                finally:
-                    if self.imu is not None:
-                        self.imu.close()
-            finally:
-                if self.lidar is not None:
-                    self.lidar.close()
+                    reader.close()
+                except (Exception, KeyboardInterrupt) as exc:
+                    errors.append(exc)
+        if errors:
+            self._close_error = next((exc for exc in errors if isinstance(exc, KeyboardInterrupt)), errors[0])
+            for exc in errors:
+                if exc is not self._close_error:
+                    self._close_error.add_note(f"Additional navigation cleanup failure: {type(exc).__name__}: {exc}")
+            raise self._close_error
 
     def __enter__(self):
         return self

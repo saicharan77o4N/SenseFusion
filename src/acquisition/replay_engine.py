@@ -47,6 +47,7 @@ class ReplayEngine:
         self._pending: Dict[str, Optional[SensorFrame]] = {}
         self._started = False
         self._closed = False
+        self._close_error = None
         self._wall_start = 0.0
         self._playback_start = 0.0
 
@@ -90,11 +91,24 @@ class ReplayEngine:
 
     def close(self) -> None:
         """Release all owned sensors; safe to call repeatedly."""
-        if not self._closed:
-            self._closed = True
-            for sensor in self._sensors:
+        if self._closed:
+            if self._close_error is not None:
+                raise self._close_error
+            return
+        self._closed = True
+        errors = []
+        for sensor in self._sensors:
+            try:
                 sensor.close()
-            self._pending.clear()
+            except (Exception, KeyboardInterrupt) as exc:
+                errors.append(exc)
+        self._pending.clear()
+        if errors:
+            self._close_error = next((exc for exc in errors if isinstance(exc, KeyboardInterrupt)), errors[0])
+            for exc in errors:
+                if exc is not self._close_error:
+                    self._close_error.add_note(f"Additional video cleanup failure: {type(exc).__name__}: {exc}")
+            raise self._close_error
 
     def __enter__(self) -> "ReplayEngine":
         return self

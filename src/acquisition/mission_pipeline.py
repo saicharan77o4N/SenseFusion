@@ -30,6 +30,7 @@ class MissionPipeline:
                  max_age: Optional[float] = None) -> None:
         self.environment_pipeline = environment_pipeline
         self._closed = False
+        self._close_error = None
         self.audio_sensor = None
         try:
             self.audio_sensor = AudioSensor(audio_path, sensor_id, window_duration=window_duration,
@@ -56,13 +57,20 @@ class MissionPipeline:
 
     def close(self) -> None:
         """Close both owned pipelines, including after errors."""
-        if not self._closed:
-            self._closed = True
+        if self._closed:
+            if self._close_error is not None:
+                raise self._close_error
+            return
+        self._closed = True
+        try:
             try:
                 if self.audio_sensor is not None:
                     self.audio_sensor.close()
             finally:
                 self.environment_pipeline.close()
+        except (Exception, KeyboardInterrupt) as exc:
+            self._close_error = exc
+            raise
 
     def __enter__(self) -> "MissionPipeline":
         return self

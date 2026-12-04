@@ -269,6 +269,13 @@ class RescueTracker:
         track.resolved_at_ns = now_ns
         track.resolution_provenance = provenance
 
+    def summary(self) -> dict:
+        """Count retained incident tracks without copying their histories."""
+        states = {state.value: 0 for state in TrackState}
+        for track in self._tracks.values():
+            states[track.state(self._now_ns, self.config.stale_after_ns).value] += 1
+        return {"tracks_by_state": states, "evicted_tracks": self._evicted_tracks}
+
     def snapshot(self) -> dict:
         """Return JSON-compatible spatial layers and a separate unlocalized incident feed."""
         layers = {}

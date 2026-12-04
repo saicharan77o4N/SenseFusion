@@ -35,6 +35,7 @@ class EnvironmentPipeline:
         self._gas = None
         self._temperature = None
         self._closed = False
+        self._close_error = None
         try:
             self._gas = NumericSensor(gas_path, "gas", ("co_ppm", "h2s_ppm", "oxygen_percent"), max_age=gas_max_age)
             self._temperature = NumericSensor(temperature_path, "temperature", ("temperature_c",), max_age=temperature_max_age)
@@ -62,8 +63,12 @@ class EnvironmentPipeline:
 
     def close(self) -> None:
         """Close owned video and numerical sensors."""
-        if not self._closed:
-            self._closed = True
+        if self._closed:
+            if self._close_error is not None:
+                raise self._close_error
+            return
+        self._closed = True
+        try:
             try:
                 if self._gas is not None:
                     self._gas.close()
@@ -73,6 +78,9 @@ class EnvironmentPipeline:
                         self._temperature.close()
                 finally:
                     self.video_pipeline.close()
+        except (Exception, KeyboardInterrupt) as exc:
+            self._close_error = exc
+            raise
 
     def __enter__(self) -> "EnvironmentPipeline":
         return self
