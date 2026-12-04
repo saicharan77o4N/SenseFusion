@@ -2,5 +2,7 @@
   "schema_version": 1,
   "min_distance_m": 1.0,
   "max_interval_ns": 1000000000,
-  "max_waypoints": 1000
+  "max_waypoints": 1000,
+  "turn_angle_deg": 35.0,
+  "turn_min_leg_m": 0.15
 }

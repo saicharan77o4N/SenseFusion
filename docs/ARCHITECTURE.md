@@ -149,3 +149,11 @@ Each model is initialized once per pipeline. Existing detector throttles remain 
 The coordinator returns separate `environment_gas` and `environment_temperature` components, with original reading timestamps and ages recalculated at decision time. An acoustic aggregate can be partial or failed; model-specific states remain available. The AST reader context comes from its model configuration and must satisfy the acoustic minimum. Reader failures are isolated. On replay exhaustion or explicit close, any outstanding speech task is collected in `final_speech_result` with its source time, mission-time age, processing monotonic time and status, including stale or error. Consumers must inspect this final property after `read()` returns `None`; it is not retroactively attached to an earlier observation. Cleanup attempts each owned resource independently.
 
 `AcousticSpeechPerception` composes the existing acoustic classifiers with an independent CPU Whisper/VAD path. Causal speech windows are checked periodically even without a classifier speech hint. Results retain transcript segments, timing, confidence diagnostics and explicit uncertainty; phrase matches are experimental cues, never verified distress. Individual speech failures do not discard acoustic results. See [SPEECH_PERCEPTION.md](SPEECH_PERCEPTION.md).
+
+## Unified mission navigation
+
+The mission navigation controller integrates adaptive localization, turn-aware trajectory caching, LiDAR ray-supported spatial mapping, return planning, alternative A* routing and rescue hazard assessment.
+
+High-frequency navigation updates are separated from full route assessments and dashboard serialization. Candidate routes require current compatible localization and independent obstacle and hazard coverage before provisional clearance.
+
+Recorded fire and navigation missions remain independent. Spatially integrated rescue scenarios use explicitly labeled synthetic evidence.

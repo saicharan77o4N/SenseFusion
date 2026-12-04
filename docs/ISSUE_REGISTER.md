@@ -422,4 +422,20 @@ Step 34D completed 15/15 controlled synthetic checks and 5,564 recorded rescue e
 
 See [RESCUE_COMPARISON_34D.md](RESCUE_COMPARISON_34D.md).
 
+## Step 35 navigation integration findings
 
+| ID | Updated status | Verification and remaining work |
+|---|---|---|
+| TRAJ-02 | Partially mitigated | Bounded 3D LiDAR ray mapping implemented; 15 tests passed. Independent volumetric coverage remains unverified. |
+| TRAJ-03 | Prototype implemented | A* alternative routing implemented; 20 tests passed. Synthetic obstacle and hazard detours succeeded. Recorded alternatives remain unsupported. |
+| TRAJ-04 | Resolved within prototype scope | Turn-aware waypoint retention implemented; 16 tests passed. Physical route safety remains unverified. |
+| TRAJ-05 | Backend resolved | GPS startup absence and in-mission loss distinguished. Dashboard integration pending. |
+| TRAJ-06 | Backend mitigated | Current-evidence route reassessment implemented. Dashboard expiry handling remains pending. |
+
+GPS alignment, recorded IMU translation, independent spatial coverage and recorded rescue localization remain P1 limitations. Existing experimental navigation defaults are unchanged.
+
+EVAL-02 remains open for Day 5 performance optimization. Integrated route assessment reached a maximum latency of 110.09 ms; dashboard assessment should be throttled independently of navigation updates.
+
+All 483 unit tests and 23 integrated synthetic evaluation checks passed. Eight recorded experiments processed 836 navigation ticks without unsupported route clearance.
+
+See [MISSION_NAVIGATION_COMPARISON_35F.md](MISSION_NAVIGATION_COMPARISON_35F.md).

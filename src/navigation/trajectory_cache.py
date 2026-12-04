@@ -56,6 +56,15 @@ class TrajectoryCache:
     def __init__(self, config_path=None, *, overrides=None):
         path=Path(config_path) if config_path else Path(__file__).resolve().parents[2]/'config/trajectory_cache.json'
         config=json.loads(path.read_text(encoding='utf-8')); config.update(overrides or {})
+        # Backward-compatible defaults for existing version-1 configurations.
+        config.setdefault('turn_angle_deg',35.0)
+        config.setdefault('turn_min_leg_m',0.15)
+        angle=config['turn_angle_deg']; leg=config['turn_min_leg_m']
+        if (isinstance(angle,bool) or not isinstance(angle,(int,float)) or
+                not math.isfinite(angle) or not 0<angle<=180 or
+                isinstance(leg,bool) or not isinstance(leg,(int,float)) or
+                not math.isfinite(leg) or leg<=0):
+            raise ValueError('Invalid trajectory turn configuration')
         distance=config.get('min_distance_m'); interval=config.get('max_interval_ns'); capacity=config.get('max_waypoints')
         if (config.get('schema_version')!=1 or isinstance(distance,bool) or not isinstance(distance,(int,float)) or
                 not math.isfinite(distance) or distance<=0 or type(interval) is not int or interval<=0 or
@@ -69,6 +78,7 @@ class TrajectoryCache:
         self._pending_noncurrent=False
         # Preserve actual scan-time decisions, including ticks between waypoints.
         self._recent_decisions=deque(maxlen=capacity)
+        self._turn_candidate=None
         self._evicted_count=0; self._evicted_segment_anchors=0
 
     def _break(self,reason):
@@ -76,14 +86,22 @@ class TrajectoryCache:
         self._pending_predicted=False; self._pending_uncertainty=None; self._pending_unknown_uncertainty=False
         self._pending_noncurrent=False
         self._recent_decisions.clear()
+        self._turn_candidate=None
 
     def observe(self,decision):
-        """Record a decision when due; return the new waypoint or None."""
+        """Record a due waypoint or promote a prior corner; return latest addition.
+
+        A corner can only be recognized once its outgoing leg is observed.
+        Its original decision/source timestamps are retained. No new pose is
+        invented, and any current attachment retains its own evidence flags.
+        """
         s=decision.state; now=s.timestamp_ns
         if type(now) is not int or now<0 or (self._last_decision is not None and now<=self._last_decision):
             raise ValueError('Trajectory decision timestamps must advance')
         if self._first_decision is None: self._first_decision=now
         self._last_decision=now; self._last_input=decision
+        candidate=self._turn_candidate
+        self._turn_candidate=None
         position=s.position_m; stamp=s.position_timestamp_ns; uncertainty=s.position_uncertainty_m
         try:
             valid_position=(position is not None and len(position)==3 and
@@ -119,11 +137,26 @@ class TrajectoryCache:
         if s.position_kind in ('measurement','retained_measurement'):
             self._last_retained_gps=gps_key
         path_start=not self._chain_open
-        if not path_start and self._last_recorded is not None:
-            old=self._last_recorded
-            distance=math.dist(point,old.position_m)
-            if distance<self.config['min_distance_m'] and now-old.decision_timestamp_ns<self.config['max_interval_ns']:
-                return None
+        promoted=None
+        # Only consecutive fresh measured positions can identify a corner.
+        # A continuity break, missing sample or repeated retained GPS reading
+        # cannot promote a point across a gap.
+        eligible=(stamp==now and s.position_kind in ('measurement','measurement_derived','corrected')
+                  and uncertainty is not None)
+        if (not path_start and self._last_recorded is not None and eligible and
+                candidate is not None and
+                candidate.previous_waypoint_id==self._last_recorded.waypoint_id and
+                self._is_turn(self._last_recorded.position_m,candidate.position_m,point)):
+            promoted=self._append_waypoint(candidate)
+            # The promoted waypoint already captures all pending evidence
+            # through the preceding input. Start the new link with this input.
+            self._pending_predicted=False
+            self._pending_uncertainty=float(uncertainty)
+            self._pending_unknown_uncertainty=False
+            self._pending_noncurrent=False
+        due=(path_start or self._last_recorded is None or
+             math.dist(point,self._last_recorded.position_m)>=self.config['min_distance_m'] or
+             now-self._last_recorded.decision_timestamp_ns>=self.config['max_interval_ns'])
         first_valid=self._next_id==0; mission_start=first_valid and now==self._first_decision
         prev=None if path_start or self._last_recorded is None else self._last_recorded.waypoint_id
         waypoint=TrajectoryWaypoint(self._next_id,now,stamp,point,s.position_frame,s.position_origin,s.segment,
@@ -134,10 +167,28 @@ class TrajectoryCache:
             connection_max_uncertainty_m=self._pending_uncertainty if prev is not None else None,
             connection_has_unknown_uncertainty=self._pending_unknown_uncertainty if prev is not None else False,
             connection_has_noncurrent_position=prev is not None and self._pending_noncurrent)
-        self._next_id+=1; self._waypoints.append(waypoint); self._last_recorded=waypoint
+        if not due:
+            if eligible: self._turn_candidate=waypoint
+            return promoted
+        added=self._append_waypoint(waypoint)
         self._chain_open=True; self._pending_reason=None
         self._pending_predicted=False; self._pending_uncertainty=None; self._pending_unknown_uncertainty=False
         self._pending_noncurrent=False
+        return added
+
+    def _is_turn(self,a,b,c):
+        # Compare incoming displacement from the retained point to the
+        # skipped point and the next observed outgoing displacement in 3D.
+        incoming=tuple(y-x for x,y in zip(a,b)); outgoing=tuple(y-x for x,y in zip(b,c))
+        n1=math.hypot(*incoming); n2=math.hypot(*outgoing)
+        if not (math.isfinite(n1) and math.isfinite(n2)) or min(n1,n2)<self.config['turn_min_leg_m']:
+            return False
+        cosine=sum((x/n1)*(y/n2) for x,y in zip(incoming,outgoing))
+        return math.degrees(math.acos(max(-1.,min(1.,cosine))))>=self.config['turn_angle_deg']
+
+    def _append_waypoint(self,waypoint):
+        """Retain an already constructed record under the existing eviction rule."""
+        self._next_id+=1; self._waypoints.append(waypoint); self._last_recorded=waypoint
         if len(self._waypoints)>self.config['max_waypoints']:
             evict_index=next((i for i in range(1,len(self._waypoints)-1) if not self._waypoints[i].segment_start),1)
             evicted=self._waypoints.pop(evict_index); self._evicted_count+=1

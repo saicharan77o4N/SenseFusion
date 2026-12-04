@@ -142,3 +142,11 @@ The Step 21 correctness review removed the AST peak-memory reset, isolated auxil
 Optional CPU Whisper/VAD transcription adds periodic checks and conservative staged-English phrase cues alongside the existing acoustic detectors. Noise suppression and threshold changes were not adopted after the limited tests showed missed events and regressions. Seven staged utterances and separate controls were evaluated, but independent real rescue speech remains untested. See [SPEECH_PERCEPTION.md](SPEECH_PERCEPTION.md). All 103 unit tests and `pip check` passed in the existing environment.
 
 Step 34D completes manual comparative rescue intelligence evaluation. All 15 synthetic checks passed. The recorded replay processed 5,564 eligible ticks, producing 14,171 raw alert occurrences, 602 accepted observations and 43 incident tracks. Raw occurrences not admitted by the tracker decreased by 95.75%, including cached, duplicate and other rejected observations. No tracks were evicted or automatically resolved. No unsupported spatial locations were generated. Processing took 213.75 seconds, with peak process memory of approximately 2.04 GiB. Real-world association accuracy, spatial localization and priority calibration remain unverified. See [RESCUE_COMPARISON_34D.md](RESCUE_COMPARISON_34D.md). Step 35 navigation integration and targeted improvements remain next.
+
+## Day 4 — Step 35 navigation integration checkpoint
+
+Implemented 3D LiDAR ray mapping, bounded A* alternative return routing, turn-aware trajectory caching and unified mission navigation with rescue hazard assessment.
+
+All 483 unit tests passed in 19.155 seconds. Dependency verification passed. Integrated evaluation completed 23 synthetic checks and eight recorded experiments covering 836 navigation ticks. No unsupported recorded route clearances were issued.
+
+Day 4 backend implementation is complete within prototype scope. Day 5 will focus on the mission simulator, interactive dashboard, performance optimization and end-to-end product integration.
