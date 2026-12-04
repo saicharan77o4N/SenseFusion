@@ -285,6 +285,14 @@ PIPE-01 remains open: bounded scheduling can still omit speech windows. PIPE-02 
 
 ## Step 26 missing-sensor findings
 
+## Step 34 rescue mapping findings
+
+| ID | Area | Finding | Priority | Status | Revisit | Follow-up |
+| --- | --- | --- | --- | --- | --- | --- |
+| RESCUE-01 | Target localization | The fire and navigation recordings have separate scenes and clocks. Step 34A can represent independent target geometry, and the simulator can supply labeled synthetic fixes. Recorded perception events lack a verified association to the navigation frames. | P2 | Open | Step 34B and Step 35 integration | Preserve unlocalized alerts and mission boundaries. Require validated timing, geometry, uncertainty and hazard extent for any recorded spatial map or route assessment. [Rescue event model](RESCUE_EVENTS_34A.md) |
+| RESCUE-02 | Track association and map history | Step 34B groups same-source observations with provisional spatial and time gates and bounded history. Crowded scenes, occlusion and association across sensors still require independent validation. Localized hazard points lack observed extent. | P2 | Open | Step 34C and Step 35 integration | Carry track uncertainty and staleness into prioritization. Validate target identity and hazard extent independently before using map tracks for route decisions. [Rescue tracking and map aggregation](RESCUE_TRACKING_34B.md) |
+| RESCUE-03 | Incident priority and route impact | Step 34C has configurable heuristic attention weights and accepts explicitly supported hazard extents. Operator workload, priority calibration, and real hazard boundaries and coverage remain unverified. | P2 | Open | Step 34D comparative evaluation and Step 35 integration | Compare ranking and warning behavior with controlled scenarios. Validate real extent, time alignment and coverage evidence before using localized hazards for operational route assessment. [Prioritization and route impact](RESCUE_PRIORITIZATION_34C.md) |
+
 ## Step 31 IMU motion findings
 
 | Issue ID | Subsystem | Description | Priority | Status | Planned resolution milestone | Verification |
@@ -401,3 +409,17 @@ HEALTH-05 (P1, resolved within Step 22.8 scope): Causal source/decision timing, 
 | HEALTH-02 | Sensor health | Frozen-content warnings can arise from valid static scenes, replay artifacts or intentionally repeated data; they are reported only as data-quality degradation. | P2 | Open | Navigation and field integration | Validate temporal criteria by modality and acquisition cadence. |
 | HEALTH-03 | Sensor health | Plausible gas/temperature ranges and freshness thresholds are configurable demonstration bounds, not calibration, exposure limits or safety policy. | P1 | Open | Sensor validation | Set bounds from sensor specifications and verified deployment context. |
 | HEALTH-04 | Sensor health | GPS, LiDAR and IMU health adapters are reserved for navigation integration and are not implemented in this step. | P2 | Open | Navigation integration | Define modality-specific validity, rate and frame-consistency checks. |
+
+## Step 34D evaluation findings
+
+| ID | Subsystem | Description | Priority | Status | Revisit |
+|---|---|---|---|---|---|
+| RESCUE-04 | Performance | Full incident snapshot generation measured 25.65 ms median and 52.50 ms P95. | P2 | Open | Day 5: lightweight dashboard snapshots and throttled serialization. |
+| RESCUE-05 | Synchronization | Four negative synchronization pre-roll timestamps were rejected by the rescue adapter. The evaluator excludes these ticks after upstream processing. | P2 | Mitigated | Day 5: establish a consistent production mission-clock policy. |
+| RESCUE-06 | Incident lifecycle | Default 3-second association window is shorter than the 5-second stale threshold, preventing normal stale-track reactivation under default settings. | P2 | Open | Day 5: review lifecycle semantics and test recovery association. |
+
+Step 34D completed 15/15 controlled synthetic checks and 5,564 recorded rescue evaluation ticks. The recorded mission produced no independently localized rescue events. End-to-end processing took 213.75 seconds. Existing GPS, IMU initialization, spatial coverage and alternative-route P1 issues remain open.
+
+See [RESCUE_COMPARISON_34D.md](RESCUE_COMPARISON_34D.md).
+
+
