@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "min_distance_m": 1.0,
+  "max_interval_ns": 1000000000,
+  "max_waypoints": 1000
+}

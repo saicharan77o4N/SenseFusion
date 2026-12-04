@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "clearance_margin_m": 0.5,
+  "max_lidar_age_ns": 1000000000,
+  "max_hazard_age_ns": 2000000000,
+  "max_coverage_age_ns": 1000000000,
+  "max_lidar_points": 100000
+}
