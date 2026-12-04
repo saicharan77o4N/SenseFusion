@@ -1,6 +1,7 @@
 """Run with python -m dashboard.server. Local single-user HTTP server."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
@@ -8,7 +9,7 @@ import re
 from threading import BoundedSemaphore
 from .cameras import CameraSettings
 from .recordings import RECORDING_URL, byte_range, open_recording
-from .service import DashboardService, FIRE_CONFIG, ROOT
+from .service import DashboardService, FIRE_CONFIG, ROOT, open_player
 
 STATIC = Path(__file__).resolve().parent/'static'
 FRONTEND = Path(__file__).resolve().parent/'frontend'/'dist'
@@ -106,7 +107,8 @@ class Handler(BaseHTTPRequestHandler):
         elif path == '/api/missions':
             self._json(200,{'missions':self.server.mission_call(self.server.service.catalog)})
         elif path == '/api/status':
-            self._json(200,self.server.mission_call(self.server.service.status,cameras=self._wants_cameras()))
+            kwargs = {"compact": True} if self._wants_compact() else {}
+            self._json(200,self.server.mission_call(self.server.service.status,cameras=self._wants_cameras(), **kwargs))
         elif (recording := RECORDING_URL.fullmatch(self.path)) is not None:
             self._recording(recording[1])
         elif (camera := CAMERA_REQUEST.fullmatch(self.path)) is not None:
@@ -197,7 +199,8 @@ class Handler(BaseHTTPRequestHandler):
             if not 0 < length <= 4096:
                 self._error(413,'Command length outside limits'); return
             command=json.loads(self.rfile.read(length))
-            self._json(200,self.server.mission_call(self.server.service.execute,command,cameras=self._wants_cameras()))
+            kwargs = {"compact": True} if self._wants_compact() else {}
+            self._json(200,self.server.mission_call(self.server.service.execute,command,cameras=self._wants_cameras(), **kwargs))
         except (ValueError,TypeError) as exc:
             self._error(400,str(exc))
         except RuntimeError as exc:
@@ -208,20 +211,32 @@ class Handler(BaseHTTPRequestHandler):
     def _wants_cameras(self):
         return self.headers.get('X-SenseFusion-Cameras') == '1'
 
+    def _wants_compact(self):
+        return self.headers.get('X-SenseFusion-Telemetry') == 'compact'
 
-def main():
+
+def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port',type=int,default=8765)
     parser.add_argument('--camera-width',type=int,default=640)
     parser.add_argument('--camera-height',type=int,default=480)
     parser.add_argument('--camera-quality',type=int,default=75)
     parser.add_argument('--camera-fps',type=int,default=5)
-    args=parser.parse_args()
+    parser.add_argument('--firewatch-backend', choices=('opencv_cpu','ort_cpu','ort_cuda'), default='opencv_cpu')
+    parser.add_argument('--optimized-playback', action='store_true')
+    parser.add_argument('--opencv-threads', type=int)
+    args=parser.parse_args(argv)
     try:
         settings = CameraSettings(args.camera_width, args.camera_height, args.camera_quality, args.camera_fps)
     except ValueError as exc:
         parser.error(str(exc))
-    server=DashboardHTTPServer(args.port, DashboardService(camera_settings=settings))
+    if args.opencv_threads is not None:
+        if args.opencv_threads < 1:
+            parser.error('--opencv-threads must be positive')
+        import cv2
+        cv2.setNumThreads(args.opencv_threads)
+    factory = partial(open_player, firewatch_backend=args.firewatch_backend, optimized_playback=args.optimized_playback)
+    server=DashboardHTTPServer(args.port, DashboardService(factory, camera_settings=settings))
     print(f'SenseFusion dashboard: http://{server.authority}',flush=True)
     print('Local prototype only. Press Ctrl+C to stop.',flush=True)
     try:

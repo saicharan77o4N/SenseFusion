@@ -550,3 +550,12 @@ All 634 regression tests, 14 integrated demonstration checks and 23 controlled r
 
 - `RUNTIME-03` and `EVAL-02` remain open. Native Range requests run independently of the mission owner and eliminate JPEG encoding in raw preview mode. FireWatch CPU inference reached 417–438 ms P95 in the two 75-tick passes. Step 39A.6 should investigate inference scheduling and backend options before changing model settings. Retain separate measurements for snapshot serialization, rescue assessments and throughput. Device-wide GPU samples do not identify model utilization.
 - Browser-presented FPS, live inter-player drift and buffer recovery remain browser verification items. The recorded API comparison verified source cadence, estimated pairing residual and Range delivery. [Native video and processing profile](NATIVE_RECORDED_VIDEO_39A5.md)
+
+### Step 39A.6B FireWatch CUDA candidate
+
+- `RUNTIME-03` and `EVAL-02` remain open. The opt-in candidate ran the pinned FireWatch model with TF32 disabled and recorded 239 CUDA node events in the provider profile. Original Conda users continue to use OpenCV CPU by default. Candidate smoke exercised FireWatch, YOLO, AST, YAMNet and faster-whisper. Sustained paced playback with the browser and mission assessment workload remains a separate acceptance gate. [CUDA installation, parity and measurements](FIREWATCH_CUDA_39A6B.md)
+
+### Step 39A.6 final throughput verification
+
+- `RUNTIME-03` and `EVAL-02` remain open for Step 42. The full batched CUDA replay reached 0.840650× unpaced and 0.754970× paced. The paced response-level evidence lag was 57.130 s P95. The short 600-decision run reached 1.237435×. Review acquisition, sensor health and synchronous inference under sustained load. A bounded batch cannot preempt an active inference.
+- Positive fire-class parity remains open. The four saved full CUDA detection streams matched across 371 successful FireWatch executions and contained no accepted fire-class output. The full CPU replay lacks per-frame detections. [Throughput results and parity scope](RECORDED_THROUGHPUT_39A6D.md)

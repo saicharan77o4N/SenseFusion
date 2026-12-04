@@ -1,6 +1,7 @@
 """Causal composition of existing fire-mission acquisition and detectors."""
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
+from functools import partial
 import json
 import math
 from pathlib import Path
@@ -31,7 +32,7 @@ class PerceptionPipeline:
     pair a slightly later frame within tolerance, so the decision timestamp is
     the latest adjusted frame time, not necessarily its grouping timestamp.
     """
-    def __init__(self, mission, config_path=None, *, detectors=None, ast_audio=None, speech_audio=None, health_monitor=None, reliability_scorer=None, failure_injector=None):
+    def __init__(self, mission, config_path=None, *, detectors=None, ast_audio=None, speech_audio=None, health_monitor=None, reliability_scorer=None, failure_injector=None, firewatch_backend="opencv_cpu"):
         root = Path(__file__).resolve().parents[2]
         path = Path(config_path) if config_path else root / 'config/perception_pipeline.json'
         cfg = json.loads(path.read_text(encoding='utf-8'))
@@ -74,7 +75,8 @@ class PerceptionPipeline:
         self._detectors = {}; self._load_errors = {}
         supplied = detectors or {}
         try:
-            for name, factory in (('person',RGBDetector),('fire',FireDetector),('thermal',ThermalDetector),('environment',EnvironmentDetector),('acoustic',AcousticPerception),('speech',SpeechDetector)):
+            fire_factory = FireDetector if firewatch_backend == "opencv_cpu" else partial(FireDetector, backend=firewatch_backend)
+            for name, factory in (('person',RGBDetector),('fire',fire_factory),('thermal',ThermalDetector),('environment',EnvironmentDetector),('acoustic',AcousticPerception),('speech',SpeechDetector)):
                 if not self.enabled[name]: continue
                 try:
                     obj = supplied[name] if name in supplied else factory()

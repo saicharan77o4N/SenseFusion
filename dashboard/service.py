@@ -13,7 +13,7 @@ MISSIONS = {
 }
 
 
-def open_player(key):
+def open_player(key, *, firewatch_backend="opencv_cpu", optimized_playback=False):
     from src.runtime import (PlaybackController, create_simulated_runtime,
                              create_recorded_fire_runtime, create_recorded_navigation_runtime)
     if key == 'demo':
@@ -21,12 +21,13 @@ def open_player(key):
             ROOT/'config/simulation/industrial_fire_demo_37d.json',
             sensor_config_path=ROOT/'config/simulation/sensors_demo_37d.json')
     elif key == 'fire':
-        runtime = create_recorded_fire_runtime(FIRE_CONFIG, include_video=True)
+        runtime = create_recorded_fire_runtime(FIRE_CONFIG, include_video=True, firewatch_backend=firewatch_backend,
+                                               cache_tick_json=optimized_playback)
     else:
         name = {'navigation': 'newer_college_01',
                 'navigation_extended': 'newer_college_extended_12_23'}[key]
         runtime = create_recorded_navigation_runtime(ROOT/f'config/missions/{name}.json')
-    return PlaybackController(runtime)
+    return PlaybackController(runtime, bounded_catchup=optimized_playback and key == 'fire')
 
 
 def exact_json(value):
@@ -36,8 +37,9 @@ def exact_json(value):
 
 class DashboardService:
     """Call only from the serialized mission owner."""
-    def __init__(self, factory=open_player, *, camera_settings=CameraSettings()):
+    def __init__(self, factory=open_player, *, camera_settings=CameraSettings(), batch_polling=True):
         self.factory = factory
+        self.batch_polling = batch_polling
         self.player = None
         self.selected = None
         self.cameras = CameraCache(camera_settings)
@@ -46,8 +48,8 @@ class DashboardService:
         return [{'id': k, 'label': v[0], 'mode': v[1], 'return_controls': v[2]}
                 for k,v in MISSIONS.items()]
 
-    def status(self, *, cameras=False):
-        status = None if self.player is None else self.player.status()
+    def status(self, *, cameras=False, compact=False):
+        status = None if self.player is None else (self.player.status(compact=True) if compact else self.player.status())
         result = {'selected': self.selected, 'playback': exact_json(status)}
         return self._with_cameras(result, cameras)
 
@@ -61,7 +63,11 @@ class DashboardService:
             result['cameras'] = exact_json(metadata)
         return result
 
-    def _reply(self, status, assessment=None, *, cameras=False):
+    def _reply(self, status, assessment=None, *, cameras=False, compact=False):
+        if compact and status['runtime']['current'] is not None:
+            status = {**status, 'runtime': {**status['runtime'], 'current': {}}}
+        if compact and assessment is not None:
+            assessment = {**assessment, 'data': {}}
         return self._with_cameras({'selected': self.selected, 'playback': exact_json(status),
                                   'assessment': exact_json(assessment)}, cameras)
 
@@ -71,7 +77,7 @@ class DashboardService:
         mission, timestamp, _ = self.player.published_video()
         return self.cameras.image(name, token, mission, timestamp)
 
-    def execute(self, command, *, cameras=False):
+    def execute(self, command, *, cameras=False, compact=False):
         if not isinstance(command, dict):
             raise ValueError('Expected a JSON command object')
         action = command.get('action')
@@ -101,13 +107,13 @@ class DashboardService:
             # Keep the previous owner if construction fails; retain a new owner if start fails.
             player = self.factory(key)
             self.player, self.selected = player, key
-            return self._reply(player.start(paused=command.get('paused',False)), cameras=cameras)
+            return self._reply(player.start(paused=command.get('paused',False)), cameras=cameras, compact=compact)
         if self.player is None:
             raise RuntimeError('Start a mission first')
         p = self.player
         if action == 'assess':
             report = p.assess(force=command.get('force',False))
-            status = p.status()
+            status = p.status(compact=True) if compact else p.status()
             # No assessment cache; fail closed if the current envelope changed.
             if report is not None:
                 live = status['runtime']
@@ -116,16 +122,26 @@ class DashboardService:
                     report.get('timestamp_ns') != live['last_timestamp_ns'] or
                     report.get('assessment_revision') != status['assessment_revision']):
                     raise ValueError('Assessment no longer matches the current decision')
-            return self._reply(status, report, cameras=cameras)
+            return self._reply(status, report, cameras=cameras, compact=compact)
         if action == 'restart':
-            return self._reply(p.restart(paused=command.get('paused',False)), cameras=cameras)
+            return self._reply(p.restart(paused=command.get('paused',False)), cameras=cameras, compact=compact)
         if action == 'set_speed':
             if 'speed' not in command:
                 raise ValueError('Specify speed (null for unpaced)')
-            return self._reply(p.set_speed(command['speed']), cameras=cameras)
+            return self._reply(p.set_speed(command['speed']), cameras=cameras, compact=compact)
         if action in ('request_return','cancel_return') and not MISSIONS[self.selected][2]:
             raise RuntimeError('Selected mission has no navigation controls')
-        return self._reply(getattr(p,action)(), cameras=cameras)
+        if compact and action == 'poll':
+            batch = (
+                self.batch_polling
+                and self.selected == 'fire'
+                and not cameras
+                and self.cameras.mission is None
+            )
+            status = p.poll(compact=True, batch=batch)
+        else:
+            status = getattr(p, action)()
+        return self._reply(status, cameras=cameras, compact=compact)
 
     def close(self):
         try:

@@ -230,7 +230,7 @@ export class RejectedCommand extends Error {}
 async function request(path: string, command?: Command, cameras = false): Promise<unknown> {
   const response = await fetch(path, {
     signal: AbortSignal.timeout(30_000),
-    headers: { ...(command && { 'Content-Type': 'application/json', 'X-SenseFusion-Command': '1' }),
+    headers: { 'X-SenseFusion-Telemetry': 'compact', ...(command && { 'Content-Type': 'application/json', 'X-SenseFusion-Command': '1' }),
       ...(cameras && { 'X-SenseFusion-Cameras': '1' }) },
     ...(command && { method: 'POST',
       body: JSON.stringify(command) }),

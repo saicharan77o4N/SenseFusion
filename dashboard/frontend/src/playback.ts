@@ -150,7 +150,7 @@ export class PlaybackSession {
     this.timer = this.timers.set(() => {
       this.timer = undefined;
       this.send({ action: assess ? 'assess' : refresh ? 'refresh_cameras' : 'poll' });
-    }, assess ? 0 : pollDelay(refresh ?? p.wait_ns));
+    }, assess || (!refresh && p.wait_ns === '0') ? 0 : pollDelay(refresh ?? p.wait_ns));
   }
 }
 

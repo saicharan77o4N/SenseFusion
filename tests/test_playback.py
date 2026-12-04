@@ -1,5 +1,6 @@
 import json
 import unittest
+from unittest.mock import patch
 
 from src.runtime import MissionDefinition, MissionMode, MissionRuntime, PlaybackController, browser_payload
 from tests.test_mission_runtime import FixtureSource
@@ -17,7 +18,7 @@ class Clock:
 
 
 class PlaybackTests(unittest.TestCase):
-    def setup_playback(self, speed=1, stamps=(EPOCH, EPOCH + SECOND, EPOCH + 2 * SECOND)):
+    def setup_playback(self, speed=1, stamps=(EPOCH, EPOCH + SECOND, EPOCH + 2 * SECOND), **options):
         clock = Clock()
         sources = []
 
@@ -27,9 +28,67 @@ class PlaybackTests(unittest.TestCase):
             return source
 
         runtime = MissionRuntime(MissionDefinition("recorded", MissionMode.RECORDED_NAVIGATION), factory)
-        playback = PlaybackController(runtime, speed=speed, clock=clock)
+        playback = PlaybackController(runtime, speed=speed, clock=clock, **options)
         self.addCleanup(playback.stop)
         return playback, clock, sources
+
+    def test_bounded_catchup_respects_minimum_spacing_and_staged_isolation(self):
+        playback, clock, sources = self.setup_playback(bounded_catchup=True)
+        playback.start()
+        playback.poll()
+        clock.now = 2 * SECOND
+        self.assertEqual(playback.poll()["last_release_lag_ns"], SECOND)
+        self.assertEqual(playback.poll()["wait_ns"], 800_000_000)
+        self.assertIsNone(playback.assess(force=True))
+        clock.now += 800_000_000
+        self.assertEqual(playback.poll()["runtime"]["last_timestamp_ns"], EPOCH + 2 * SECOND)
+        self.assertEqual(sources[0].reads, 3)
+
+    def test_batch_stops_at_assessment_boundary_and_has_fixed_tick_cap(self):
+        stamps = [EPOCH + i * 250_000_000 for i in range(20)]
+        p, _, sources = self.setup_playback(None, stamps, bounded_catchup=True)
+        with patch("src.runtime.playback.monotonic_ns", return_value=0):
+            p.start()
+            self.assertEqual(p.poll(compact=True, batch=True)["runtime"]["processed_ticks"], 1)
+            self.assertEqual(p.assess()["timestamp_ns"], EPOCH)
+            due = p.poll(compact=True, batch=True)
+            self.assertEqual(due["runtime"]["last_timestamp_ns"], EPOCH + SECOND)
+            self.assertTrue(due["assessment_due"])
+            self.assertEqual(sources[0].reads, 5)
+            self.assertEqual(p.poll(compact=True, batch=True)["runtime"]["processed_ticks"], 6)
+            self.assertEqual(p.assess()["timestamp_ns"], stamps[5])
+
+    def test_paced_batch_keeps_staged_tick_private_across_pause_and_step(self):
+        p, clock, sources = self.setup_playback(bounded_catchup=True)
+        p.start()
+        p.poll(compact=True, batch=True)
+        p.assess()
+        staged = p.poll(compact=True, batch=True)
+        self.assertEqual(staged["wait_ns"], SECOND)
+        self.assertEqual(staged["runtime"]["last_timestamp_ns"], EPOCH)
+        self.assertIsNone(p.assess(force=True))
+        self.assertEqual(p.pause()["runtime"]["last_timestamp_ns"], EPOCH)
+        self.assertEqual(p.step()["runtime"]["last_timestamp_ns"], EPOCH + SECOND)
+        self.assertEqual(sources[0].reads, 2)
+
+    def test_batch_budget_yields_for_stop_and_eof_clears_evidence(self):
+        p, _, sources = self.setup_playback(None, (EPOCH, EPOCH + 1, EPOCH + 2), bounded_catchup=True)
+        p.start()
+        p.poll()
+        p.assess()
+        with patch("src.runtime.playback.monotonic_ns", side_effect=(0, 60_000_000)):
+            self.assertEqual(p.poll(compact=True, batch=True)["runtime"]["processed_ticks"], 2)
+        self.assertEqual(p.stop()["runtime"]["state"], "stopped")
+        self.assertEqual(sources[0].reads, 2)
+        p.restart()
+        p.poll()
+        p.assess()
+        with patch("src.runtime.playback.monotonic_ns", return_value=0):
+            end = p.poll(compact=True, batch=True)["runtime"]
+        self.assertEqual(end["state"], "completed")
+        self.assertEqual(end["processed_ticks"], 3)
+        self.assertIsNone(end["current"])
+        self.assertEqual(sources[1].closed, 1)
 
     def test_supported_speeds_hold_early_ticks_at_exact_source_times(self):
         for speed in (.5, 1, 2, 4):

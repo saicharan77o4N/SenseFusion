@@ -44,12 +44,13 @@ def browser_payload(value):
 class PlaybackController:
     """Poll cooperatively. The caller owns idle waits and assessment dispatch."""
 
-    def __init__(self, runtime, *, speed=1, clock=monotonic_ns):
+    def __init__(self, runtime, *, speed=1, clock=monotonic_ns, bounded_catchup=False):
         if runtime.state is not RuntimeState.IDLE:
             raise ValueError("Playback requires exclusive ownership of an idle runtime")
         self._runtime = runtime
         self._speed = _speed(speed)
         self._clock = clock
+        self._bounded_catchup = bounded_catchup
         self._lock = Lock()
         self._last_clock = None
         self._visible = runtime.snapshot()
@@ -85,6 +86,10 @@ class PlaybackController:
         if self._staged is None or self._speed is None or self._source_anchor is None:
             return None
         delta = self._staged["last_timestamp_ns"] - self._visible["last_timestamp_ns"]
+        if self._bounded_catchup:
+            ideal = self._wall_anchor + self._scaled(self._staged["last_timestamp_ns"] - self._source_anchor)
+            earliest = self._release_wall + (4 * self._scaled(delta) + 4) // 5
+            return max(ideal, earliest)
         return self._release_wall + self._scaled(delta)
 
     def _identity(self):
@@ -101,14 +106,18 @@ class PlaybackController:
             (self._visible["assessment_due"] and self._assessment_key != self._identity())
         )
 
-    def _status(self, action=None):
+    def _status(self, action=None, *, compact=False):
         now = self._now()
         state = self._visible["state"]
         deadline = self._deadline() if state == "running" else None
         wall = None if self._wall_anchor is None else self._release_wall - self._wall_anchor
         progress = None if self._source_anchor is None else self._visible["last_timestamp_ns"] - self._source_anchor
+        visible = self._visible
+        if compact and visible["current"] is not None:
+            # The control client only needs the presence of a published sample.
+            visible = {**visible, "current": {}}
         return {
-            "schema_version": 1, "runtime": deepcopy(self._visible), "requested_speed": self._speed,
+            "schema_version": 1, "runtime": deepcopy(visible), "requested_speed": self._speed,
             "achieved_speed": progress / wall if wall and progress is not None else None,
             "last_release_lag_ns": self._last_lateness_ns if self._speed is not None else None,
             "wait_ns": max(0, deadline - now) if deadline is not None else 0,
@@ -218,9 +227,22 @@ class PlaybackController:
         self._release_wall = now
 
     @_serialized
-    def poll(self):
-        self._advance(step=False)
-        return self._status()
+    def poll(self, *, compact=False, batch=False):
+        use_batch = (batch and compact and self._bounded_catchup
+                     and not self._assessment_due()
+                     and not self._visible.get("pending_return_control"))
+        limit = 4 if use_batch else 1
+        started = monotonic_ns()
+        for index in range(limit):
+            if index and (self._assessment_due() or self._visible.get("pending_return_control")
+                          or monotonic_ns() - started >= 60_000_000):
+                break
+            previous = self._visible["last_timestamp_ns"]
+            self._advance(step=False)
+            if (self._visible["state"] != "running" or self._staged is not None
+                    or self._visible["last_timestamp_ns"] == previous):
+                break
+        return self._status(compact=compact)
 
     @_serialized
     def step(self):
@@ -280,8 +302,8 @@ class PlaybackController:
         return self._return_control("cancel_return")
 
     @_serialized
-    def status(self):
-        return self._status()
+    def status(self, *, compact=False):
+        return self._status(compact=compact)
 
     @_serialized
     def published_video(self):

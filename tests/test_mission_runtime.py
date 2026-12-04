@@ -84,6 +84,15 @@ class RuntimeTests(unittest.TestCase):
         r = self.runtime(); r.start(paused=True)
         self.assertEqual(r.step()['state'], 'paused')
 
+    def test_cached_tick_json_detaches_snapshots_and_preserves_assessment(self):
+        r = self.runtime(cache_tick_json=True)
+        r.start()
+        snapshot = r.poll()
+        snapshot['current']['nested']['value'] = 99
+        self.assertEqual(r.snapshot()['current'], {'nested': {'value': 1}})
+        self.assertEqual(r.assess()['data']['preferred_candidate'], 'fixture')
+        self.assertIsNone(r.stop()['current'])
+
     def test_invalid_transitions_do_not_read(self):
         r = self.runtime()
         for fn in (r.poll, r.step, r.pause, r.resume, r.assess):

@@ -98,7 +98,8 @@ class MissionRuntime:
     def __init__(self, definition: MissionDefinition,
                  factory: Callable[[MissionIdentity], MissionSource], *,
                  assessment_interval_ns=1_000_000_000,
-                 max_tick_bytes=512 * 1024, max_report_bytes=16 * 1024 * 1024):
+                 max_tick_bytes=512 * 1024, max_report_bytes=16 * 1024 * 1024,
+                 cache_tick_json=False):
         if not isinstance(definition, MissionDefinition) or not callable(factory):
             raise TypeError('Expected mission definition and source factory')
         for value in (assessment_interval_ns, max_tick_bytes, max_report_bytes):
@@ -109,6 +110,7 @@ class MissionRuntime:
         self._interval = assessment_interval_ns
         self._max_tick = max_tick_bytes
         self._max_report = max_report_bytes
+        self._cache_tick_json = cache_tick_json
         self._source = None
         self._mission = None
         self._state = RuntimeState.IDLE
@@ -134,14 +136,18 @@ class MissionRuntime:
                  self._last_ns - self._last_assessment_ns >= self._interval))
 
     @staticmethod
-    def _detached(data, limit):
+    def _encode(data, limit):
         if not isinstance(data, dict):
             raise TypeError('Payload must be a JSON-compatible dictionary')
         _check_json_keys(data)
         encoded = json.dumps(data, allow_nan=False, separators=(',', ':'), ensure_ascii=True)
-        if len(encoded.encode('utf-8')) > limit:
+        if len(encoded) > limit:  # ensure_ascii makes the character count the byte count.
             raise ValueError('Payload exceeds configured byte limit')
-        return json.loads(encoded)
+        return encoded
+
+    @staticmethod
+    def _detached(data, limit):
+        return json.loads(MissionRuntime._encode(data, limit))
 
     def _check_sample(self, sample, *, assessment=False):
         if not isinstance(sample, MissionSample) or sample.mission != self._mission:
@@ -156,6 +162,8 @@ class MissionRuntime:
                 validate_report_identity(sample.data, mission=self._mission, timestamp_ns=self._last_ns)
         elif self._last_ns is not None and t <= self._last_ns:
             raise ValueError('Decision timestamps must strictly advance')
+        if self._cache_tick_json and not assessment:
+            return self._encode(sample.data, self._max_tick)
         return self._detached(sample.data, self._max_report if assessment else self._max_tick)
 
     def _error(self, stage, exc):
@@ -296,7 +304,10 @@ class MissionRuntime:
 
     def snapshot(self):
         """Lightweight UI state; deliberately contains no retained assessment."""
-        current = None if self._current is None else self._detached(self._current, self._max_tick)
+        current = None
+        if self._current is not None:
+            current = (json.loads(self._current) if self._cache_tick_json
+                       else self._detached(self._current, self._max_tick))
         snapshot = dict(schema_version=1, state=self._state.value,
                     mission=None if self._mission is None else asdict(self._mission),
                     mission_id=self.definition.mission_id, mode=self.definition.mode.value,

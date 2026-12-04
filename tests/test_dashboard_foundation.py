@@ -71,6 +71,30 @@ class ServiceTests(unittest.TestCase):
         p.assess=bad
         self.assertRaises(ValueError,self.run_action,'assess',force=True)
 
+    def test_compact_preserves_full_payload_and_assessment_identity(self):
+        self.start()
+        compact = self.service.execute({'action':'poll'}, compact=True)
+        full = self.service.status()['playback']['runtime']
+        self.assertEqual(full['current'], {'nested': {'value': 1}})
+        self.assertEqual(compact['playback']['runtime'], {**full, 'current': {}})
+        assessed = self.service.execute({'action':'assess', 'force':True}, compact=True)['assessment']
+        self.assertEqual(assessed['timestamp_ns'], str(EPOCH))
+        self.assertEqual(assessed['data'], {})
+        self.assertEqual(self.sources[0].reads, 1)
+
+    def test_camera_and_navigation_polling_do_not_request_batching(self):
+        self.run_action('start', mission='fire')
+        p = self.service.player
+        with patch.object(p, 'poll', wraps=p.poll) as poll:
+            self.service.execute({'action':'poll'}, compact=True, cameras=True)
+            poll.assert_called_once_with(compact=True, batch=False)
+        self.run_action('stop')
+        self.run_action('start', mission='navigation')
+        p = self.service.player
+        with patch.object(p, 'poll', wraps=p.poll) as poll:
+            self.service.execute({'action':'poll'}, compact=True)
+            poll.assert_called_once_with(compact=True, batch=False)
+
     def test_invalid_commands_do_not_open_source(self):
         for cmd in ([],{'action':[]},{'action':'start','mission':'../secret'},
                     {'action':'start','mission':'demo','paused':'true'},

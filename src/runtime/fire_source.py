@@ -208,7 +208,7 @@ class RecordedFireSource:
 
 def create_recorded_fire_runtime(config_path=_FIRE_CONFIG, *, perception_config_path=None,
                                  failure_config_path=None, max_tied_observations=32, include_video=False,
-                                 **runtime_options):
+                                 firewatch_backend="opencv_cpu", **runtime_options):
     """Validate the fire configuration and open fresh production state on each start."""
     path = Path(config_path).resolve()
     config = load_config(path)
@@ -225,7 +225,11 @@ def create_recorded_fire_runtime(config_path=_FIRE_CONFIG, *, perception_config_
         injector = FailureInjector.from_file(failure_config_path) if failure_config_path is not None else None
         pipeline = build_pipeline(path)
         try:
-            pipeline = PerceptionPipeline(pipeline, perception_config_path, failure_injector=injector)
+            if firewatch_backend == "opencv_cpu":
+                pipeline = PerceptionPipeline(pipeline, perception_config_path, failure_injector=injector)
+            else:
+                pipeline = PerceptionPipeline(pipeline, perception_config_path, failure_injector=injector,
+                                              firewatch_backend=firewatch_backend)
             environment = getattr(pipeline.mission, "environment_pipeline", None) if include_video else None
             video = getattr(environment, "video_pipeline", None)
             thermal_offset = getattr(video, "applied_offset", 0.0)
