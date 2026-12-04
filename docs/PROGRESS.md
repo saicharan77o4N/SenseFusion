@@ -162,3 +162,31 @@ Step 36B.2 connects both recorded navigation missions to the runtime. Live ticks
 Step 36C adds cooperative wall-clock pacing at 0.5×, 1×, 2× and 4× plus unpaced playback. It preserves source timestamps and keeps one staged tick private until release. Playback reports achieved speed and lag, schedules assessments separately and provides decimal-string nanosecond transport for browser consumers. Recorded smoke checks covered both navigation missions and fire replay. All 68 targeted tests and all 551 regression tests passed. Dependency and whitespace checks passed. [Playback controls and smoke measurements](MISSION_PLAYBACK_36C.md)
 
 Step 36D completed all three recorded replays through the playback controller. All 5,773 eligible observations matched their ordered source identities and timestamps. Navigation control probes verified staged-tick isolation, restart clocks and stale-assessment rejection. Both navigation runs abstained during total localization loss and issued no preferred return candidate. All 551 regression tests passed, and dependency and whitespace checks passed. Step 37 can integrate the simulator. Step 42 retains throughput, payload and memory profiling. [Unified runtime evaluation](MISSION_RUNTIME_EVALUATION_36D.md)
+
+Step 37A adds a deterministic 3D industrial facility and a forward-only ground-truth clock. The scenario models a continuous reconnaissance trajectory, changing hazards and worker states, and a corridor that becomes blocked after the outbound leg. Nine focused tests and all 560 regression tests passed. Dependency and whitespace checks passed. The environment is ready for Step 37B sensor modelling. [Industrial simulation environment](INDUSTRIAL_SIMULATION_37A.md)
+
+Step 37B adds independent, causal sampling for all eight simulated sensors, with deterministic noise, explicit provenance and identity-preserving failure and recovery. All 11 focused tests and all 571 regression tests passed. Dependency and whitespace checks passed. The 50-second replay produced 6,808 measurements in 2.048 seconds, with 0.075 ms median and 3.197 ms P95 generation latency per poll. Step 37C can consume the sensor interface with explicit simulated extrinsics and health criteria for sparse LiDAR. [Simulated sensor models and benchmark](SIMULATED_SENSORS_37B.md)
+
+Step 37C.2 bridges the five simulated perception modalities to shared environmental rules, reliability, recovery, fusion and missing-sensor inference. Simulation-specific evidence slots retain proxy provenance and do not claim real model execution. A local extracted-source check passed 99 focused tests (15 new), and the complete default synthetic sensor/perception replay processed 501 perception decisions. Full project regression verification remains pending. Navigation, rescue spatial evidence and runtime integration follow in Steps 37C.3–37C.5. [Simulated perception bridge](SIMULATED_PERCEPTION_37C2.md)
+
+Step 37C.2 laptop verification completed: 15 focused tests and all 586 regression tests passed; `pip check` passed.
+
+Step 37C.3 implements the simulated navigation bridge with separate sparse-LiDAR thresholds, explicit co-located extrinsics, causal IMU batches, current/held GPS handling, conservative delivery gates and shared navigation recovery. The IMU anchor identity is configurable without changing recorded defaults. All 15 new extracted-source tests passed; actual Open3D smoke and full laptop regression verification are pending. See [SIMULATED_NAVIGATION_37C3.md](SIMULATED_NAVIGATION_37C3.md).
+
+Step 37C.3 laptop verification completed: 15 targeted and 601 full regression tests passed; `pip check` passed. Actual five-second simulated navigation evaluation used LiDAR registration and passed all four checks, including 6/6 total-outage ticks abstaining.
+
+Step 37C.4 connects the simulated perception and navigation streams to shared rescue tracking, spatial mapping and return-route assessment. A separate visible-target optical range/bearing proxy supports synchronized observed person/fire localization in the local LiDAR frame, not world-truth positions or hazard volumes. Sixteen new controlled tests and 100 related existing tests passed in the extracted environment. Actual full simulation evaluation and 617-test regression verification are pending. [Simulated rescue integration](SIMULATED_RESCUE_37C4.md)
+
+Step 37C.4 laptop verification: all 617 tests and six full simulation checks passed, with 501 decisions, 5,001 polls, 30 localized person event occurrences, 20/20 total-navigation-outage abstentions and zero preferred candidates. `pip check` passed. No localized fire events were reported.
+
+Step 37C.5 connects the integrated simulator to the existing mission lifecycle and playback controller. The adapter consumes every due poll, preserves run identity and current-only assessments, exposes bounded display cells and queues return controls at the next decision. Thirteen new controlled tests passed alongside 91 related tests. The controlled runtime evaluation passed 9/9 checks; actual Open3D full runtime evaluation and 630-test laptop regression remain pending. [Simulator runtime](SIMULATED_RUNTIME_37C5.md)
+
+## Step 37 — Integrated disaster simulator checkpoint
+
+All eight simulated modalities now operate through the shared perception, adaptive fusion, navigation, rescue and playback subsystems. The revised industrial demonstration processed 5,001 sensor polls and 501 decisions in 15.732 seconds, achieving 3.178x unpaced real-time throughput.
+
+All 634 regression tests, 14 demonstration checks and 23 controlled navigation checks passed. The demonstration localized 30 person and 30 fire event occurrences, reconstructed 60 gas estimates during failure and correctly abstained during all 20 total-navigation-outage ticks.
+
+Navigation accuracy remains a P1 concern: first-segment position RMSE was 6.588 m and orientation was unavailable on 329 ticks. Revisit before final navigation visualization. Payload optimization remains scheduled for Step 42.
+
+Next: Step 38 dashboard foundation.

@@ -37,6 +37,18 @@ TASK_SEMANTICS = {'person': {'person'}, 'fire': {'fire','fire_crackle'}, 'smoke'
 
 class FusionEngine:
     """One instance per replay; never consult failure schedules or injection labels."""
+    # Explicit extension points for non-image evidence sources. Recorded
+    # defaults and external-evidence admission remain unchanged.
+    detector_modalities = DETECTOR_MODALITY
+    task_detectors = {
+        'person': ('person',), 'fire': ('fire', 'yamnet', 'ast'),
+        'smoke': ('fire',), 'thermal_hazard': ('thermal',),
+        'distress': ('yamnet', 'ast', 'speech'), 'explosion_like': ('yamnet', 'ast'),
+        'gas_co': ('environment_gas',), 'gas_h2s': ('environment_gas',),
+        'gas_oxygen': ('environment_gas',), 'temperature_hazard': ('environment_temperature',),
+    }
+    thermal_methods = ('ordered_lut',)
+
     def __init__(self, config_path=None):
         path = Path(config_path) if config_path else Path(__file__).resolve().parents[2] / 'config/fusion.json'
         self.config = json.loads(path.read_text(encoding='utf-8'))
@@ -303,7 +315,7 @@ class FusionEngine:
             previous = self._last_revision.get(modality)
             if previous is not None and revision != previous: self._clear(modality=modality)
             self._last_revision[modality] = revision
-        for detector in ('person','fire','thermal','yamnet','ast','speech','environment_gas','environment_temperature'):
+        for detector in self.detector_modalities:
             component = components.get(detector)
             status = getattr(component,'status','unavailable')
             if status not in ('success','current','partial','no_speech','skipped','repeated','pending'):
@@ -311,7 +323,7 @@ class FusionEngine:
             elif status in ('success','current', 'partial', 'no_speech'):
                 self._clear(detector=detector, keep_execution=True)
                 score = self._execution(obs, detector)
-                modality = DETECTOR_MODALITY[detector]
+                modality = self.detector_modalities[detector]
                 sensor = self._sensor_id(obs, modality)
                 if score is not None and self._valid_input(obs, detector, component) and self._input_eligible(obs, modality, sensor):
                     stamp = component.source_timestamp_seconds
@@ -453,12 +465,12 @@ class FusionEngine:
                 rel = self._reliability(obs, modality, sensor, metric) if sensor else None
                 if rel is None or any(f.state == HealthState.UNKNOWN for f in rel.factors): unknown_factors = True
                 usable, unusable_reason = self._usability(obs, modality)
-                names = {'person':('person',), 'fire':('fire','yamnet','ast'), 'smoke':('fire',), 'thermal_hazard':('thermal',), 'distress':('yamnet','ast','speech'), 'explosion_like':('yamnet','ast'), 'gas_co':('environment_gas',), 'gas_h2s':('environment_gas',), 'gas_oxygen':('environment_gas',), 'temperature_hazard':('environment_temperature',)}[task]
-                modality_names = [n for n in names if (modality == 'rgb' and n in ('person','fire')) or (modality == 'thermal' and n == 'thermal') or (modality == 'audio' and n in ('yamnet','ast','speech')) or (modality == 'gas' and n == 'environment_gas') or (modality == 'temperature' and n == 'environment_temperature')]
+                names = self.task_detectors[task]
+                modality_names = [n for n in names if self.detector_modalities[n] == modality]
                 records = [self.execution_cache[n] for n in modality_names if n in self.execution_cache and self.execution_cache[n].sensor_id == sensor and
                            (metric is None or metric in self.execution_cache[n].eligible_metrics)]
                 executions = [record.score * max(0., 1. - (now-record.timestamp)/self.config['max_age_seconds']) for record in records]
-                unverified_thermal = task == 'thermal_hazard' and not any(r.method == 'ordered_lut' for r in records)
+                unverified_thermal = task == 'thermal_hazard' and not any(r.method in self.thermal_methods for r in records)
                 if unverified_thermal:
                     executions = []
                 if rel is not None and rel.eligibility == Eligibility.ELIGIBLE and rel.score is not None and usable and executions:

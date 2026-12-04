@@ -1,0 +1,93 @@
+{
+  "checks": {
+    "all_ticks": true,
+    "eof_cleared": true,
+    "person_localized": true,
+    "fire_localized": true,
+    "gas_warning": true,
+    "critical_temperature": true,
+    "thermal_outage_inference": true,
+    "gas_outage_reconstruction": true,
+    "gas_recovery": true,
+    "rgb_blackout": true,
+    "gps_loss_return": true,
+    "total_navigation_abstention": true,
+    "observed_only_localization": true,
+    "no_unsupported_clearance": true
+  },
+  "counts": {
+    "ticks": 501,
+    "sensor_polls": 5001,
+    "unsupported_localizations": 0,
+    "assessments": 51,
+    "preferred": 0,
+    "rgb_blackout_observed_rgb": 0,
+    "orientation_unavailable_ticks": 329,
+    "gas_warning_occurrences": 70,
+    "temperature_critical_occurrences": 85
+  },
+  "event_occurrences": {
+    "person/observed": 38,
+    "fire/observed": 651,
+    "smoke/unknown": 437,
+    "thermal_hazard/unknown": 279,
+    "distress/unknown": 240,
+    "explosion_like/unknown": 501,
+    "hazardous_gas/unknown": 1433,
+    "temperature_alert/unknown": 406,
+    "person/unknown": 463,
+    "thermal_hazard/observed": 210,
+    "fire/unknown": 25,
+    "distress/observed": 261,
+    "hazardous_gas/observed": 70,
+    "temperature_alert/observed": 95,
+    "smoke/observed": 64,
+    "thermal_hazard/inferred": 12,
+    "hazardous_gas/inferred": 75
+  },
+  "localized_occurrences": {
+    "person": 30,
+    "fire": 30
+  },
+  "phases": {
+    "rgb_blackout_ticks": 20,
+    "thermal_outage_inferences": 10,
+    "gas_outage_estimates": 60,
+    "gps_outage_ticks": 40,
+    "gps_loss_latched": 40,
+    "gas_restored_delivery": 1,
+    "gas_warning_after_restoration": 40,
+    "total_navigation_outage_ticks": 20,
+    "total_navigation_outage_abstained": 20
+  },
+  "modes": {
+    "lidar_only": 480,
+    "unavailable": 21
+  },
+  "route_impacts": {
+    "unknown": 13
+  },
+  "wall_seconds": 15.732111400000576,
+  "unpaced_speed": 3.1782129384106805,
+  "poll_latency": {
+    "median_ms": 20.52635,
+    "p95_ms": 38.71910999999999
+  },
+  "assessment_latency": {
+    "median_ms": 38.468,
+    "p95_ms": 60.3935
+  },
+  "max_browser_tick_bytes": 157313,
+  "max_browser_assessment_bytes": 1311451,
+  "first_segment_position_comparison": {
+    "n": 420,
+    "rmse_m": 6.588028879990614,
+    "max_error_m": 9.28103502540975
+  },
+  "notes": [
+    "Synthetic evidence with actual shared algorithms on the user machine; no field accuracy claim.",
+    "Counts are event occurrences, not distinct targets.",
+    "First segment only: evaluator compares current measured-derived position to truth displacement in initial LiDAR axes, no fitted transform; no truth reaches decisions.",
+    "No independent volumetric/hazard coverage or extent provided. Detours with independent coverage are separate Step 35F controlled fixtures."
+  ]
+}

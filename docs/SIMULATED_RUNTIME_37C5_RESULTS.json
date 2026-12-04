@@ -1,0 +1,46 @@
+{
+  "checks": {
+    "all_decisions": true,
+    "all_polls": true,
+    "final_eof_cleared": true,
+    "no_unsupported_localization": true,
+    "outage_abstention": true,
+    "no_unsupported_clearance": true,
+    "assessment_cadence": true,
+    "restart_new_clock": true,
+    "browser_ns_exact": true
+  },
+  "counts": {
+    "ticks": 501,
+    "sensor_polls": 5001,
+    "localized_events": 30,
+    "unsupported_localizations": 0,
+    "assessments": 51,
+    "preferred": 0,
+    "total_outage_ticks": 20,
+    "outage_abstained": 20
+  },
+  "modes": {
+    "lidar_only": 480,
+    "unavailable": 21
+  },
+  "route_impacts": {
+    "unknown": 16
+  },
+  "wall_seconds": 17.691303399999015,
+  "unpaced_speed": 2.826247386611593,
+  "poll_latency": {
+    "median_ms": 27.9073,
+    "p95_ms": 47.343145
+  },
+  "assessment_latency": {
+    "median_ms": 15.5083,
+    "p95_ms": 25.31095
+  },
+  "max_browser_tick_bytes": 200623,
+  "max_browser_assessment_bytes": 255105,
+  "notes": [
+    "Unpaced synthetic sensor evidence with shared production algorithms; no field accuracy or real-time UI guarantee.",
+    "No ground truth geometry or independent coverage supplied to route decisions."
+  ]
+}

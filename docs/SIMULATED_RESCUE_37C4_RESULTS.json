@@ -1,0 +1,53 @@
+{
+  "checks": {
+    "all_ticks": true,
+    "every_poll": true,
+    "observed_only_localization": true,
+    "person_proxy_localized": true,
+    "all_total_outage_ticks_abstained": true,
+    "no_unsupported_preferred_route": true
+  },
+  "counts": {
+    "polls": 5001,
+    "navigation_ticks": 501,
+    "perception_ticks": 501,
+    "observed": 319,
+    "unknown": 4691,
+    "assessments": 51,
+    "preferred_candidates": 0,
+    "ray_space_reports": 18,
+    "unsupported_clearance": 0
+  },
+  "localized_event_occurrences": {
+    "person": 30
+  },
+  "modes": {
+    "lidar_only": 480,
+    "unavailable": 21
+  },
+  "original_impacts": {
+    "unknown": 18,
+    "blocked": 3
+  },
+  "alternatives": {
+    "no_supported_alternative": 3
+  },
+  "outage": {
+    "total_outage_ticks": 20,
+    "total_outage_abstained": 20
+  },
+  "wall_seconds": 5.1000774999993155,
+  "decision_poll_latency": {
+    "median_ms": 3.6187,
+    "p95_ms": 7.6599
+  },
+  "assessment_latency": {
+    "median_ms": 5.32,
+    "p95_ms": 19.8914
+  },
+  "notes": [
+    "Actual shared algorithms with simulated observations; counts are occurrences, not distinct people.",
+    "No world truth, hazard volumes or independent coverage supplied to decisions.",
+    "Timing is unpaced, includes generation and sampled assessment; not dashboard throughput."
+  ]
+}

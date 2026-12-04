@@ -127,6 +127,8 @@ The cooperative `PlaybackController` owns a single mission runtime, paces exact 
 
 The Step 36D evaluator compares ordered source and published observation identities, exercises staged-tick controls on recorded navigation, and measures complete recorded runs. Its benchmark and process-memory samples establish a baseline for Step 42. [Unified runtime evaluation](MISSION_RUNTIME_EVALUATION_36D.md)
 
+The standalone industrial simulation keeps scripted pose, geometry and hazard truth inside a forward-only mission clock. An eight-modality sensor layer samples that clock at independent integer-nanosecond cadences and emits timestamped, provenance-tagged evidence. Navigation and numeric samples use existing acquisition types. RGB, thermal and audio cues use lightweight simulation models. Unavailable, blackout, noisy and frozen deliveries preserve causal measurement identity, and LiDAR reports only first-surface returns in its local frame. [Industrial simulation environment](INDUSTRIAL_SIMULATION_37A.md) · [Simulated sensor contracts](SIMULATED_SENSORS_37B.md)
+
 Pipelines own their child readers and release them on close, exhaustion, initialization failure, or runtime failure. Use `with` or call `close()`. LiDAR, IMU, GPS, numeric and audio inputs are streamed; manifest entries and one LiDAR scan or observation batch remain in memory. CSV data is validated as read, unless preflight scans it first. Missing files and malformed readings raise errors; no zero replacement or interpolation of live measurements is performed. Replay pacing uses a monotonic clock. The OpenCV preview implements its own pacing with replay pacing disabled.
 
 ## Sensor health monitoring
@@ -165,3 +167,19 @@ The mission navigation controller integrates adaptive localization, turn-aware t
 High-frequency navigation updates are separated from full route assessments and dashboard serialization. Candidate routes require current compatible localization and independent obstacle and hazard coverage before provisional clearance.
 
 Recorded fire and navigation missions remain independent. Spatially integrated rescue scenarios use explicitly labeled synthetic evidence.
+
+## Simulated perception bridge
+
+`SimulatedPerception` accepts exact due-time sensor polls, produces perception decisions only when one of the five perception modalities delivers an update, and reuses environment rules, reliability, recovery, fusion and missing-sensor inference. Simulation-specific detector slots and typed proxy evidence avoid fabricated frames and neural model identities. The adapter never consumes the environment truth interface. Navigation-only ticks remain distinct from perception decision times. See [SIMULATED_PERCEPTION_37C2.md](SIMULATED_PERCEPTION_37C2.md).
+
+## Simulated navigation bridge
+
+`SimulatedNavigation` consumes sensor polls and runs the shared navigation health monitor, LiDAR odometry, IMU estimator and adaptive navigation engine at scheduled LiDAR ticks, including failed deliveries. Causal IMU intervals and retained GPS measurements preserve source identity. Simulation-only sparse-scan configuration and identity extrinsics are separate from recorded defaults; no simulator truth is supplied to localization. See [SIMULATED_NAVIGATION_37C3.md](SIMULATED_NAVIGATION_37C3.md).
+
+### Simulated rescue spatial bridge (Step 37C.4)
+
+SimulatedSensors -> SimulatedPerception and SimulatedNavigation -> SimulatedRescueIntegration -> MissionNavigation. Sensor-side optical range/bearing proxies provide bounded body-relative measurements only for visible nominal RGB targets. The spatial bridge binds them to fresh observed evidence and the synchronized published local LiDAR pose. Truth, independent coverage and unsupported hazard extent are not inputs. Full assessments remain separate and require the current tick. The default demo aligns perception timestamps with LiDAR decisions; custom asynchronous perception cadences are not supported by this bridge. See [SIMULATED_RESCUE_37C4.md](SIMULATED_RESCUE_37C4.md).
+
+### Integrated synthetic runtime (Step 37C.5)
+
+`create_simulated_runtime()` attaches a fresh `SimulatedMissionSource` to the existing cooperative lifecycle and playback controller. The sampler owns the truth clock and publishes only due-time measurements to `SimulatedRescueIntegration`. Every intermediate poll is consumed, with publication at exact LiDAR decisions. The source exposes JSON-compatible proxy perception, navigation, fusion and rescue events; separate assessments contain current route impact and bounded ray display samples. Restart creates a fresh mission clock and source state. No raw truth, independent hazard extent or coverage is supplied to the decision pipeline. See [SIMULATED_RUNTIME_37C5.md](SIMULATED_RUNTIME_37C5.md).

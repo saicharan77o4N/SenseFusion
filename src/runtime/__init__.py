@@ -5,6 +5,7 @@ from .mission_runtime import (
 )
 from .fire_source import RecordedFireSource, create_recorded_fire_runtime
 from .navigation_source import RecordedNavigationRuntime, RecordedNavigationSource, create_recorded_navigation_runtime
+from .simulated_source import SimulatedMissionSource, create_simulated_runtime
 from .playback import PlaybackController, browser_payload
 
 __all__ = [
@@ -12,5 +13,6 @@ __all__ = [
     'validate_report_identity',
     'RecordedFireSource', 'create_recorded_fire_runtime',
     'RecordedNavigationRuntime', 'RecordedNavigationSource', 'create_recorded_navigation_runtime',
+    'SimulatedMissionSource', 'create_simulated_runtime',
     'PlaybackController', 'browser_payload',
 ]

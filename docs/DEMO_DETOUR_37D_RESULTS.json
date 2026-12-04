@@ -1,0 +1,523 @@
+{
+  "schema_version": 1,
+  "synthetic": {
+    "checks": {
+      "clear": true,
+      "clear_no_ray_coverage": true,
+      "obstacle_detour": true,
+      "obstacle_detour_no_ray_coverage": true,
+      "obstacle_detour_anchor_preserved": true,
+      "obstacle_detour_geometry": true,
+      "hazard_detour": true,
+      "hazard_detour_no_ray_coverage": true,
+      "hazard_detour_anchor_preserved": true,
+      "hazard_detour_geometry": true,
+      "obstacle_without_coverage": true,
+      "obstacle_without_coverage_no_ray_coverage": true,
+      "localized_without_extent": true,
+      "localized_without_extent_no_ray_coverage": true,
+      "unlocalized_hazard": true,
+      "unlocalized_hazard_no_ray_coverage": true,
+      "inferred_hazard": true,
+      "inferred_hazard_no_ray_coverage": true,
+      "clear_without_coverage": true,
+      "clear_without_coverage_no_ray_coverage": true,
+      "total_loss_abstains": true,
+      "no_retained_clearance": true,
+      "startup_absence_no_automatic_return": true
+    },
+    "all_passed": true,
+    "cases": {
+      "clear": {
+        "timestamp_ns": 1000000000,
+        "gps_status": "lost_after_healthy",
+        "return_requested": true,
+        "trigger": "gps_failure",
+        "mode": "lidar_only",
+        "route_status": "complete_candidate",
+        "route_reasons": [],
+        "route_distance_m": 6.0,
+        "original_status": "provisionally_clear",
+        "segment_counts": {
+          "provisionally_clear": 1
+        },
+        "alternative_status": null,
+        "alternative_distance_m": null,
+        "alternative_impact": null,
+        "preferred_candidate": "original",
+        "ray_available": true,
+        "ray_reasons": [
+          "sparse_rays_do_not_establish_complete_volume"
+        ],
+        "sampled_rays": 360,
+        "hit_cells": 168,
+        "ray_supported_cells": 1733,
+        "confirmed_coverage": false,
+        "waypoint_count": 2,
+        "candidate_path_m": []
+      },
+      "obstacle_detour": {
+        "timestamp_ns": 1000000000,
+        "gps_status": "lost_after_healthy",
+        "return_requested": true,
+        "trigger": "gps_failure",
+        "mode": "lidar_only",
+        "route_status": "complete_candidate",
+        "route_reasons": [],
+        "route_distance_m": 6.0,
+        "original_status": "blocked",
+        "segment_counts": {
+          "blocked": 1
+        },
+        "alternative_status": "provisionally_clear_alternative",
+        "alternative_distance_m": 8.0,
+        "alternative_impact": "provisionally_clear",
+        "preferred_candidate": "alternative",
+        "ray_available": true,
+        "ray_reasons": [
+          "sparse_rays_do_not_establish_complete_volume"
+        ],
+        "sampled_rays": 361,
+        "hit_cells": 169,
+        "ray_supported_cells": 1701,
+        "confirmed_coverage": false,
+        "waypoint_count": 2,
+        "candidate_path_m": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.5,
+            0.0,
+            0.0
+          ],
+          [
+            1.5,
+            -0.5,
+            0.0
+          ],
+          [
+            2.0,
+            -0.5,
+            0.0
+          ],
+          [
+            2.0,
+            -1.0,
+            0.0
+          ],
+          [
+            4.0,
+            -1.0,
+            0.0
+          ],
+          [
+            4.0,
+            -0.5,
+            0.0
+          ],
+          [
+            4.5,
+            -0.5,
+            0.0
+          ],
+          [
+            4.5,
+            0.0,
+            0.0
+          ],
+          [
+            6.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "independent_min_center_distance_m": 1.379311422413372
+      },
+      "hazard_detour": {
+        "timestamp_ns": 1000000000,
+        "gps_status": "lost_after_healthy",
+        "return_requested": true,
+        "trigger": "gps_failure",
+        "mode": "lidar_only",
+        "route_status": "complete_candidate",
+        "route_reasons": [],
+        "route_distance_m": 6.0,
+        "original_status": "hazardous",
+        "segment_counts": {
+          "hazardous": 1
+        },
+        "alternative_status": "provisionally_clear_alternative",
+        "alternative_distance_m": 10.0,
+        "alternative_impact": "provisionally_clear",
+        "preferred_candidate": "alternative",
+        "ray_available": true,
+        "ray_reasons": [
+          "sparse_rays_do_not_establish_complete_volume"
+        ],
+        "sampled_rays": 360,
+        "hit_cells": 168,
+        "ray_supported_cells": 1733,
+        "confirmed_coverage": false,
+        "waypoint_count": 2,
+        "candidate_path_m": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            -1.0,
+            0.0
+          ],
+          [
+            1.5,
+            -1.0,
+            0.0
+          ],
+          [
+            1.5,
+            -1.5,
+            0.0
+          ],
+          [
+            2.0,
+            -1.5,
+            0.0
+          ],
+          [
+            2.0,
+            -2.0,
+            0.0
+          ],
+          [
+            4.0,
+            -2.0,
+            0.0
+          ],
+          [
+            4.0,
+            -1.5,
+            0.0
+          ],
+          [
+            4.5,
+            -1.5,
+            0.0
+          ],
+          [
+            4.5,
+            -1.0,
+            0.0
+          ],
+          [
+            5.0,
+            -1.0,
+            0.0
+          ],
+          [
+            5.0,
+            0.0,
+            0.0
+          ],
+          [
+            6.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "independent_min_center_distance_m": 1.8027756377319946
+      },
+      "obstacle_without_coverage": {
+        "timestamp_ns": 1000000000,
+        "gps_status": "lost_after_healthy",
+        "return_requested": true,
+        "trigger": "gps_failure",
+        "mode": "lidar_only",
+        "route_status": "complete_candidate",
+        "route_reasons": [],
+        "route_distance_m": 6.0,
+        "original_status": "blocked",
+        "segment_counts": {
+          "blocked": 1
+        },
+        "alternative_status": "unverified_candidate",
+        "alternative_distance_m": 8.0,
+        "alternative_impact": "unknown",
+        "preferred_candidate": null,
+        "ray_available": true,
+        "ray_reasons": [
+          "sparse_rays_do_not_establish_complete_volume"
+        ],
+        "sampled_rays": 361,
+        "hit_cells": 169,
+        "ray_supported_cells": 1701,
+        "confirmed_coverage": false,
+        "waypoint_count": 2,
+        "candidate_path_m": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.5,
+            0.0,
+            0.0
+          ],
+          [
+            1.5,
+            -0.5,
+            0.0
+          ],
+          [
+            2.0,
+            -0.5,
+            0.0
+          ],
+          [
+            2.0,
+            -1.0,
+            0.0
+          ],
+          [
+            4.0,
+            -1.0,
+            0.0
+          ],
+          [
+            4.0,
+            -0.5,
+            0.0
+          ],
+          [
+            4.5,
+            -0.5,
+            0.0
+          ],
+          [
+            4.5,
+            0.0,
+            0.0
+          ],
+          [
+            6.0,
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      "localized_without_extent": {
+        "timestamp_ns": 1000000000,
+        "gps_status": "lost_after_healthy",
+        "return_requested": true,
+        "trigger": "gps_failure",
+        "mode": "lidar_only",
+        "route_status": "complete_candidate",
+        "route_reasons": [],
+        "route_distance_m": 6.0,
+        "original_status": "unknown",
+        "segment_counts": {
+          "unknown": 1
+        },
+        "alternative_status": null,
+        "alternative_distance_m": null,
+        "alternative_impact": null,
+        "preferred_candidate": null,
+        "ray_available": true,
+        "ray_reasons": [
+          "sparse_rays_do_not_establish_complete_volume"
+        ],
+        "sampled_rays": 360,
+        "hit_cells": 168,
+        "ray_supported_cells": 1733,
+        "confirmed_coverage": false,
+        "waypoint_count": 2,
+        "candidate_path_m": []
+      },
+      "unlocalized_hazard": {
+        "timestamp_ns": 1000000000,
+        "gps_status": "lost_after_healthy",
+        "return_requested": true,
+        "trigger": "gps_failure",
+        "mode": "lidar_only",
+        "route_status": "complete_candidate",
+        "route_reasons": [],
+        "route_distance_m": 6.0,
+        "original_status": "blocked",
+        "segment_counts": {
+          "blocked": 1
+        },
+        "alternative_status": "unverified_candidate",
+        "alternative_distance_m": 8.0,
+        "alternative_impact": "unknown",
+        "preferred_candidate": null,
+        "ray_available": true,
+        "ray_reasons": [
+          "sparse_rays_do_not_establish_complete_volume"
+        ],
+        "sampled_rays": 361,
+        "hit_cells": 169,
+        "ray_supported_cells": 1701,
+        "confirmed_coverage": false,
+        "waypoint_count": 2,
+        "candidate_path_m": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.5,
+            0.0,
+            0.0
+          ],
+          [
+            1.5,
+            -0.5,
+            0.0
+          ],
+          [
+            2.0,
+            -0.5,
+            0.0
+          ],
+          [
+            2.0,
+            -1.0,
+            0.0
+          ],
+          [
+            4.0,
+            -1.0,
+            0.0
+          ],
+          [
+            4.0,
+            -0.5,
+            0.0
+          ],
+          [
+            4.5,
+            -0.5,
+            0.0
+          ],
+          [
+            4.5,
+            0.0,
+            0.0
+          ],
+          [
+            6.0,
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      "inferred_hazard": {
+        "timestamp_ns": 1000000000,
+        "gps_status": "lost_after_healthy",
+        "return_requested": true,
+        "trigger": "gps_failure",
+        "mode": "lidar_only",
+        "route_status": "complete_candidate",
+        "route_reasons": [],
+        "route_distance_m": 6.0,
+        "original_status": "unknown",
+        "segment_counts": {
+          "unknown": 1
+        },
+        "alternative_status": null,
+        "alternative_distance_m": null,
+        "alternative_impact": null,
+        "preferred_candidate": null,
+        "ray_available": true,
+        "ray_reasons": [
+          "sparse_rays_do_not_establish_complete_volume"
+        ],
+        "sampled_rays": 360,
+        "hit_cells": 168,
+        "ray_supported_cells": 1733,
+        "confirmed_coverage": false,
+        "waypoint_count": 2,
+        "candidate_path_m": []
+      },
+      "clear_without_coverage": {
+        "timestamp_ns": 1000000000,
+        "gps_status": "lost_after_healthy",
+        "return_requested": true,
+        "trigger": "gps_failure",
+        "mode": "lidar_only",
+        "route_status": "complete_candidate",
+        "route_reasons": [],
+        "route_distance_m": 6.0,
+        "original_status": "unknown",
+        "segment_counts": {
+          "unknown": 1
+        },
+        "alternative_status": null,
+        "alternative_distance_m": null,
+        "alternative_impact": null,
+        "preferred_candidate": null,
+        "ray_available": true,
+        "ray_reasons": [
+          "sparse_rays_do_not_establish_complete_volume"
+        ],
+        "sampled_rays": 360,
+        "hit_cells": 168,
+        "ray_supported_cells": 1733,
+        "confirmed_coverage": false,
+        "waypoint_count": 2,
+        "candidate_path_m": []
+      },
+      "total_loss": {
+        "timestamp_ns": 3000000000,
+        "gps_status": "lost_after_healthy",
+        "return_requested": true,
+        "trigger": "gps_failure",
+        "mode": "unavailable",
+        "route_status": "rejected",
+        "route_reasons": [
+          "current_position_unavailable"
+        ],
+        "route_distance_m": null,
+        "original_status": "unknown",
+        "segment_counts": {},
+        "alternative_status": null,
+        "alternative_distance_m": null,
+        "alternative_impact": null,
+        "preferred_candidate": null,
+        "ray_available": false,
+        "ray_reasons": [],
+        "sampled_rays": 0,
+        "hit_cells": 0,
+        "ray_supported_cells": 0,
+        "confirmed_coverage": false,
+        "waypoint_count": 2
+      }
+    },
+    "assess_latency": {
+      "n": 8,
+      "median_ms": 7.3389500000000005,
+      "p95_ms": 12.009649999999999,
+      "max_ms": 13.0572
+    }
+  },
+  "recorded": {},
+  "limitations": [
+    "Recorded GPS is simulated where available; fire and navigation scenes and clocks remain separate.",
+    "Recorded navigation has no independently confirmed mission start, obstacle volume or hazard coverage; no rescue events are supplied.",
+    "Synthetic decision, coverage and target fixtures are not real-world validation.",
+    "Recorded reports are sampled at one second plus state transitions, not every sensor tick.",
+    "No reference poses enter inference; no flight command or operational clearance is generated."
+  ],
+  "failures": []
+}

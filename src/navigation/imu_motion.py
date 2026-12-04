@@ -109,7 +109,9 @@ class ImuPrediction:
 
 
 class ImuMotionEstimator:
-    def __init__(self,config_path=None):
+    def __init__(self,config_path=None,*,anchor_sensor_id='ouster_imu'):
+        if not isinstance(anchor_sensor_id,str) or not anchor_sensor_id.strip(): raise ValueError('Invalid anchor IMU sensor identity')
+        self.anchor_sensor_id=anchor_sensor_id
         path=Path(config_path) if config_path else Path(__file__).resolve().parents[2]/'config/imu_motion.json'
         self.config=json.loads(path.read_text(encoding='utf-8')); c=self.config
         if c.get('schema_version')!=1: raise ValueError('Invalid IMU motion schema')
@@ -164,7 +166,7 @@ class ImuMotionEstimator:
         self.initialize(decision_timestamp_ns,rotation_world_from_imu=pose[:3,:3],
                         position_m=pose[:3,3] if velocity_m_s is not None else None,velocity_m_s=velocity_m_s,
                         gravity_world_m_s2=gravity_world_m_s2,coordinate_frame='lidar_segment_'+str(result.segment),provenance='causal_lidar_anchor:'+str(result.segment))
-        self.source_id='ouster_imu'
+        self.source_id=self.anchor_sensor_id
         self._last_lidar_anchor=decision_timestamp_ns
 
     def _report(self,decision,status=None,reason=None):

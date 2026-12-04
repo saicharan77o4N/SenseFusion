@@ -474,3 +474,61 @@ The smoke replay issued no preferred return candidates. Recorded GPS alignment, 
 - `RUNTIME-01` and `TRAJ-06` were checked on both recorded navigation missions. Assessment while a tick is staged was blocked, restart changed the clock, stale reports were rejected, and cancellation removed route and validation data. Dashboard-side invalidation remains pending.
 - `RUNTIME-03` and `EVAL-02` remain open for **Step 42**. Full fire replay achieved 0.428× in unpaced mode, with 326.47 ms P95 polling, peak assessment payload near 944 kB and peak working set of 2,079 MiB. Navigation assessment P95 reached 147.93 ms in the original replay. Profile detector work, payload projection, transport and assessment cadence independently under sustained load.
 - The three recorded runs exited cleanly with matching input and output observation digests. Recorded GPS alignment, IMU translation and independent spatial coverage retain their existing issue entries. [Unified runtime evaluation](MISSION_RUNTIME_EVALUATION_36D.md)
+
+### Step 37A simulation fidelity
+
+| ID | Area | Finding | Priority | Status | Revisit |
+|---|---|---|---|---|---|
+| SIM-01 | Simulation fidelity | Axis-aligned obstacles, point-vehicle motion and scripted hazard states approximate the industrial scene. Current truth provides a repeatable test oracle. | P2 | Open | Step 37B sensor modelling and Step 42 evaluation |
+
+Keep the truth interface inside the simulation boundary. Forecasting hazards or interpreting traversability requires independent evidence and an appropriate physical model. [Industrial simulation environment](INDUSTRIAL_SIMULATION_37A.md)
+
+### Step 37B synthetic sensor follow-up
+
+- `SIM-01` remains open for Step 42. The sensor layer adds independent sampled evidence with first-return occlusion. Its optical and acoustic cues approximate perception, and the default mission stays outside the gas and temperature volumes. Controlled tests exercise local exposure.
+- For Step 37C, verify simulated sensor health and identity extrinsics against the adapter contract. The default 180-beam LiDAR fan yields fewer returns than recorded scans, and the perception cues carry explicit simulation provenance. [Simulated sensor contracts](SIMULATED_SENSORS_37B.md)
+
+### Step 37C.2 simulated perception follow-up
+
+| ID | Area | Finding | Priority | Status | Revisit |
+|---|---|---|---|---|---|
+| SIM-02 | Proxy health | Simulation uses explicit delivery status and structural validation; no rendered image/audio signal is available for independent fault detection. Cue scores and apparent-temperature thresholds are demonstration heuristics. | P2 | Open | Step 37D / Day 6: retain explicit labels and distinguish from recorded AI evidence. |
+| SIM-03 | Demonstration coverage | The default mission did not enter gas/temperature volumes or produce a thermal hazard cue in the local Step 37C.2 replay. Controlled fixtures verify these components separately. | P2 | Open | Step 37D: evaluate a justified demonstration scenario or preserve separate explicit fixtures. |
+
+SIM-01 remains open. The simulated perception bridge does not provide target positions or hazard extent. RESCUE-01 and TRAJ-02 remain open. The local extracted-source check passed 99 tests (15 new); full project verification is pending. See [SIMULATED_PERCEPTION_37C2.md](SIMULATED_PERCEPTION_37C2.md).
+
+### Step 37C.3 simulated navigation follow-up
+
+| ID | Area | Finding | Priority | Status | Revisit |
+|---|---|---|---|---|---|
+| SIM-04 | Sparse simulated navigation | Sparse beam geometry and provisional 30-point health/ICP gates may cause registration drift, segment changes or unavailable localization. No trajectory-accuracy claim follows from controlled adapter tests. | P2 | Open | Step 37D: assess actual ICP behavior against evaluation-only truth, preserve frame boundaries and report failures. |
+
+The simulated IMU anchor now uses an explicit configurable sensor identity rather than the recorded-only hardcoded ID. The default recorded identity is unchanged. Explicit noise/freeze/dropout gates are simulation inputs rather than physical fault detection (SIM-02). GPS alignment remains opt-in and IMU translation remains uninitialized unless supported by causal evidence. TRAJ-02, NAV-FUSION-02 and IMU-MOTION-01 remain open. [Simulation navigation bridge](SIMULATED_NAVIGATION_37C3.md)
+
+### Step 37C.4 simulated rescue spatial integration
+
+| ID | Area | Finding | Priority | Status | Revisit |
+|---|---|---|---|---|---|
+| SIM-05 | Simulated target geometry | Nominal RGB supports an explicit synthetic optical range/bearing proxy for visible people/fire, but pose uncertainty is heuristic, no hazard extent or independent coverage is supplied, and local LiDAR frames do not establish facility-world alignment. | P2 | Open | Step 37D / Day 6: evaluate local target error with evaluation-only truth, label frames, preserve unlocalized and unknown conditions. |
+| SIM-06 | Integrated sensor cadence | The default perception timestamps align with LiDAR decisions; incompatible custom cadences fail closed rather than silently dropping perception evidence. | P2 | Open | Future asynchronous integration; keep default rates for the demo. |
+
+SIM-03 remains open: the controlled full replay produced localized person events but no localized fire events. Use controlled fixtures or a justified revised scenario for fire, gas and temperature demonstrations. RESCUE-01 and TRAJ-02 remain open; simulated optical proxy geometry does not resolve recorded localization or independent coverage. See [SIMULATED_RESCUE_37C4.md](SIMULATED_RESCUE_37C4.md).
+
+### Step 37C.5 simulated runtime follow-up
+
+- SIM-03/04/05/06 remain open: default replay localized person observations, not fire; actual Step 37C.4 replay passed 6/6 checks (617 tests), but independent spatial and hazard coverage remain unavailable. No preferred return candidate was justified.
+- RUNTIME-01 and TRAJ-06: simulated runtime enforces current raw and nested assessment identity, exact decision times and queued return controls. Dashboard-side invalidation remains pending.
+- RUNTIME-03 and EVAL-02: controlled full simulator runtime produced a maximum 200,576-byte browser tick and 250,975-byte assessment. Profile payload projection, transport and pacing in Step 42. Actual ICP and browser load verification remain pending.
+- SIM-06 retains the synchronized default rates. The runtime consumes all due times and rejects a per-decision poll budget overrun instead of skipping observations. Manual live sensor-failure controls are deferred to Step 41.
+
+### Step 37D actual demonstration evaluation
+
+| ID | Priority | Updated status | Follow-up |
+|---|---|---|---|
+| SIM-03 | P2 | Mitigated | Revised scenario demonstrates fire/person localization, gas warnings and critical temperature. |
+| SIM-04 | P1 | Open — elevated | Position RMSE 6.588 m, maximum error 9.281 m and orientation unavailable on 329/501 ticks. Investigate simulation-specific navigation improvements before Step 40. |
+| SIM-05 | P1 | Open — elevated | Target localization depends on uncalibrated navigation pose accuracy. Preserve frame separation and uncertainty. |
+| TRAJ-03 | P1 | Partially mitigated | Controlled detour fixture passes; integrated demonstration produces no supported alternative. |
+| RUNTIME-03 | P1 | Open — elevated | Maximum assessment payload 1,311,451 bytes. Optimize during Step 42. |
+
+All 634 regression tests, 14 integrated demonstration checks and 23 controlled route checks passed. These do not establish navigation or target-position accuracy. No independent hazard volumes or volumetric clearance evidence were supplied.

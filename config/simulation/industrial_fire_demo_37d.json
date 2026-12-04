@@ -1,0 +1,477 @@
+{
+  "schema_version": 1,
+  "mission_id": "industrial_fire_demo_37d",
+  "seed": 3701,
+  "duration_ns": 50000000000,
+  "bounds_m": [
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      20,
+      12,
+      6
+    ]
+  ],
+  "motion_limits": {
+    "speed_m_s": 3.5,
+    "acceleration_m_s2": 3,
+    "yaw_rate_rad_s": 2
+  },
+  "obstacles": [
+    {
+      "id": "south_wall",
+      "kind": "wall",
+      "bounds_m": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          20,
+          0.2,
+          6
+        ]
+      ]
+    },
+    {
+      "id": "north_wall",
+      "kind": "wall",
+      "bounds_m": [
+        [
+          0,
+          11.8,
+          0
+        ],
+        [
+          20,
+          12,
+          6
+        ]
+      ]
+    },
+    {
+      "id": "west_south",
+      "kind": "wall",
+      "bounds_m": [
+        [
+          0,
+          0.2,
+          0
+        ],
+        [
+          0.2,
+          2.2,
+          6
+        ]
+      ]
+    },
+    {
+      "id": "west_north",
+      "kind": "wall",
+      "bounds_m": [
+        [
+          0,
+          3.8,
+          0
+        ],
+        [
+          0.2,
+          11.8,
+          6
+        ]
+      ]
+    },
+    {
+      "id": "east_south",
+      "kind": "wall",
+      "bounds_m": [
+        [
+          19.8,
+          0.2,
+          0
+        ],
+        [
+          20,
+          7.2,
+          6
+        ]
+      ]
+    },
+    {
+      "id": "east_north",
+      "kind": "wall",
+      "bounds_m": [
+        [
+          19.8,
+          8.8,
+          0
+        ],
+        [
+          20,
+          11.8,
+          6
+        ]
+      ]
+    },
+    {
+      "id": "partition_south",
+      "kind": "wall",
+      "bounds_m": [
+        [
+          9.8,
+          0.2,
+          0
+        ],
+        [
+          10.2,
+          2.2,
+          6
+        ]
+      ]
+    },
+    {
+      "id": "partition_middle",
+      "kind": "wall",
+      "bounds_m": [
+        [
+          9.8,
+          3.8,
+          0
+        ],
+        [
+          10.2,
+          7.2,
+          6
+        ]
+      ]
+    },
+    {
+      "id": "partition_north",
+      "kind": "wall",
+      "bounds_m": [
+        [
+          9.8,
+          8.8,
+          0
+        ],
+        [
+          10.2,
+          11.8,
+          6
+        ]
+      ]
+    },
+    {
+      "id": "west_pump",
+      "kind": "machinery",
+      "bounds_m": [
+        [
+          4,
+          9,
+          0
+        ],
+        [
+          6,
+          10,
+          2.5
+        ]
+      ]
+    },
+    {
+      "id": "compressor",
+      "kind": "machinery",
+      "bounds_m": [
+        [
+          16.5,
+          7,
+          0
+        ],
+        [
+          18,
+          9,
+          3
+        ]
+      ]
+    },
+    {
+      "id": "fallen_pallets",
+      "kind": "debris",
+      "bounds_m": [
+        [
+          9.5,
+          2.2,
+          0
+        ],
+        [
+          10.5,
+          3.8,
+          6
+        ]
+      ],
+      "start_ns": 35000000000
+    }
+  ],
+  "openings": [
+    {
+      "id": "west_entrance",
+      "kind": "entrance",
+      "bounds_m": [
+        [
+          0,
+          2.2,
+          0
+        ],
+        [
+          0.2,
+          3.8,
+          6
+        ]
+      ]
+    },
+    {
+      "id": "east_exit",
+      "kind": "exit",
+      "bounds_m": [
+        [
+          19.8,
+          7.2,
+          0
+        ],
+        [
+          20,
+          8.8,
+          6
+        ]
+      ]
+    }
+  ],
+  "regions": [
+    {
+      "id": "compressor_fire",
+      "kind": "fire",
+      "bounds_m": [
+        [
+          15,
+          7,
+          3.1
+        ],
+        [
+          16.4,
+          8.5,
+          4.5
+        ]
+      ],
+      "schedule": [
+        [
+          0,
+          0
+        ],
+        [
+          12000000000,
+          0.4
+        ],
+        [
+          30000000000,
+          0.8
+        ]
+      ]
+    },
+    {
+      "id": "east_gas",
+      "kind": "gas",
+      "bounds_m": [
+        [
+          14.5,
+          4.5,
+          0
+        ],
+        [
+          19.5,
+          10.5,
+          5
+        ]
+      ],
+      "schedule": [
+        [
+          0,
+          0
+        ],
+        [
+          18000000000,
+          45
+        ],
+        [
+          34000000000,
+          60
+        ],
+        [
+          45000000000,
+          40
+        ]
+      ]
+    },
+    {
+      "id": "compressor_heat",
+      "kind": "temperature",
+      "bounds_m": [
+        [
+          14.5,
+          4.5,
+          2
+        ],
+        [
+          18.5,
+          9,
+          5.8
+        ]
+      ],
+      "schedule": [
+        [
+          0,
+          24
+        ],
+        [
+          12000000000,
+          55
+        ],
+        [
+          30000000000,
+          90
+        ]
+      ]
+    },
+    {
+      "id": "west_pipe_fire",
+      "kind": "fire",
+      "bounds_m": [
+        [
+          6,
+          3.9,
+          1
+        ],
+        [
+          7,
+          4.9,
+          3
+        ]
+      ],
+      "schedule": [
+        [
+          0,
+          0.4
+        ],
+        [
+          30000000000,
+          0.6
+        ]
+      ]
+    }
+  ],
+  "people": [
+    {
+      "id": "worker_east",
+      "position_m": [
+        15,
+        8,
+        0.2
+      ],
+      "schedule": [
+        [
+          0,
+          "sheltering"
+        ],
+        [
+          24000000000,
+          "distressed"
+        ]
+      ]
+    },
+    {
+      "id": "worker_west",
+      "position_m": [
+        7,
+        6,
+        0.2
+      ],
+      "schedule": [
+        [
+          0,
+          "sheltering"
+        ],
+        [
+          42000000000,
+          "evacuated"
+        ]
+      ]
+    }
+  ],
+  "trajectory": [
+    {
+      "timestamp_ns": 0,
+      "position_m": [
+        2,
+        3,
+        2
+      ],
+      "yaw_rad": 0
+    },
+    {
+      "timestamp_ns": 8000000000,
+      "position_m": [
+        8,
+        3,
+        2
+      ],
+      "yaw_rad": 0
+    },
+    {
+      "timestamp_ns": 17000000000,
+      "position_m": [
+        13,
+        3,
+        2
+      ],
+      "yaw_rad": 0
+    },
+    {
+      "timestamp_ns": 25000000000,
+      "position_m": [
+        16,
+        3,
+        4
+      ],
+      "yaw_rad": 1.5707963267948966
+    },
+    {
+      "timestamp_ns": 33000000000,
+      "position_m": [
+        16,
+        6,
+        4
+      ],
+      "yaw_rad": 1.5707963267948966
+    },
+    {
+      "timestamp_ns": 43000000000,
+      "position_m": [
+        16,
+        3,
+        2
+      ],
+      "yaw_rad": -1.5707963267948966
+    },
+    {
+      "timestamp_ns": 50000000000,
+      "position_m": [
+        16,
+        3,
+        2
+      ],
+      "yaw_rad": 3.141592653589793
+    }
+  ]
+}
