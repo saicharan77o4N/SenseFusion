@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Camera, Maximize, Thermometer } from 'lucide-react';
+import type { ReactNode } from 'react';
 import type { Playback } from './api.ts';
 import { sourceTimes, videoCorrection } from './videoSync.ts';
+import { VisualizationFrame } from './VisualizationFrame';
 
 const textTime = (value: number | null) => value === null ? '—' : `${value.toFixed(3)} s`;
 const seconds = (ns: string | null) => ns === null ? null : Number(BigInt(ns)) / 1e9;
@@ -11,7 +12,9 @@ function presented(video: HTMLVideoElement) {
   return quality ? quality.totalVideoFrames - quality.droppedVideoFrames : null;
 }
 
-export function NativeVideoPair({ playback, suspended }: { playback: Playback; suspended: boolean }) {
+export function NativeVideoPair({ playback, suspended, contained, fitControl }: {
+  playback: Playback; suspended: boolean; contained: boolean; fitControl: ReactNode;
+}) {
   const rgb = useRef<HTMLVideoElement>(null);
   const thermal = useRef<HTMLVideoElement>(null);
   const [metrics, setMetrics] = useState<{ time: number; error: number; fps: (number | null)[] } | null>(null);
@@ -49,7 +52,7 @@ export function NativeVideoPair({ playback, suspended }: { playback: Playback; s
       const offset = runtime.recording_alignment!.thermal_offset_seconds;
       if (a.error || b.error) {
         pauseBoth();
-        setNotice('Native video unavailable. Switch to Synchronized evidence (JPEG).');
+        setNotice('Native video unavailable. Switch to Analyzed frames.');
         return;
       }
       if (pair.some(video => video.readyState < 1 || !Number.isFinite(video.duration))) return;
@@ -79,7 +82,7 @@ export function NativeVideoPair({ playback, suspended }: { playback: Playback; s
             if (!disposed && error.name !== 'AbortError') {
               playError = true;
               pauseBoth();
-              setNotice('Browser blocked native playback. Use Synchronized evidence (JPEG).');
+              setNotice('Browser blocked native playback. Use Analyzed frames.');
             }
           }).finally(() => { playing = false; });
         }
@@ -113,20 +116,21 @@ export function NativeVideoPair({ playback, suspended }: { playback: Playback; s
   const processed = seconds(playback.runtime.last_timestamp_ns);
   const lead = metrics && processed !== null ? metrics.time - processed : null;
   return <section className="native-cameras" aria-label="Raw footage preview">
-    <p className="source-note">Raw footage preview · sensor failures and AI evidence are shown in Synchronized evidence (JPEG).
+    <p className="source-note">Raw footage preview. Use Analyzed frames for sensor failures and AI evidence.
       {playback.requested_speed === null && ' Unpaced analysis uses a 1× raw preview.'}</p>
     <div className="camera-grid">
-      {(['rgb', 'thermal'] as const).map((name, index) => <section className="panel camera-panel" key={name}>
-        <div className="panel-heading"><h2>{name === 'rgb' ? <Camera /> : <Thermometer />}
-          {name === 'rgb' ? 'RGB recording' : 'Thermal recording'}</h2>
-          <button type="button" onClick={() => {
-            const video = (name === 'rgb' ? rgb : thermal).current;
-            void video?.requestFullscreen().catch(() => setNotice('Fullscreen unavailable.'));
-          }} aria-label={`Fullscreen ${name}`}><Maximize /></button></div>
-        <div className="camera-viewport"><video ref={name === 'rgb' ? rgb : thermal}
-          muted playsInline preload="auto" aria-label={`${name} raw recording`} /></div>
-        <p className="camera-caption">Presented FPS: {metrics?.fps[index]?.toFixed(1) ?? '—'}</p>
-      </section>)}
+      {(['rgb', 'thermal'] as const).map((name, index) => {
+        const faultActive = !!(playback.sensor_controls?.effective.includes(name) || playback.sensor_controls?.scheduled[name]);
+        return <VisualizationFrame className="camera-panel" key={name}
+          title={name === 'rgb' ? 'RGB recording' : 'Thermal recording'} expandedTools={fitControl}>
+          <p className={`source-note native-fault-slot ${faultActive ? 'inferred' : ''}`}>
+            {faultActive ? 'Replay fault active in analyzed evidence. This is the raw source preview.' : 'Raw recording stream matches source cadence.'}
+          </p>
+          <div className={contained ? 'camera-viewport' : 'camera-viewport camera-original'}><video ref={name === 'rgb' ? rgb : thermal}
+            muted playsInline preload="auto" aria-label={`${name} raw recording`} /></div>
+          <p className="camera-caption">Presented FPS: {metrics?.fps[index]?.toFixed(1) ?? '—'}</p>
+        </VisualizationFrame>;
+      })}
     </div>
     <dl className="camera-caption">
       <div><dt>RGB video time</dt><dd>{textTime(metrics?.time ?? null)}</dd></div>
@@ -135,6 +139,6 @@ export function NativeVideoPair({ playback, suspended }: { playback: Playback; s
       <div><dt>RGB–thermal timeline error</dt><dd>{textTime(metrics?.error ?? null)}</dd></div>
     </dl>
     <p className="source-note">Playback alignment: {playback.runtime.recording_alignment?.synchronization_status}. Capture synchronization is unverified.</p>
-    {notice && <p className="notice" role="status">{notice}</p>}
+    <div className="native-notice-slot">{notice && <p className="notice" role="status">{notice}</p>}</div>
   </section>;
 }

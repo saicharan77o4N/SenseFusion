@@ -4,7 +4,8 @@ from dataclasses import replace
 
 from src.rescue.mission_navigation import MissionNavigation
 from src.runtime import (
-    MissionDefinition, MissionMode, MissionRuntime, MissionSample, RuntimeState, validate_report_identity,
+    MissionDefinition, MissionMode, MissionRuntime, MissionSample, PlaybackController, RuntimeState,
+    validate_report_identity,
 )
 from tests.test_trajectory_cache import decision
 
@@ -92,6 +93,21 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(r.snapshot()['current'], {'nested': {'value': 1}})
         self.assertEqual(r.assess()['data']['preferred_candidate'], 'fixture')
         self.assertIsNone(r.stop()['current'])
+
+    def test_recorded_compact_publication_keeps_full_evidence_and_assessment(self):
+        self.definition = MissionDefinition('fixture', MissionMode.RECORDED_PERCEPTION)
+        r = self.runtime(cache_tick_json=True)
+        playback = PlaybackController(r, speed=None, bounded_catchup=True)
+        playback.start()
+        compact = playback.poll(compact=True)['runtime']
+        self.assertEqual(compact['current'], {})
+        self.assertEqual(compact['processed_ticks'], 1)
+        full = playback.status()['runtime']
+        self.assertEqual(full['last_timestamp_ns'], compact['last_timestamp_ns'])
+        full['current']['nested']['value'] = 99
+        self.assertEqual(playback.project_published(lambda current: current['nested']['value']), 1)
+        self.assertEqual(playback.assess(force=True)['timestamp_ns'], full['last_timestamp_ns'])
+        self.assertIsNone(playback.stop()['runtime']['current'])
 
     def test_invalid_transitions_do_not_read(self):
         r = self.runtime()

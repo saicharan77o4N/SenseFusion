@@ -1,17 +1,13 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { AudioLines, Camera, Compass, FlaskConical, LocateFixed, Radar, Thermometer, ThermometerSun } from 'lucide-react';
+import { lazy, Suspense, useDeferredValue } from 'react';
 import type { Modality, Visualization } from './api.ts';
-import { modalities } from './api.ts';
-import { addPoint } from './chartHistory.ts';
 import type { History } from './chartHistory.ts';
+import { VisualizationFrame } from './VisualizationFrame';
 
 const SensorChart = lazy(() => import('./SensorChart'));
 export const sensorNames = {
   rgb: 'RGB', thermal: 'Thermal', audio: 'Audio', gas: 'Gas', temperature: 'Environmental temperature',
   gps: 'GPS', lidar: 'LiDAR', imu: 'IMU',
 };
-const icons = { rgb: Camera, thermal: ThermometerSun, audio: AudioLines, gas: FlaskConical,
-  temperature: Thermometer, gps: LocateFixed, lidar: Radar, imu: Compass };
 
 export const metricNames: Record<string, string> = {
   co_ppm: 'Carbon monoxide', h2s_ppm: 'Hydrogen sulfide', oxygen_percent: 'Oxygen', temperature_c: 'Temperature',
@@ -20,12 +16,10 @@ export const metricNames: Record<string, string> = {
   max_angular_velocity_rad_s: 'IMU max angular velocity',
 };
 
-function SensorCard({ modality, visual }: { modality: Modality; visual: Visualization | null }) {
-  const Icon = icons[modality];
+export function SensorDetails({ modality, visual }: { modality: Modality; visual: Visualization | null }) {
   const row = visual?.sensors.find(sensor => sensor.modality === modality);
   const values = visual?.measurements.filter(entry => entry.modality === modality && entry.value !== null) ?? [];
-  return <article className="sensor-card">
-    <h3><Icon aria-hidden="true" />{sensorNames[modality]}</h3>
+  return <>
     <div className="intel-badges"><span className="tag" data-state={row?.health}>{row?.health ?? 'unknown'}</span>
       {row?.source === 'simulated' && <span className="tag">Simulated source</span>}
       {row?.delivery && <span className="tag">{row.delivery}</span>}</div>
@@ -47,37 +41,19 @@ function SensorCard({ modality, visual }: { modality: Modality; visual: Visualiz
       {values.flatMap(value => value.provenance.map(([key, field]) =>
         <div key={`${value.key}-${key}`}>{metricNames[value.key] ?? value.key} · {key} · {field}</div>))}
     </details>}
-  </article>;
+  </>;
 }
 
-function ChartHistory({ visual, elapsed }: { visual: Visualization; elapsed: string }) {
-  const latest = useRef<History | null>(null);
-  const series = useRef<Record<string, { units: string; synthetic: boolean }>>({});
-  const [history, setHistory] = useState<History | null>(null);
-  useEffect(() => {
-    latest.current = addPoint(latest.current, visual, elapsed);
-    for (const row of visual.measurements) series.current[row.key] = { units: row.units,
-      synthetic: visual.sensors.some(sensor => sensor.modality === row.modality && sensor.source === 'simulated') };
-    for (const sensor of visual.sensors) series.current[`reliability_${sensor.modality}`] = {
-      units: '', synthetic: sensor.source === 'simulated' };
-    if (!history) setHistory(latest.current);
-  }, [visual, elapsed, history]);
-  useEffect(() => {
-    const timer = window.setInterval(() => setHistory(latest.current), 250);
-    return () => window.clearInterval(timer);
-  }, []);
-  return <Suspense fallback={<p className="intel-muted">Loading sensor chart…</p>}>
-    {history && <SensorChart points={history.points} series={series.current} />}
-  </Suspense>;
-}
-
-export function SensorPanels({ visual, elapsed }: { visual: Visualization | null; elapsed: string | null }) {
-  return <div className="intel-body">
-    {visual && <p className="intel-muted">{visual.mode === 'synthetic' ? 'Synthetic sensor evidence'
-      : visual.mode === 'recorded_perception' ? 'Recorded video with simulated audio, gas and temperature'
-      : 'Recorded navigation · GPS is simulated where configured'}</p>}
-    <div className="sensor-grid">{modalities.map(modality => <SensorCard key={modality} modality={modality} visual={visual} />)}</div>
-    {visual && elapsed !== null &&
-      <ChartHistory key={JSON.stringify([visual.mission_id, visual.clock_id])} visual={visual} elapsed={elapsed} />}
-  </div>;
+export function SensorTrends({ visual, history }: { visual: Visualization | null; history: History | null }) {
+  const data = useDeferredValue(history);
+  const series: Record<string, { units: string; synthetic: boolean }> = {};
+  for (const row of visual?.measurements ?? []) series[row.key] = { units: row.units,
+    synthetic: visual!.sensors.some(sensor => sensor.modality === row.modality && sensor.source === 'simulated') };
+  for (const sensor of visual?.sensors ?? []) series['reliability_' + sensor.modality] = {
+    units: '', synthetic: sensor.source === 'simulated' };
+  return <VisualizationFrame title="Sensor and reliability trends" className="trend-visual">
+    <Suspense fallback={<p className="intel-muted">Loading sensor chart…</p>}>
+      {data ? <SensorChart points={data.points} series={series} /> : <p className="intel-muted">Awaiting sensor history.</p>}
+    </Suspense>
+  </VisualizationFrame>;
 }

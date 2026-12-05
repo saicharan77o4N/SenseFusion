@@ -26,11 +26,37 @@ export function presentIncidents(rows: IncidentView[], filters: IncidentFilters,
       (['fire', 'smoke', 'distress', 'explosion_like'].includes(row.kind) ||
         row.evidence.some(source => source.modality === 'audio'));
     const key = groupable
-      ? JSON.stringify([row.kind, row.semantic, row.severity, row.state, row.information_kind, historical(row, current)])
+      ? JSON.stringify([row.kind, row.semantic, row.severity, row.state, row.information_kind, historical(row, true)])
       : row.id;
     const members = groups.get(key);
     if (members) members.push(row);
     else groups.set(key, [row]);
   }
   return { groups: [...groups].map(([key, members]) => ({ key, members })), count: visible.length };
+}
+
+export const rescueCategories: Record<string, string> = {
+  person: 'Persons', fire: 'Fire and smoke', smoke: 'Fire and smoke', thermal_hazard: 'Thermal hazards',
+  temperature_alert: 'Thermal hazards', hazardous_gas: 'Hazardous gases', distress: 'Acoustic hazards',
+  explosion_like: 'Acoustic hazards',
+};
+
+export function consolidateIncidents(groups: ReturnType<typeof presentIncidents>['groups'], current: boolean) {
+  const categories = new Map<string, typeof groups>();
+  const uncertain = [];
+  for (const group of groups) {
+    const first = group.members[0];
+    if (first.information_kind === 'unknown') { uncertain.push(group); continue; }
+    const category = rescueCategories[first.kind] ?? 'Other reports';
+    const existing = categories.get(category) ?? [];
+    existing.push(group);
+    categories.set(category, existing);
+  }
+  return { uncertain, categories: [...categories].map(([title, groups]) => {
+    const rows = groups.flatMap(group => group.members);
+    return { title, groups, reports: rows.length, tracks: new Set(rows.flatMap(row => row.track === null ? [] : [row.track])).size,
+      current: rows.filter(row => !historical(row, current) && row.state === 'active' && row.information_kind === 'observed').length,
+      earlier: rows.filter(row => historical(row, current)).length, localized: rows.filter(row => !!row.location).length,
+      inferred: rows.filter(row => row.information_kind === 'inferred').length };
+  }) };
 }

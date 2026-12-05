@@ -203,12 +203,12 @@ def _missing(report, now):
     return rows
 
 
-def project_incidents(data, now):
+def project_incidents(data, now, *, offset=0):
     priority = data.get("priority", data)
     if "incidents" not in priority or priority.get("timestamp_ns") != now:
         return None
     rows = []
-    for item in priority["incidents"][:24]:
+    for item in priority["incidents"][offset:offset + 24]:
         event = item["latest_event"]
         if source_ns(event["decision_timestamp_ns"], now) is None:
             continue

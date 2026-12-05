@@ -134,7 +134,7 @@ class SensorHealthMonitor:
                                     state, now, age, provenance, "measurement_stale" if state is HealthState.STALE else "measurement_fresh")
 
     def _frozen(self, key, data, measurement_id):
-        digest = hashlib.sha256(np.ascontiguousarray(data).tobytes()).hexdigest()
+        digest = hashlib.sha256(memoryview(np.ascontiguousarray(data))).digest()
         history = self._fingerprints[key]
         if measurement_id is not None and self._last_ids.get(key) == measurement_id and history:
             # A content revision replaces the same physical measurement in the

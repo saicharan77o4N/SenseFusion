@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
 import { api, duration, modalities } from './api.ts';
 import type { Modality, Playback, SensorAction, SensorOperation, Visualization } from './api.ts';
 import { sensorNames } from './SensorPanels';
@@ -10,7 +11,7 @@ const actionStatus: Record<SensorAction['status'], string> = {
   no_change: 'Already requested', not_applied: 'Ended before application',
 };
 
-function ActionHistory({ identity, version }: { identity: NonNullable<Playback['runtime']['mission']>; version: number }) {
+export function ActionHistory({ identity, version }: { identity: NonNullable<Playback['runtime']['mission']>; version: number }) {
   const [open, setOpen] = useState(false);
   const [history, setHistory] = useState<Awaited<ReturnType<typeof api.sensorHistory>> | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -47,10 +48,11 @@ function ActionHistory({ identity, version }: { identity: NonNullable<Playback['
   </details>;
 }
 
-export function FaultPanel({ playback, visual, disabled, feedback, onCommand }: {
+export function FaultPanel({ playback, visual, disabled, feedback, onCommand, details }: {
   playback: Playback | null; visual: Visualization | null; disabled: boolean;
   feedback: { state: string; message: string } | null;
   onCommand: (operation: SensorOperation, sensors?: Modality[]) => void;
+  details?: (modality: Modality) => ReactNode;
 }) {
   const [confirm, setConfirm] = useState(false);
   const controls = playback?.sensor_controls;
@@ -92,7 +94,7 @@ export function FaultPanel({ playback, visual, disabled, feedback, onCommand }: 
               : recovery === 'restored' && working ? 'Healthy after validated recovery' : 'Enabled';
         return <article className="sensor-card fault-card" key={modality} aria-label={names[modality]}>
           <h3>{names[modality]}</h3>
-          <div className="intel-muted">{supported ? 'Sensor health · ' + (row?.health ?? 'Awaiting decision') : 'Absent from this mission source'}</div>
+          {!details && <div className="intel-muted">{supported ? 'Sensor health · ' + (row?.health ?? 'Awaiting decision') : 'Absent from this mission source'}</div>}
           <div className="intel-badges">
             <span className="tag" data-state={failed || scheduled ? 'failed' : state === 'Recovery pending' ? 'recovering' : working ? 'healthy' : undefined}>
               {supported ? state : 'Unsupported'}
@@ -106,9 +108,10 @@ export function FaultPanel({ playback, visual, disabled, feedback, onCommand }: 
             onClick={() => onCommand(wantsFailure ? 'restore' : 'disable', [modality])}>
             {wantsFailure ? 'Restore' : 'Inject failure'}
           </button>
+          {supported && details?.(modality)}
+          {!supported && <small className="intel-muted">Absent from this mission source</small>}
         </article>;
       })}
     </div>
-    <ActionHistory identity={identity} version={controls.history_version} />
   </div>;
 }

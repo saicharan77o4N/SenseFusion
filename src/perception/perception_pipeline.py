@@ -12,6 +12,7 @@ import numpy as np
 
 from src.acquisition.audio_sensor import AudioSelection, AudioSensor
 from src.sensor_health import SensorHealthMonitor, ReliabilityScorer, ReliabilityReport
+from src.startup import report_startup
 from .rgb_detector import RGBDetector
 from .fire_detector import FireDetector
 from .thermal_detector import ThermalDetector
@@ -80,6 +81,9 @@ class PerceptionPipeline:
             fire_factory = FireDetector if firewatch_backend == "opencv_cpu" else partial(FireDetector, backend=firewatch_backend)
             for name, factory in (('person',RGBDetector),('fire',fire_factory),('thermal',ThermalDetector),('environment',EnvironmentDetector),('acoustic',AcousticPerception),('speech',SpeechDetector)):
                 if not self.enabled[name]: continue
+                report_startup('Initializing ' + {'person': 'person detection', 'fire': 'FireWatch',
+                    'thermal': 'thermal analysis', 'environment': 'environment rules',
+                    'acoustic': 'acoustic models', 'speech': 'speech analysis'}[name])
                 try:
                     obj = supplied[name] if name in supplied else factory()
                     if obj is None: raise ValueError('Detector unavailable')

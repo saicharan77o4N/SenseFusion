@@ -13,6 +13,7 @@ from src.rescue import InformationKind, MissionIdentity, RescueTracker, events_f
 from src.sensor_health import RecoveryPipeline
 
 from .mission_runtime import MissionDefinition, MissionMode, MissionRuntime, MissionSample, validate_report_identity
+from src.startup import report_startup
 
 
 _FIRE_CONFIG = Path(__file__).resolve().parents[2] / "config/missions/fire_scene_01.json"
@@ -99,7 +100,7 @@ class RecordedFireSource:
 
     def __init__(self, mission, pipeline, *, provenance, max_tied_observations=32,
                  include_video=False, thermal_offset=0.0, synchronization_status="disabled",
-                 perception=None, controllable_sensors=()):
+                 perception=None, controllable_sensors=(), duration_ns=None):
         if not isinstance(mission, MissionIdentity) or mission.synthetic:
             raise ValueError("Recorded fire source requires a recorded mission identity")
         if type(max_tied_observations) is not int or max_tied_observations <= 0:
@@ -108,6 +109,7 @@ class RecordedFireSource:
         self._pipeline = pipeline
         self._perception = perception
         self.controllable_sensors = controllable_sensors
+        self.duration_ns = duration_ns
         self._operator_overrides = None
         self._provenance = provenance
         self._tracker = RescueTracker(mission)
@@ -248,14 +250,17 @@ def create_recorded_fire_runtime(config_path=_FIRE_CONFIG, *, perception_config_
     definition = MissionDefinition(config["mission_id"], MissionMode.RECORDED_PERCEPTION)
 
     def factory(mission):
+        report_startup("Loading perception libraries")
         from src.perception.perception_pipeline import PerceptionPipeline
 
         run_config = load_config(path)
         if run_config["mission_type"] != "fire" or run_config["mission_id"] != mission.mission_id:
             raise ValueError("Fire mission configuration changed identity since runtime creation")
         injector = FailureInjector.from_file(failure_config_path) if failure_config_path is not None else None
+        report_startup("Opening recordings and checking synchronization")
         pipeline = build_pipeline(path)
         try:
+            report_startup("Initializing perception detectors")
             if firewatch_backend == "opencv_cpu":
                 pipeline = PerceptionPipeline(pipeline, perception_config_path, failure_injector=injector)
             else:
@@ -264,15 +269,18 @@ def create_recorded_fire_runtime(config_path=_FIRE_CONFIG, *, perception_config_
             environment = getattr(pipeline.mission, "environment_pipeline", None) if include_video else None
             video = getattr(environment, "video_pipeline", None)
             thermal_offset = getattr(video, "applied_offset", 0.0)
+            duration = getattr(video, "duration_seconds", None)
             perception = pipeline
             pipeline = RecoveryPipeline(pipeline)
             pipeline = FusionPipeline(pipeline)
             pipeline = MissingSensorPipeline(pipeline)
+            report_startup("Preparing recovery, fusion and incident tracking")
             return RecordedFireSource(mission, pipeline, provenance=run_config["provenance"],
                                       max_tied_observations=max_tied_observations, include_video=include_video,
                                       thermal_offset=thermal_offset,
                                       synchronization_status=getattr(video, "synchronization_status", "disabled"),
                                       perception=perception,
+                                      duration_ns=None if duration is None else round(duration * _NS),
                                       controllable_sensors=tuple(run_config.get("paths", {}).keys() &
                                                                  {"rgb", "thermal", "gas", "temperature", "audio"}))
         except BaseException:

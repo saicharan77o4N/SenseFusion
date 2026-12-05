@@ -136,6 +136,25 @@ export function mayKeepScan(previous: string, now: string, nav: Navigation, ref:
     (local || (sameFrame(ref, nav.reference) && !!nav.orientation && nav.positionTimestamp === now));
 }
 
+export type ScanHistory = { clock: string; timestamp: string; scans: NonNullable<SpatialReport['cloud']>[] };
+const retainedScanAge = 3_500_000_000n;
+
+export function collectScans(history: ScanHistory | null, clock: string, now: string, nav: Navigation,
+  cloud: SpatialReport['cloud']): ScanHistory | null {
+  if (!nav.scanAvailable || !nav.reference || !nav.orientation || nav.positionTimestamp !== now ||
+      nav.positionKind === 'predicted' || nav.positionUncertainty === null || nav.orientationUncertainty === null) return null;
+  const sameDecision = history?.timestamp === now;
+  const scans = history?.clock === clock && (nav.continuity || sameDecision)
+    ? history.scans.filter(scan => sameFrame(scan.reference, nav.reference) &&
+        BigInt(now) - BigInt(scan.time) <= retainedScanAge && BigInt(now) >= BigInt(scan.time))
+    : [];
+  if (cloud && !cloud.local && cloud.time === now && sameFrame(cloud.reference, nav.reference) &&
+      !scans.some(scan => scan.id === cloud.id)) {
+    scans.push({ ...cloud, points: cloud.points.filter((_, index) => index % 2 === 0) });
+  }
+  return { clock, timestamp: now, scans: scans.slice(-4) };
+}
+
 export function routePresentation(report: SpatialReport | null | undefined, returnPending: boolean) {
   if (returnPending) return { summary: 'Return control pending the next decision', alternative: null };
   if (!report) return { summary: 'Awaiting a current assessment', alternative: null };

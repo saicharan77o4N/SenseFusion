@@ -1,0 +1,979 @@
+{
+  "schema_version": 1,
+  "baseline_commit": "0ced042",
+  "startup": {
+    "step41_cuda": [
+      {
+        "trial": "first_open_in_process",
+        "acknowledgement_ms": 9166.797,
+        "ready_ms": 9166.805,
+        "progress_median_rtt_ms": null,
+        "phases": [],
+        "processed_ticks": 0
+      },
+      {
+        "trial": "same_process_restart",
+        "acknowledgement_ms": 1530.693,
+        "ready_ms": 1530.702,
+        "progress_median_rtt_ms": null,
+        "phases": [],
+        "processed_ticks": 0
+      }
+    ],
+    "step42_cuda": [
+      {
+        "trial": "first_open_in_process",
+        "acknowledgement_ms": 2.049,
+        "ready_ms": 8970.799,
+        "progress_median_rtt_ms": 4.078,
+        "phases": [
+          [
+            "Queued for the mission owner",
+            0
+          ],
+          [
+            "Loading perception libraries",
+            766
+          ],
+          [
+            "Opening recordings and checking synchronization",
+            2844
+          ],
+          [
+            "Initializing person detection",
+            3172
+          ],
+          [
+            "Initializing FireWatch",
+            3454
+          ],
+          [
+            "Initializing acoustic models",
+            3750
+          ],
+          [
+            "Mission ready",
+            8969
+          ]
+        ],
+        "processed_ticks": 0
+      },
+      {
+        "trial": "same_process_restart",
+        "acknowledgement_ms": 1.151,
+        "ready_ms": 1696.802,
+        "progress_median_rtt_ms": 19.084,
+        "phases": [
+          [
+            "Queued for the mission owner",
+            0
+          ],
+          [
+            "Opening recordings and checking synchronization",
+            94
+          ],
+          [
+            "Initializing person detection",
+            313
+          ],
+          [
+            "Initializing FireWatch",
+            500
+          ],
+          [
+            "Initializing acoustic models",
+            703
+          ],
+          [
+            "Mission ready",
+            1625
+          ]
+        ],
+        "processed_ticks": 0
+      }
+    ],
+    "step42_cpu": [
+      {
+        "trial": "first_open_in_process",
+        "acknowledgement_ms": 1.705,
+        "ready_ms": 9178.222,
+        "progress_median_rtt_ms": 4.135,
+        "phases": [
+          [
+            "Queued for the mission owner",
+            0
+          ],
+          [
+            "Loading perception libraries",
+            812
+          ],
+          [
+            "Opening recordings and checking synchronization",
+            2641
+          ],
+          [
+            "Initializing person detection",
+            2953
+          ],
+          [
+            "Initializing FireWatch",
+            3141
+          ],
+          [
+            "Initializing acoustic models",
+            3359
+          ],
+          [
+            "Mission ready",
+            9109
+          ]
+        ],
+        "processed_ticks": 0
+      },
+      {
+        "trial": "same_process_restart",
+        "acknowledgement_ms": 12.042,
+        "ready_ms": 1697.543,
+        "progress_median_rtt_ms": 5.39,
+        "phases": [
+          [
+            "Queued for the mission owner",
+            0
+          ],
+          [
+            "Opening recordings and checking synchronization",
+            94
+          ],
+          [
+            "Initializing person detection",
+            313
+          ],
+          [
+            "Initializing FireWatch",
+            407
+          ],
+          [
+            "Initializing acoustic models",
+            719
+          ],
+          [
+            "Mission ready",
+            1625
+          ]
+        ],
+        "processed_ticks": 0
+      }
+    ],
+    "controlled_delay": {
+      "acknowledgement_ms": 2.567,
+      "last_loading_ms": 31750,
+      "ready_ms": 31860,
+      "duplicate_status": 202,
+      "competing_status": 409,
+      "poll_during_loading_status": 409,
+      "processed_ticks": 0
+    }
+  },
+  "bundles": {
+    "index": {
+      "bytes": 334969,
+      "gzip_bytes": 102694
+    },
+    "Map3D": {
+      "bytes": 320395,
+      "gzip_bytes": 86048
+    },
+    "MapShaders": {
+      "bytes": 215820,
+      "gzip_bytes": 50663
+    },
+    "SensorChart": {
+      "bytes": 351402,
+      "gzip_bytes": 101817
+    }
+  },
+  "recorded": {
+    "step42-step41-unpaced": {
+      "ticks": 5564,
+      "duration_s": 185.602233333,
+      "wall_s": 209.9176224999992,
+      "throughput_x": 0.8841669942836776,
+      "paced": false,
+      "opencv_threads": 4,
+      "native_bytes": [
+        838917251,
+        216181800
+      ],
+      "placement": {
+        "CUDAExecutionProvider": 239
+      },
+      "peak_ram": {
+        "working_set_bytes": 2444476416,
+        "process_lifetime_peak_bytes": 2693591040
+      },
+      "device_peak_vram_bytes": 2813865984,
+      "sampled_gpu_utilization_median": 8.0,
+      "sampled_process_cpu_median": 263.7,
+      "sampled_process_threads_median": 113.0,
+      "stages": {
+        "video_decode": {
+          "count": 11129,
+          "sum": 25343.720399996528,
+          "p50": 2.3844999996072147,
+          "p95": 4.82739999970363
+        },
+        "sync_and_video": {
+          "count": 5569,
+          "sum": 25459.629899944048,
+          "p50": 4.335100000389502,
+          "p95": 6.092900000294319
+        },
+        "acquisition_inclusive": {
+          "count": 5569,
+          "sum": 25673.639499938872,
+          "p50": 4.371500001070672,
+          "p95": 6.138760000612814
+        },
+        "thermal": {
+          "count": 928,
+          "sum": 3889.019499982169,
+          "p50": 3.983499998867046,
+          "p95": 5.610699999851931
+        },
+        "hash_and_freeze": {
+          "count": 11492,
+          "sum": 28831.52829984283,
+          "p50": 0.7497999995393911,
+          "p95": 5.218125000556028
+        },
+        "sensor_health": {
+          "count": 5568,
+          "sum": 34453.30780009317,
+          "p50": 5.947650000962312,
+          "p95": 7.639579999795387
+        },
+        "perception_inclusive": {
+          "count": 5569,
+          "sum": 76393.90199994887,
+          "p50": 7.376099998509744,
+          "p95": 42.220940000697716
+        },
+        "recovery_inclusive": {
+          "count": 5569,
+          "sum": 76869.08649992074,
+          "p50": 7.470900000043912,
+          "p95": 42.303880000690675
+        },
+        "fusion_inclusive": {
+          "count": 5569,
+          "sum": 84633.70060000125,
+          "p50": 8.99570000001404,
+          "p95": 43.9243399992847
+        },
+        "reconstruction_inclusive": {
+          "count": 5569,
+          "sum": 85247.18479996409,
+          "p50": 9.111999999731779,
+          "p95": 44.05221999986678
+        },
+        "person": {
+          "count": 927,
+          "sum": 13391.724399998566,
+          "p50": 13.276499999847147,
+          "p95": 21.048100000007253
+        },
+        "fire": {
+          "count": 371,
+          "sum": 8446.627000013905,
+          "p50": 21.55990000028396,
+          "p95": 26.96414999991248
+        },
+        "tracking": {
+          "count": 5564,
+          "sum": 149.94319996912964,
+          "p50": 0.02190000122936908,
+          "p95": 0.0628000013421115
+        },
+        "source_advance": {
+          "count": 5565,
+          "sum": 153138.10489995184,
+          "p50": 21.763999999166117,
+          "p95": 57.52233999992314
+        },
+        "snapshot": {
+          "count": 2586,
+          "sum": 86.31720000448695,
+          "p50": 0.030500001230393536,
+          "p95": 0.04977500066161156
+        },
+        "browser_projection": {
+          "count": 5172,
+          "sum": 84.77159997892159,
+          "p50": 0.021400000150606502,
+          "p95": 0.039000000469968654
+        },
+        "http_json_and_write": {
+          "count": 2586,
+          "sum": 913.0300999477186,
+          "p50": 0.20959999983460875,
+          "p95": 0.4934250000587781
+        },
+        "response_bytes": {
+          "count": 2586,
+          "sum": 2768905,
+          "p50": 1052.0,
+          "p95": 1320.0
+        },
+        "poll_rtt": {
+          "count": 2400,
+          "sum": 202404.03059996423,
+          "p50": 79.21950000036304,
+          "p95": 130.7155399998918
+        },
+        "rescue_snapshot": {
+          "count": 186,
+          "sum": 2423.3323999960703,
+          "p50": 15.253600000505685,
+          "p95": 21.41722500027754
+        },
+        "runtime_json": {
+          "count": 186,
+          "sum": 3391.9740000037564,
+          "p50": 16.28419999997277,
+          "p95": 25.65857500076163
+        },
+        "assessment_rtt": {
+          "count": 186,
+          "sum": 7502.102399996147,
+          "p50": 40.12425000018993,
+          "p95": 70.05272500100546
+        },
+        "yamnet": {
+          "count": 370,
+          "sum": 617.6641999754793,
+          "p50": 1.56059999972058,
+          "p95": 2.2161349998896194
+        },
+        "ast": {
+          "count": 181,
+          "sum": 12823.578699997597,
+          "p50": 68.9289000001736,
+          "p95": 79.75299999998242
+        }
+      }
+    },
+    "step42-step41-paced": {
+      "ticks": 5564,
+      "duration_s": 185.602233333,
+      "wall_s": 295.5338608000002,
+      "throughput_x": 0.6280235802103387,
+      "paced": true,
+      "opencv_threads": 4,
+      "native_bytes": [
+        838917251,
+        216181800
+      ],
+      "placement": {
+        "CUDAExecutionProvider": 239
+      },
+      "peak_ram": {
+        "working_set_bytes": 2433290240,
+        "process_lifetime_peak_bytes": 2693627904
+      },
+      "device_peak_vram_bytes": 3544035328,
+      "sampled_gpu_utilization_median": 7.0,
+      "sampled_process_cpu_median": 155.7,
+      "sampled_process_threads_median": 113.0,
+      "stages": {
+        "video_decode": {
+          "count": 11129,
+          "sum": 35418.98489996129,
+          "p50": 2.958299999590963,
+          "p95": 7.834679999359657
+        },
+        "sync_and_video": {
+          "count": 5569,
+          "sum": 35636.6235000296,
+          "p50": 5.714500000976841,
+          "p95": 11.326620000181716
+        },
+        "acquisition_inclusive": {
+          "count": 5569,
+          "sum": 36016.58270006919,
+          "p50": 5.7952999995904975,
+          "p95": 11.364340000363871
+        },
+        "thermal": {
+          "count": 928,
+          "sum": 5313.0180000007385,
+          "p50": 5.151500001375098,
+          "p95": 9.39926999990348
+        },
+        "hash_and_freeze": {
+          "count": 11492,
+          "sum": 35174.50190005911,
+          "p50": 1.1739500014300575,
+          "p95": 7.205805000103282
+        },
+        "sensor_health": {
+          "count": 5568,
+          "sum": 44113.69949998152,
+          "p50": 7.290150000699214,
+          "p95": 11.71084499956123
+        },
+        "perception_inclusive": {
+          "count": 5569,
+          "sum": 98931.21530001372,
+          "p50": 10.348499999963678,
+          "p95": 54.28620000056968
+        },
+        "recovery_inclusive": {
+          "count": 5569,
+          "sum": 99618.43529998805,
+          "p50": 10.498499999812339,
+          "p95": 54.40209999978823
+        },
+        "fusion_inclusive": {
+          "count": 5569,
+          "sum": 110155.43100004288,
+          "p50": 12.575100001413375,
+          "p95": 56.70085999954605
+        },
+        "reconstruction_inclusive": {
+          "count": 5569,
+          "sum": 111066.29780000185,
+          "p50": 12.729499998386018,
+          "p95": 56.85646000056293
+        },
+        "person": {
+          "count": 927,
+          "sum": 18768.451799993272,
+          "p50": 17.238299999007722,
+          "p95": 34.58819999923435
+        },
+        "fire": {
+          "count": 371,
+          "sum": 10953.825699985828,
+          "p50": 24.69829999972717,
+          "p95": 40.80405000058818
+        },
+        "tracking": {
+          "count": 5564,
+          "sum": 240.47849996532022,
+          "p50": 0.03099999958067201,
+          "p95": 0.10570000058578444
+        },
+        "source_advance": {
+          "count": 5565,
+          "sum": 204014.80890001066,
+          "p50": 28.509599998869817,
+          "p95": 80.11360000127752
+        },
+        "snapshot": {
+          "count": 3393,
+          "sum": 180.28129993581388,
+          "p50": 0.04459999945538584,
+          "p95": 0.10460000048624352
+        },
+        "browser_projection": {
+          "count": 6786,
+          "sum": 164.89699995690899,
+          "p50": 0.02274999951623613,
+          "p95": 0.07289999985005124
+        },
+        "http_json_and_write": {
+          "count": 3393,
+          "sum": 2315.4470999670593,
+          "p50": 0.36129999898548704,
+          "p95": 1.0719000001699897
+        },
+        "response_bytes": {
+          "count": 3393,
+          "sum": 3647867,
+          "p50": 1060.0,
+          "p95": 1323.0
+        },
+        "poll_rtt": {
+          "count": 3207,
+          "sum": 279723.0757000087,
+          "p50": 81.92109999981767,
+          "p95": 147.07573999985465
+        },
+        "evidence_lag": {
+          "count": 3152,
+          "sum": 138889141.2938545,
+          "p50": 39691.507749999866,
+          "p95": 101936.85498015031
+        },
+        "rescue_snapshot": {
+          "count": 186,
+          "sum": 4305.106799998612,
+          "p50": 19.795950000116136,
+          "p95": 52.48942500020348
+        },
+        "runtime_json": {
+          "count": 186,
+          "sum": 4959.628700009489,
+          "p50": 21.023799999966286,
+          "p95": 63.014325000494864
+        },
+        "assessment_rtt": {
+          "count": 186,
+          "sum": 11608.785599999464,
+          "p50": 53.39945000014268,
+          "p95": 147.4438000000191
+        },
+        "poll_wait": {
+          "count": 352,
+          "sum": 4164.887800010547,
+          "p50": 11.442649999480636,
+          "p95": 12.563079999199545
+        },
+        "yamnet": {
+          "count": 370,
+          "sum": 993.8116999874183,
+          "p50": 2.2780500003136694,
+          "p95": 5.150594999577152
+        },
+        "ast": {
+          "count": 181,
+          "sum": 14566.81080000817,
+          "p50": 74.12730000032752,
+          "p95": 120.77039999894623
+        }
+      }
+    },
+    "step42-current-unpaced": {
+      "ticks": 5564,
+      "duration_s": 185.602233333,
+      "wall_s": 193.71318940000128,
+      "throughput_x": 0.9581290458738312,
+      "paced": false,
+      "opencv_threads": 4,
+      "native_bytes": [
+        838917251,
+        216181800
+      ],
+      "placement": {
+        "CUDAExecutionProvider": 239
+      },
+      "peak_ram": {
+        "working_set_bytes": 2443161600,
+        "process_lifetime_peak_bytes": 2695319552
+      },
+      "device_peak_vram_bytes": 2783850496,
+      "sampled_gpu_utilization_median": 7,
+      "sampled_process_cpu_median": 300.4,
+      "sampled_process_threads_median": 113,
+      "stages": {
+        "video_decode": {
+          "count": 11129,
+          "sum": 24540.493299900845,
+          "p50": 2.7520000003278255,
+          "p95": 4.63806000079785
+        },
+        "sync_and_video": {
+          "count": 5569,
+          "sum": 24653.159600018625,
+          "p50": 4.147699999521137,
+          "p95": 5.8800399991014265
+        },
+        "acquisition_inclusive": {
+          "count": 5569,
+          "sum": 24876.288999923418,
+          "p50": 4.1853999991872115,
+          "p95": 5.939539999963013
+        },
+        "thermal": {
+          "count": 928,
+          "sum": 3943.348499971762,
+          "p50": 3.9039499997670646,
+          "p95": 5.9297199993125105
+        },
+        "hash_and_freeze": {
+          "count": 11492,
+          "sum": 19623.050500007594,
+          "p50": 0.6545500000356697,
+          "p95": 3.378435000104218
+        },
+        "sensor_health": {
+          "count": 5568,
+          "sum": 25189.861899938478,
+          "p50": 4.320250001001114,
+          "p95": 5.677044999993082
+        },
+        "perception_inclusive": {
+          "count": 5569,
+          "sum": 67733.20009997951,
+          "p50": 5.598400000963011,
+          "p95": 42.513479999979545
+        },
+        "recovery_inclusive": {
+          "count": 5569,
+          "sum": 68221.2865000638,
+          "p50": 5.700599998817779,
+          "p95": 42.60536000037968
+        },
+        "fusion_inclusive": {
+          "count": 5569,
+          "sum": 76297.87010004657,
+          "p50": 7.416800001010415,
+          "p95": 44.28711999935331
+        },
+        "reconstruction_inclusive": {
+          "count": 5569,
+          "sum": 76933.83549999999,
+          "p50": 7.5617000002239365,
+          "p95": 44.42027999939452
+        },
+        "person": {
+          "count": 927,
+          "sum": 13796.106200015856,
+          "p50": 13.420200000837212,
+          "p95": 22.725980000541313
+        },
+        "fire": {
+          "count": 371,
+          "sum": 8336.846100017283,
+          "p50": 21.682900000087102,
+          "p95": 26.18605000043317
+        },
+        "tracking": {
+          "count": 5564,
+          "sum": 156.5856999659445,
+          "p50": 0.022599999283556826,
+          "p95": 0.06739999998899293
+        },
+        "source_advance": {
+          "count": 5565,
+          "sum": 143131.41479997983,
+          "p50": 19.790500000453903,
+          "p95": 58.61399999994321
+        },
+        "snapshot": {
+          "count": 2360,
+          "sum": 79.30519996261864,
+          "p50": 0.029299999368959107,
+          "p95": 0.052914999014319536
+        },
+        "browser_projection": {
+          "count": 4720,
+          "sum": 81.68790009403892,
+          "p50": 0.02165000023524044,
+          "p95": 0.04660000013245735
+        },
+        "http_json_and_write": {
+          "count": 2360,
+          "sum": 768.7519999781216,
+          "p50": 0.2162000000680564,
+          "p95": 0.49793000052886766
+        },
+        "response_bytes": {
+          "count": 2360,
+          "sum": 2530297,
+          "p50": 1052.0,
+          "p95": 1320.0
+        },
+        "poll_rtt": {
+          "count": 2174,
+          "sum": 185496.43849999143,
+          "p50": 81.00575000025856,
+          "p95": 129.95456000044211
+        },
+        "rescue_snapshot": {
+          "count": 186,
+          "sum": 2933.3893999919383,
+          "p50": 18.089850000251317,
+          "p95": 26.7839000002823
+        },
+        "runtime_json": {
+          "count": 186,
+          "sum": 3484.6238999853085,
+          "p50": 17.633200000091165,
+          "p95": 29.127125000741216
+        },
+        "assessment_rtt": {
+          "count": 186,
+          "sum": 8205.33339999929,
+          "p50": 44.3471500002488,
+          "p95": 74.20297500084416
+        },
+        "yamnet": {
+          "count": 370,
+          "sum": 738.1815000007919,
+          "p50": 1.5957000005073496,
+          "p95": 3.7726650000877275
+        },
+        "ast": {
+          "count": 181,
+          "sum": 12855.999299985342,
+          "p50": 69.87599999956728,
+          "p95": 79.7115000004851
+        }
+      }
+    },
+    "step42-current-paced": {
+      "ticks": 5564,
+      "duration_s": 185.602233333,
+      "wall_s": 237.35360580000088,
+      "throughput_x": 0.781965088364372,
+      "paced": true,
+      "opencv_threads": 4,
+      "native_bytes": [
+        838917251,
+        216181800
+      ],
+      "placement": {
+        "CUDAExecutionProvider": 239
+      },
+      "peak_ram": {
+        "working_set_bytes": 2442723328,
+        "process_lifetime_peak_bytes": 2689302528
+      },
+      "device_peak_vram_bytes": 2795122688,
+      "sampled_gpu_utilization_median": 6.0,
+      "sampled_process_cpu_median": 163.65,
+      "sampled_process_threads_median": 112.0,
+      "stages": {
+        "video_decode": {
+          "count": 11129,
+          "sum": 22660.35889997511,
+          "p50": 2.7110999999422347,
+          "p95": 4.004560000976198
+        },
+        "sync_and_video": {
+          "count": 5569,
+          "sum": 22789.770199957275,
+          "p50": 3.787400000874186,
+          "p95": 5.2025599998160015
+        },
+        "acquisition_inclusive": {
+          "count": 5569,
+          "sum": 23012.227099989104,
+          "p50": 3.8270000004558824,
+          "p95": 5.262320000110773
+        },
+        "thermal": {
+          "count": 928,
+          "sum": 3750.9901999928843,
+          "p50": 3.645699999651697,
+          "p95": 5.706764999376901
+        },
+        "hash_and_freeze": {
+          "count": 11492,
+          "sum": 19849.32369998387,
+          "p50": 0.6509499999083346,
+          "p95": 3.522100000645878
+        },
+        "sensor_health": {
+          "count": 5568,
+          "sum": 25564.065200025652,
+          "p50": 4.321900000832102,
+          "p95": 5.876264999460545
+        },
+        "perception_inclusive": {
+          "count": 5569,
+          "sum": 68178.65310005072,
+          "p50": 5.866699999387492,
+          "p95": 42.453299999760915
+        },
+        "recovery_inclusive": {
+          "count": 5569,
+          "sum": 68668.7173000173,
+          "p50": 5.975699999908102,
+          "p95": 42.52953999894088
+        },
+        "fusion_inclusive": {
+          "count": 5569,
+          "sum": 76778.49080000487,
+          "p50": 7.630099999005324,
+          "p95": 44.035979999898665
+        },
+        "reconstruction_inclusive": {
+          "count": 5569,
+          "sum": 77405.37960000984,
+          "p50": 7.760899999993853,
+          "p95": 44.28709999956464
+        },
+        "person": {
+          "count": 927,
+          "sum": 13881.37860000279,
+          "p50": 13.752700000623008,
+          "p95": 22.814759999346276
+        },
+        "fire": {
+          "count": 371,
+          "sum": 8507.791200023348,
+          "p50": 21.150300000954303,
+          "p95": 27.055850000579085
+        },
+        "tracking": {
+          "count": 5564,
+          "sum": 159.66020004088932,
+          "p50": 0.02260000110254623,
+          "p95": 0.06848499970146799
+        },
+        "source_advance": {
+          "count": 5565,
+          "sum": 142417.5414999335,
+          "p50": 19.710099999429076,
+          "p95": 59.599359999992934
+        },
+        "snapshot": {
+          "count": 3622,
+          "sum": 122.11990006289852,
+          "p50": 0.029000000722589903,
+          "p95": 0.05609499976344521
+        },
+        "browser_projection": {
+          "count": 7244,
+          "sum": 125.2814000708895,
+          "p50": 0.022349999198922887,
+          "p95": 0.0473000000056345
+        },
+        "http_json_and_write": {
+          "count": 3622,
+          "sum": 1111.6519000206608,
+          "p50": 0.2473500007909024,
+          "p95": 0.48987999962264434
+        },
+        "response_bytes": {
+          "count": 3622,
+          "sum": 4049781,
+          "p50": 1115.0,
+          "p95": 1339.9499999999998
+        },
+        "poll_rtt": {
+          "count": 3436,
+          "sum": 204185.71290002757,
+          "p50": 58.68075000034878,
+          "p95": 110.99697499912509
+        },
+        "evidence_lag": {
+          "count": 3158,
+          "sum": 75424285.17819108,
+          "p50": 23156.79408299984,
+          "p95": 48118.28887805055
+        },
+        "rescue_snapshot": {
+          "count": 186,
+          "sum": 2896.732199986218,
+          "p50": 17.994249999901513,
+          "p95": 26.932250000299973
+        },
+        "runtime_json": {
+          "count": 186,
+          "sum": 2875.8589000008214,
+          "p50": 17.769150000276568,
+          "p95": 25.74414999980945
+        },
+        "assessment_rtt": {
+          "count": 186,
+          "sum": 7513.402100012172,
+          "p50": 43.054750000010245,
+          "p95": 68.78164999989167
+        },
+        "poll_wait": {
+          "count": 2155,
+          "sum": 25625.942999966355,
+          "p50": 11.485899998660898,
+          "p95": 12.558079999325855
+        },
+        "yamnet": {
+          "count": 370,
+          "sum": 751.6443999920739,
+          "p50": 1.5764500003569992,
+          "p95": 4.209720000471862
+        },
+        "ast": {
+          "count": 181,
+          "sum": 12755.161600018255,
+          "p50": 68.82129999939934,
+          "p95": 80.8722999991005
+        }
+      }
+    }
+  },
+  "recorded_parity": {
+    "step42-step41-unpaced": {
+      "firewatch_frame_records_equal": true,
+      "successful_component_counts_equal": true
+    },
+    "step42-step41-paced": {
+      "firewatch_frame_records_equal": true,
+      "successful_component_counts_equal": true
+    },
+    "step42-current-unpaced": {
+      "firewatch_frame_records_equal": true,
+      "successful_component_counts_equal": true
+    },
+    "step42-current-paced": {
+      "firewatch_frame_records_equal": true,
+      "successful_component_counts_equal": true
+    }
+  },
+  "targets": {
+    "unpaced_x": 1.2,
+    "paced_x": 0.99
+  },
+  "reference_step39": {
+    "full_unpaced_x": 0.84065,
+    "full_paced_x": 0.75497,
+    "paced_evidence_lag_p95_ms": 57130
+  },
+  "default_simulation": {
+    "matching_decisions": 501,
+    "numeric_comparison": {
+      "relative_tolerance": 1e-09,
+      "absolute_tolerance": 1e-09,
+      "float_differences": 5696,
+      "maximum_absolute_difference": 1.1379786002407855e-14
+    },
+    "step41": {
+      "ticks": 501,
+      "evidence_digest": "1795bac89a0aea1b99d4ea9d806b7e72c5a6f28451fb7067dc082d433439d4b7",
+      "poll_ms": {
+        "samples": 501,
+        "median": 65.233,
+        "p95": 90.602,
+        "maximum": 111.896
+      },
+      "poll_bytes": {
+        "samples": 501,
+        "median": 15979,
+        "p95": 17160.0,
+        "maximum": 18778
+      },
+      "assessment_bytes": {
+        "samples": 51,
+        "median": 67974,
+        "p95": 75725.0,
+        "maximum": 76488
+      },
+      "wall_seconds": 37.87
+    },
+    "step42": {
+      "ticks": 501,
+      "evidence_digest": "9a6d78e6f1d157f843c6830d41ee98c2b00a255eb5f38f87cf0a42532afe0f63",
+      "poll_ms": {
+        "samples": 501,
+        "median": 60.673,
+        "p95": 91.035,
+        "maximum": 121.041
+      },
+      "poll_bytes": {
+        "samples": 501,
+        "median": 16009,
+        "p95": 17188.0,
+        "maximum": 18807
+      },
+      "assessment_bytes": {
+        "samples": 51,
+        "median": 68010,
+        "p95": 75763.0,
+        "maximum": 76527
+      },
+      "wall_seconds": 35.254
+    }
+  }
+}

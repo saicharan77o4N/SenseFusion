@@ -1,10 +1,11 @@
 import { memo, useState } from 'react';
 import type { ReactNode } from 'react';
-import { duration } from './api.ts';
+import { api, duration } from './api.ts';
 import type { Assessment, Visualization } from './api.ts';
 import { metricNames } from './SensorPanels';
-import { allIncidents, historical, incidentLabels, presentIncidents } from './incidents';
+import { allIncidents, consolidateIncidents, historical, incidentLabels, presentIncidents } from './incidents';
 import type { IncidentFilters, IncidentView } from './incidents';
+import { usePresentation } from './presentation.ts';
 
 const kinds = ['observed', 'inferred', 'unknown'] as const;
 const human = (value: string) => value.replaceAll('_', ' ');
@@ -108,15 +109,40 @@ function IncidentCard({ row, asOf, current }: { row: IncidentView; asOf: string;
 export const IncidentPanel = memo(function IncidentPanel({ report, current, synthetic }: {
   report: Assessment | null; current: boolean; synthetic: boolean;
 }) {
-  const [filters, setFilters] = useState<IncidentFilters>(allIncidents);
-  const [grouped, setGrouped] = useState(true);
+  const [filters, setFilters] = usePresentation<IncidentFilters>('incident-filters', allIncidents);
+  const [grouped, setGrouped] = usePresentation('incident-groups', true);
+  const [additional, setAdditional] = useState<{ key: string; rows: IncidentView[]; offset: number; loading: boolean; error: string | null } | null>(null);
   if (!report?.incidents) return <p className="intel-muted">No verified incident assessment for this mission.</p>;
-  const { rows, total } = report.incidents;
+  const key = JSON.stringify([report.mission.clock_id, report.timestamp_ns, report.assessment_revision]);
+  const page = additional?.key === key ? additional : { key, rows: [], offset: 24, loading: false, error: null };
+  const { total } = report.incidents;
+  const rows = [...report.incidents.rows, ...page.rows];
+  const load = async () => {
+    setAdditional({ ...page, loading: true, error: null });
+    try {
+      const packet = await api.incidentPage(report, page.offset);
+      setAdditional(value => value?.key === key ? { ...page, rows: [...page.rows, ...packet.rows],
+        offset: page.offset + 24 } : value);
+    } catch (error) {
+      setAdditional(value => value?.key === key ? { ...page, error: error instanceof Error ? error.message : 'Incident details unavailable.' }
+        : value);
+    }
+  };
   const { groups, count } = presentIncidents(rows, filters, current, grouped);
+  const { categories, uncertain } = consolidateIncidents(groups, current);
   const options = {
     kind: Object.keys(incidentLabels), severity: ['unknown', 'low', 'medium', 'warning', 'high', 'critical'],
     state: ['active', 'stale', 'resolved', 'unknown'], information: [...kinds, 'historical'],
   };
+  const entries = (items: typeof groups) => items.map(({ key, members }) => members.length === 1
+    ? <IncidentCard key={key} row={members[0]} asOf={report.timestamp_ns} current={current} />
+    : <article className="sensor-card incident-group" key={key}>
+      <h3>{incidentLabels[members[0].kind] ?? human(members[0].kind)} reports</h3>
+      <div className="intel-muted">Unlocalized · {members.length} report entries · Highest priority {score(members[0].priority)}</div>
+      <EvidenceDetails title="Inspect individual entries">{() => <>
+        {members.map(row => <IncidentCard key={row.id} row={row} asOf={report.timestamp_ns} current={current} />)}
+      </>}</EvidenceDetails>
+    </article>);
   return <div className="intel-body">
     <div className="intel-badges">
       <span className={`tag ${current ? 'observed' : 'inferred'}`}>{current ? 'Current assessment' : 'Earlier assessment'}</span>
@@ -136,17 +162,21 @@ export const IncidentPanel = memo(function IncidentPanel({ report, current, synt
     </div>
     <p className="intel-muted">{count} of {rows.length} displayed report entries match.
       {total > rows.length && ' This view filters the highest-ranked ' + rows.length + ' of ' + total + ' assessment entries.'}</p>
+    {page.offset < total && <button className="detail-link" disabled={page.loading}
+      onClick={() => void load()}>{page.loading ? 'Loading report entries…' : 'Load more report entries'}</button>}
+    {page.error && <p role="alert" className="error">{page.error}</p>}
     {count === 0 && <p className="intel-muted">{rows.length ? 'No incidents match the filters.' : 'No incidents in this assessment.'}</p>}
-    <div className="fusion-grid">
-      {groups.map(({ key, members }) => members.length === 1
-        ? <IncidentCard key={key} row={members[0]} asOf={report.timestamp_ns} current={current} />
-        : <article className="sensor-card incident-group" key={key}>
-          <h3>{incidentLabels[members[0].kind] ?? human(members[0].kind)} reports</h3>
-          <div className="intel-muted">Unlocalized · {members.length} report entries · Highest priority {score(members[0].priority)}</div>
-          <EvidenceDetails title="Inspect individual entries">{() => <>
-            {members.map(row => <IncidentCard key={row.id} row={row} asOf={report.timestamp_ns} current={current} />)}
-          </>}</EvidenceDetails>
-        </article>)}
-    </div>
+    {categories.map(category => <section className="incident-category" key={category.title}>
+      <header><h3>{category.title}</h3><span>{category.reports} report entries · {category.tracks} track records</span></header>
+      <p className="intel-muted">{category.current} current supported · {category.earlier} historical · {category.inferred} inferred ·
+        {' '}{category.localized} localized · {category.reports - category.localized} unlocalized</p>
+      <EvidenceDetails title="Inspect category evidence">{() => <div className="fusion-grid">{entries(category.groups)}</div>}</EvidenceDetails>
+    </section>)}
+    {categories.length > 0 && <small className="intel-muted">Report entries and track records describe available evidence. Physical entity counts are unverified.</small>}
+    {uncertain.length > 0 && <section className="incident-category uncertainty-area">
+      <header><h3>Unknown information</h3><span>{uncertain.length} report entries</span></header>
+      <p className="intel-muted">Evidence was insufficient for these conditions.</p>
+      <EvidenceDetails title="Inspect unknown evidence">{() => <div className="fusion-grid">{entries(uncertain)}</div>}</EvidenceDetails>
+    </section>}
   </div>;
 });

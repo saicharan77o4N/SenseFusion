@@ -11,3 +11,6 @@
 
 - Step 41 fault controls are scoped to one mission clock and one operator revision. Keep requested policy, published policy, scheduled failure and sensor recovery distinct. Apply overrides before perception or navigation, preserve already acquired decisions and keep incident grouping in the dashboard.
 - Run `.conda-env\python.exe -B scripts\evaluate_interactive_failures_41.py` for the loopback fault scenarios and no-override comparison against `cbdca69`. The four deferred Step 40 manual navigation checks remain Step 44 work.
+- Step 42 uses one playback session for all dashboard routes and fullscreen panels. Keep startup ticket and catalog reads independent of the mission mutation queue. Keep map retention display-only and retain exact camera and incident assessment identities.
+- Use `docs/DASHBOARD_42.md` for the paired Step 41 performance reproduction and `docs/DASHBOARD_USER_GUIDE.md` for dashboard operation. Compare the complete recorded workload before changing inference cadence or batch boundaries.
+- Step 42 is complete within prototype scope; keep map/incident keys stable across tick updates and preserve the maximized fullscreen fallback. Continue at Step 43 with all four deferred Step 40 manual navigation checks reserved for Step 44.

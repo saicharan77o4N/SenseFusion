@@ -107,7 +107,7 @@ Open `http://127.0.0.1:8765/` for React or `http://127.0.0.1:8765/classic` for t
 .conda-env\python.exe -B scripts\run_firewatch_candidate.py --overlay outputs\firewatch-ort132\candidate_local dashboard --port 8766 --optimized-playback --opencv-threads 4
 ```
 
-Select **Recorded fire perception** and **Synchronized evidence · detections** to view frame-bound boxes. **Native raw preview** uses independent video playback. Select the industrial demo to inspect the eight simulated modalities. Pause and expand **Inspect published evidence** to request the full current decision. [Verification and feature limits](VISUAL_INTELLIGENCE_39BCD.md)
+In **Mission Overview**, select **Recorded fire perception** and choose **Analyzed frames** to view frame-bound boxes. **Native raw preview** uses independent video playback. Select the industrial demo to inspect the eight simulated modalities in **Sensor Intelligence**. Pause and open **Diagnostics → Inspect published decision JSON** for the full current decision. [Current dashboard usage and fullscreen controls](DASHBOARD_USER_GUIDE.md)
 
 ## Spatial dashboard
 
@@ -125,7 +125,7 @@ The short HTTP performance smoke uses the existing development `psutil` package.
 
 ## Interactive sensor fault injection
 
-Launch the React dashboard with the build and launch commands above. Choose a mission, select **Start**, then open **Sensor fault injection**. Use **Inject failure** or **Restore** for an individual modality. **Inject all supported failures** opens an inline confirmation. **Clear all operator overrides** preserves configured scheduled failures. When paused, **Single step** publishes the next decision. **Operator action history** shows the accepted and applied mission-relative times. The **Rescue incidents** panel filters the existing report and expands individual entries within groups.
+Launch the React dashboard with the build and launch commands above. Choose a mission, select **Play**, then open **Sensor Intelligence**. Use **Inject failure** or **Restore** for an individual modality. **Inject all supported failures** opens an inline confirmation. **Clear all operator overrides** preserves configured scheduled failures. When paused, **Single step** publishes the next decision. **Diagnostics → Operator actions** shows accepted and applied mission-relative times. **Rescue Intelligence** filters the existing report and expands individual entries within groups.
 
 ```cmd
 .conda-env\python.exe -B scripts\evaluate_interactive_failures_41.py
@@ -134,3 +134,15 @@ Launch the React dashboard with the build and launch commands above. Choose a mi
 ```
 
 The Step 41 evaluator uses the existing local recordings, FireWatch CPU by default and the configured dense simulator profile. It exports the Step 40 revision locally for comparison and writes `docs\INTERACTIVE_FAILURE_41_RESULTS.json`. [Step 41 contracts, supported sources and browser checklist](INTERACTIVE_FAILURE_CONTROLS_41.md)
+
+## Step 42 regression and performance checks
+
+Build the production frontend first. The performance script requires the existing local recordings, pinned CUDA overlay, `psutil` and `pynvml`. It can reuse existing full profiles. Use the Step 42 notes to collect a fresh set and interpret per-model timelines, compact polling, startup and memory measurements.
+
+```cmd
+.conda-env\python.exe -B scripts\evaluate_dashboard_42.py --overlay outputs\firewatch-ort132\candidate_local --recorded --slow-startup --simulation --output outputs\step42-review.json
+.conda-env\python.exe -B scripts\evaluate_interactive_failures_41.py --output outputs\step42-interactive-failures.json
+.conda-env\python.exe -B scripts\evaluate_spatial_dashboard_40.py --paused-assessment
+```
+
+The original and extended recorded navigation visualization, complete navigation outage, and recovery and continuity segment transitions remain pending manual checks for Step 44. [Step 42 measurements and reproduction](DASHBOARD_42.md)

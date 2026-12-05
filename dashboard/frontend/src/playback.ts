@@ -1,10 +1,15 @@
-import { active, api, currentAssessment, pollDelay, RejectedCommand } from './api.ts';
+import { active, api, currentAssessment, initializationApi, pollDelay, RejectedCommand } from './api.ts';
 import type { Command, Mission, Playback, SensorAction, SensorCommand, Snapshot } from './api.ts';
-import { appendPose, mayKeepScan, sameFrame } from './spatial.ts';
-import type { SpatialHistory } from './spatial.ts';
+import { appendPose, collectScans, mayKeepScan, sameFrame } from './spatial.ts';
+import type { ScanHistory, SpatialHistory } from './spatial.ts';
+import { addPoint } from './chartHistory.ts';
+import type { History } from './chartHistory.ts';
+import { beginStartup, observeStartup } from './startup.ts';
+import type { Initialization } from './startup.ts';
 
 type Job = Command | { action: 'connect' } | { action: 'refresh_cameras' } | { action: 'inspect' };
-type View = Snapshot & {
+type PlaybackTransport = Pick<typeof api, 'catalog' | 'status' | 'command' | 'inspect' | 'sensorHistory'>;
+export type View = Snapshot & {
   missions: Mission[];
   connection: 'connecting' | 'online' | 'offline';
   pending: Job['action'] | null;
@@ -16,6 +21,10 @@ type View = Snapshot & {
   inspection: Awaited<ReturnType<typeof api.inspect>>;
   mapReport: Snapshot['assessment'];
   mapHistory: SpatialHistory | null;
+  scanHistory: ScanHistory | null;
+  chartHistory: History | null;
+  startup: Initialization;
+  pollTimings: number[];
   assessmentFeedback: { state: 'pending' | 'error' | 'success'; message: string } | null;
   sensorFeedback: { state: 'pending' | 'error' | 'success'; message: string } | null;
 };
@@ -48,17 +57,21 @@ export class PlaybackSession {
   private view: View = { selected: null, playback: null, assessment: null, assessmentError: null,
     cameras: null, visualization: null, missions: [],
     connection: 'connecting', pending: null, queued: false, suspended: false, evidenceVideo: false, message: null,
-    incidentReport: null, inspection: null, mapReport: null, mapHistory: null, assessmentFeedback: null, sensorFeedback: null };
+    incidentReport: null, inspection: null, mapReport: null, mapHistory: null, scanHistory: null,
+    chartHistory: null, startup: null, pollTimings: [], assessmentFeedback: null, sensorFeedback: null };
   private readonly listeners = new Set<() => void>();
   private timer: number | undefined;
   private next: Job | null = null;
   private attemptedAssessment: string | null = null;
-  private readonly transport: typeof api;
+  private readonly transport: PlaybackTransport;
   private readonly timers: typeof browserTimers;
+  private mediaVisible = true;
+  private readonly startupTransport?: typeof initializationApi;
 
-  constructor(transport = api, timers = browserTimers) {
+  constructor(transport: PlaybackTransport = api, timers = browserTimers, startup = transport === api ? initializationApi : undefined) {
     this.transport = transport;
     this.timers = timers;
+    this.startupTransport = startup;
   }
 
   readonly snapshot = () => this.view;
@@ -98,17 +111,28 @@ export class PlaybackSession {
 
   setEvidenceVideo(enabled: boolean) {
     this.update({ evidenceVideo: enabled, cameras: null });
-    if (enabled && this.view.selected === 'fire' && active(this.view.playback)) {
+    if (enabled && this.mediaVisible && this.view.selected === 'fire' && active(this.view.playback)) {
       this.send({ action: 'refresh_cameras' });
     }
   }
+
+  setMediaVisible(visible: boolean) {
+    if (this.mediaVisible === visible) return;
+    this.mediaVisible = visible;
+    if (!visible && this.view.cameras) this.update({ cameras: null });
+    if (visible && this.view.evidenceVideo && this.view.selected === 'fire' && active(this.view.playback)) {
+      this.send({ action: 'refresh_cameras' });
+    }
+  }
+
+  private cameraRequests() { return this.mediaVisible && this.view.evidenceVideo; }
 
   private update(change: Partial<View>) {
     this.view = { ...this.view, ...change };
     this.listeners.forEach(listener => listener());
   }
 
-  private accept(snapshot: Snapshot, replaceAssessment: boolean) {
+  private accept(snapshot: Snapshot, replaceAssessment: boolean, pollTiming?: number) {
     const previous = this.view.playback?.runtime.mission;
     const next = snapshot.playback?.runtime.mission;
     const changed = previous?.clock_id !== next?.clock_id || previous?.mission_id !== next?.mission_id;
@@ -125,22 +149,34 @@ export class PlaybackSession {
     const newTick = this.view.visualization?.decision_timestamp_ns !== sample;
     const mapHistory = live && visual ? appendPose(this.view.mapHistory,
       JSON.stringify([visual.mission_id, visual.clock_id]), visual.decision_timestamp_ns, nav ?? null) : null;
+    const scanHistory = live && visual && nav ? collectScans(changed ? null : this.view.scanHistory, visual.clock_id,
+      visual.decision_timestamp_ns, nav, report?.spatial?.cloud ?? null) : null;
+    const elapsed = snapshot.playback?.runtime.elapsed_ns;
+    const previousChart = changed ? null : this.view.chartHistory;
+    const chartHistory = visual && elapsed != null ? addPoint(previousChart, visual, elapsed) : previousChart;
     const keepMap = !changed && live && oldMap && nav && sample && lastMap &&
       (!newTick || nav.continuity || oldMap.cloud?.local) &&
       ((oldMap.cloud && mayKeepScan(lastMap.timestamp_ns, sample, nav, oldMap.cloud.reference, oldMap.cloud.local)) ||
         (sameFrame(oldMap.reference, nav.reference) && BigInt(sample) - BigInt(lastMap.timestamp_ns) <= 1_200_000_000n));
     const scenarioOnly = !changed && live && lastMap && oldMap?.scenario ? { ...lastMap, spatial: {
       ...oldMap, reference: null, cloud: null, coverage: null, routes: [], trajectory: [], zones: [], alternative: null } } : null;
-    this.update({ ...snapshot, cameras: this.view.evidenceVideo ? snapshot.cameras : null,
+    this.update({ ...snapshot, cameras: this.cameraRequests() ? snapshot.cameras : null,
       assessment: report,
       sensorFeedback: changed ? null : this.view.sensorFeedback,
       assessmentFeedback: changed || !live || (newTick && this.view.assessmentFeedback?.state !== 'pending')
         ? null : this.view.assessmentFeedback,
       incidentReport: live ? (report?.incidents ? report : changed ? null : this.view.incidentReport) : null,
       mapReport: live ? report?.spatial ? report : keepMap ? lastMap : scenarioOnly : null,
-      mapHistory,
+      mapHistory, scanHistory, chartHistory,
+      pollTimings: changed ? [] : pollTiming === undefined ? this.view.pollTimings : [...this.view.pollTimings.slice(-119), pollTiming],
       inspection: live && !changed && inspection?.timestamp === snapshot.playback?.runtime.last_timestamp_ns
         ? inspection : null });
+  }
+
+  private async followStartup(initial: Initialization) {
+    const transport = this.startupTransport!;
+    return observeStartup(transport.status, initial, startup => this.update({ startup }),
+      () => new Promise<void>(resolve => this.timers.set(resolve, 350)));
   }
 
   private async run(job: Job) {
@@ -152,11 +188,23 @@ export class PlaybackSession {
     try {
       if (job.action === 'connect') {
         const missions = await this.transport.catalog();
-        const snapshot = await this.transport.status(this.view.evidenceVideo);
+        if (this.startupTransport) {
+          const ticket = await this.startupTransport.status();
+          if (ticket?.state === 'loading') await this.followStartup(ticket);
+        }
+        const snapshot = await this.transport.status(this.cameraRequests());
         this.accept(snapshot, true);
         this.update({ missions, connection: 'online', suspended: snapshot.playback?.runtime.state === 'running' });
+      } else if ((job.action === 'start' || job.action === 'restart') && this.startupTransport) {
+        this.update({ startup: null });
+        const clock = this.view.playback?.runtime.mission?.clock_id ?? null;
+        const started = await beginStartup(this.startupTransport, job, crypto.randomUUID(), clock);
+        if (!started) throw new Error('The server returned no initialization receipt.');
+        const result = await this.followStartup(started);
+        this.accept(await this.transport.status(this.cameraRequests()), true);
+        this.update({ suspended: result?.state !== 'ready', message: result?.error ?? null });
       } else if (job.action === 'refresh_cameras') {
-        this.accept(await this.transport.status(this.view.evidenceVideo), false);
+        this.accept(await this.transport.status(this.cameraRequests()), false);
       } else if (job.action === 'inspect') {
         const runtime = this.view.playback?.runtime;
         if (runtime?.state !== 'paused' || !runtime.hasCurrent) return;
@@ -170,10 +218,12 @@ export class PlaybackSession {
       } else {
         if (job.action === 'assess') this.attemptedAssessment = assessmentKey(this.view);
         const requestedKey = assessmentKey(this.view);
-        const snapshot = await this.transport.command(job, this.view.evidenceVideo);
+        const began = performance.now();
+        const snapshot = await this.transport.command(job, this.cameraRequests());
+        const pollTiming = job.action === 'poll' ? performance.now() - began : undefined;
         const matching = currentAssessment(snapshot.assessment, snapshot.playback);
         const report = manualAssessment && requestedKey !== assessmentKey(snapshot) ? null : matching;
-        this.accept(job.action === 'assess' ? { ...snapshot, assessment: report } : snapshot, false);
+        this.accept(job.action === 'assess' ? { ...snapshot, assessment: report } : snapshot, false, pollTiming);
         if (job.action === 'sensor_override') {
           const receipt = matchingSensorAction(job, snapshot.playback?.runtime.mission ?? null, snapshot.playback?.sensor_action);
           if (!receipt) throw new Error('The command response has no matching receipt.');
@@ -204,7 +254,11 @@ export class PlaybackSession {
           incidentReport: null, inspection: null, mapReport: null, mapHistory: null,
           suspended: true, message });
         try {
-          this.accept(await this.transport.status(this.view.evidenceVideo), true);
+          if (this.startupTransport) {
+            const status = await this.startupTransport.status();
+            if (status?.state === 'loading') await this.followStartup(status);
+          }
+          this.accept(await this.transport.status(this.cameraRequests()), true);
           this.update({ connection: 'online', message: `${message} Current status checked.` });
         } catch {
           this.update({ connection: 'offline', message: `${message} Reconnect to check mission state.` });
@@ -224,7 +278,7 @@ export class PlaybackSession {
     const rejected = error instanceof RejectedCommand;
     const message = rejected ? detail : `Command outcome uncertain. ${detail}`;
     try {
-      this.accept(await this.transport.status(this.view.evidenceVideo), false);
+      this.accept(await this.transport.status(this.cameraRequests()), false);
     } catch {
       this.update({ connection: 'offline', suspended: true, assessment: null, incidentReport: null,
         mapReport: null, mapHistory: null, cameras: null, visualization: null, inspection: null,
@@ -236,7 +290,7 @@ export class PlaybackSession {
         const history = await this.transport.sensorHistory();
         const receipt = matchingSensorAction(job, history.mission, history.actions.find(a => a.command_id === job.command_id));
         if (receipt && history.history_version > (this.view.playback?.sensor_controls?.history_version ?? 0)) {
-          this.accept(await this.transport.status(this.view.evidenceVideo), false);
+          this.accept(await this.transport.status(this.cameraRequests()), false);
         }
         const live = this.view.playback?.runtime.mission;
         if (receipt && live?.clock_id === history.mission?.clock_id) {

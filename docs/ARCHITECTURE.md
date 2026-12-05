@@ -215,3 +215,11 @@ The next unacquired decision consumes the latest requested policy. The simulator
 Sensor commands preserve published decisions and assessments. The controller records application when the affected decision is published and breaks a playback batch at a control transition. An already staged recorded decision retains its original evidence and may publish first. Restart creates a new source, policy, clock and receipt history. [Step 41 contracts and evaluation](INTERACTIVE_FAILURE_CONTROLS_41.md)
 
 Incident filters and groups operate on the bounded priority projection. Groups keep the original incident and event IDs and priority ordering. Locations and spatial route eligibility remain governed by the existing assessment.
+
+### Mission dashboard workspaces
+
+React shares one playback session across six views and fullscreen visualizations. The root owns evidence polling, exact assessment selection and bounded trend and scan history. The active view mounts media and expensive visualizations. Panel preferences survive route changes. Browser fullscreen and its maximized fallback share the same mounted visualization and controls.
+
+React opts into initialization tickets for start and restart. The mission owner still performs source opening, cleanup and command execution. A bounded independent read exposes the latest actual phase, elapsed time and error while mutations wait or return a conflict. When startup completes, the client reconciles authoritative status before polling. The classic console retains synchronous starts.
+
+Optimized fire replay can carry the runtime’s validated serialized decision to publication. Full evidence consumers decode a copy when needed. Compact polling and detector cadence retain their existing contracts. The operator AI view uses published fusion contributions, reconstruction and recovery gates. Rescue category summaries preserve raw priority rows and expose overflow through an exact clock, timestamp and revision read. Bounded accumulated geometry follows the published continuity identity and only affects the map canvas. [Step 42 architecture and measurements](DASHBOARD_42.md)

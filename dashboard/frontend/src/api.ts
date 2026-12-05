@@ -92,6 +92,7 @@ function parseRuntime(value: unknown) {
   return {
     state, mission: identity, last_timestamp_ns: timestamp, hasCurrent,
     elapsed_ns: nullableNanos(r.elapsed_ns, 'elapsed_ns'),
+    duration_ns: nullableNanos(r.duration_ns ?? null, 'duration_ns'),
     time_basis: choice(r.time_basis, ['recorded_epoch_ns', 'mission_relative_ns'] as const, 'time_basis'),
     processed_ticks: count(r.processed_ticks, 'processed_ticks'),
     cleanup_uncertain: bool(r.cleanup_uncertain, 'cleanup_uncertain'),
@@ -119,6 +120,8 @@ function parsePlayback(value: unknown) {
     last_release_lag_ns: nullableNanos(p.last_release_lag_ns, 'last_release_lag_ns'),
     assessment_due: bool(p.assessment_due, 'assessment_due'),
     assessment_revision: count(p.assessment_revision, 'assessment_revision'),
+    assessment_count: count(p.assessment_count ?? 0, 'assessment count'),
+    assessment_wall_ns: nanos(p.assessment_wall_ns ?? '0', 'assessment wall time'),
     sensor_controls: p.sensor_controls == null ? null : parseSensorControls(p.sensor_controls),
     sensor_action: p.sensor_action == null ? null : parseSensorAction(p.sensor_action),
   };
@@ -471,12 +474,13 @@ export function pollDelay(wait: string) {
 
 export class RejectedCommand extends Error {}
 
-async function request(path: string, command?: Command, cameras = false, compact = true): Promise<unknown> {
+async function request(path: string, command?: Command, cameras = false, compact = true,
+  extra: Record<string, string> = {}, timeout = 30_000): Promise<unknown> {
   const response = await fetch(path, {
-    signal: AbortSignal.timeout(30_000),
+    signal: AbortSignal.timeout(timeout),
     headers: { ...(compact && { 'X-SenseFusion-Telemetry': 'compact', 'X-SenseFusion-Visualization': '1' }),
       ...(command && { 'Content-Type': 'application/json', 'X-SenseFusion-Command': '1' }),
-      ...(cameras && { 'X-SenseFusion-Cameras': '1' }) },
+      ...(cameras && { 'X-SenseFusion-Cameras': '1' }), ...extra },
     ...(command && { method: 'POST',
       body: JSON.stringify(command) }),
   });
@@ -498,10 +502,36 @@ export function parseInspection(value: unknown) {
   return { mission: runtime.mission!, timestamp: runtime.last_timestamp_ns!, data: object(data, 'inspection evidence') };
 }
 
+export type StartCommand = Extract<Command, { action: 'start' | 'restart' }>;
+
+export function parseInitialization(value: unknown) {
+  const ticket = object(value, 'initialization response').initialization;
+  if (ticket === null) return null;
+  const r = object(ticket, 'initialization');
+  return { id: string(r.id, 'initialization ID'),
+    state: choice(r.state, ['loading', 'ready', 'failed'] as const, 'initialization state'),
+    stage: string(r.stage, 'initialization stage'), elapsed_ms: count(r.elapsed_ms, 'initialization time'),
+    error: optionalText(r.error, 'initialization error') };
+}
+
+export const initializationApi = {
+  async status() { return parseInitialization(await request('/api/initialization', undefined, false, false, {}, 5000)); },
+  async begin(job: StartCommand, id: string, clock: string | null) {
+    return parseInitialization(await request('/api/command', job, false, false, {
+      'X-SenseFusion-Initialization': id, ...(clock && { 'X-SenseFusion-Clock': clock }),
+    }, 5000));
+  },
+};
+
 export const api = {
   async catalog() { return parseCatalog(await request('/api/missions')); },
   async status(cameras = false) { return parseSnapshot(await request('/api/status', undefined, cameras)); },
   async command(command: Command, cameras = false) { return parseSnapshot(await request('/api/command', command, cameras)); },
   async inspect() { return parseInspection(await request('/api/status', undefined, false, false)); },
   async sensorHistory() { return parseSensorHistory(await request('/api/sensor-actions')); },
+  async incidentPage(report: Assessment, offset: number) {
+    const params = new URLSearchParams({ clock_id: report.mission.clock_id, timestamp: report.timestamp_ns,
+      revision: String(report.assessment_revision), offset: String(offset) });
+    return parseIncidents(await request('/api/incident-page?' + params), report.mission, report.timestamp_ns);
+  },
 };

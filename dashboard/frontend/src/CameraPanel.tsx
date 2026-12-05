@@ -1,8 +1,9 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Camera, Maximize, Thermometer } from 'lucide-react';
 import type { CameraName, Snapshot } from './api.ts';
 import { cameraTarget, displayedCamera, emptyCameraBuffer, settleCameraBuffer, updateCameraBuffer } from './cameraBuffer.ts';
 import { displayBounds } from './overlayGeometry.ts';
+import { VisualizationFrame } from './VisualizationFrame';
+import type { ReactNode } from 'react';
 
 const modelLabels = { person: 'YOLO', fire: 'FireWatch', thermal: 'Thermal relative intensity' };
 
@@ -18,18 +19,19 @@ const descriptions = {
   blackout: 'Camera blackout reported.',
 };
 
-export function CameraPanel({ name, cameras, recorded }: {
+export function CameraPanel({ name, cameras, recorded, overlays, contained, expandedTools }: {
   name: CameraName;
   cameras: Snapshot['cameras'];
   recorded: boolean;
+  overlays: boolean;
+  contained: boolean;
+  expandedTools?: ReactNode;
 }) {
   const feed = cameras?.feeds[name];
   const target = useMemo(() => cameraTarget(name, cameras), [name, cameras]);
-  const viewport = useRef<HTMLDivElement>(null);
   const first = useRef<HTMLImageElement>(null);
   const second = useRef<HTMLImageElement>(null);
   const [buffer, setBuffer] = useState(emptyCameraBuffer);
-  const [fullscreenError, setFullscreenError] = useState(false);
   const title = name === 'rgb' ? 'RGB camera' : 'Thermal camera';
   const displayed = displayedCamera(buffer, target);
   const failed = !!target && buffer.failed === target.url;
@@ -70,55 +72,41 @@ export function CameraPanel({ name, cameras, recorded }: {
     if (displayed?.slot !== 1 && pending?.slot !== 1) second.current?.removeAttribute('src');
   }, [displayed?.slot, pending?.slot]);
 
-  async function fullscreen() {
-    try {
-      if (document.fullscreenElement === viewport.current) await document.exitFullscreen();
-      else await viewport.current?.requestFullscreen();
-      setFullscreenError(false);
-    } catch {
-      setFullscreenError(true);
-    }
-  }
-
-  return <section className="panel camera-panel" aria-labelledby={`camera-${name}`}>
-    <div className="panel-heading">
-      <h2 id={`camera-${name}`}>{name === 'rgb' ? <Camera aria-hidden="true" /> : <Thermometer aria-hidden="true" />}{title}</h2>
-      <span className={`camera-badge ${status}`}>{badge}</span>
-    </div>
-    <div className="camera-viewport" ref={viewport}>
+  return <VisualizationFrame title={title} className="camera-panel" expandedTools={expandedTools}
+    tools={<span className={`camera-badge ${status}`}>{badge}</span>}>
+    <div className={contained ? 'camera-viewport' : 'camera-viewport camera-original'}>
       <img ref={first} alt={`${title} from recorded fire replay`} hidden={displayed?.slot !== 0} />
       <img ref={second} alt={`${title} from recorded fire replay`} hidden={displayed?.slot !== 1} />
-      {showImage && frame?.display_width && frame.display_height && frame.overlays.some(group => group.boxes.length > 0) &&
+      {overlays && showImage && frame?.display_width && frame.display_height && frame.overlays.some(group => group.boxes.length > 0) &&
         <svg className="detection-layer" viewBox={`0 0 ${frame.display_width} ${frame.display_height}`}
           preserveAspectRatio="xMidYMid meet" aria-label="Detections on the displayed frame">
           {frame.overlays.flatMap(group => group.boxes.map((box, index) => {
             const bounds = displayBounds(box.bounds, frame.original_width, frame.original_height,
               frame.display_width!, frame.display_height!);
             if (!bounds) return null;
-            const label = box.confidence === null ? box.label : `${box.label} ${Math.round(box.confidence * 100)}%`;
+            const label = box.confidence === null ? box.label : box.label + ' ' + Math.round(box.confidence * 100) + '%';
+            const textX = Math.max(3, Math.min(bounds.x + 3, frame.display_width! - label.length * frame.display_height! / 34));
             return <g key={`${group.model}-${index}`} className={group.model}>
               <rect {...bounds} vectorEffect="non-scaling-stroke" />
-              <text x={bounds.x + 3} y={Math.max(frame.display_height! / 24, bounds.y - 4)}
+              <text x={textX} y={Math.max(frame.display_height! / 21, bounds.y - 4)}
                 fontSize={frame.display_height! / 24} paintOrder="stroke">{label}</text>
             </g>;
           }))}
         </svg>}
       {!showImage && <p>{description}</p>}
-      <span className={`camera-fullscreen-status camera-badge ${status}`}>{title} · {badge}</span>
-      <button className="camera-fullscreen" type="button" onClick={() => void fullscreen()} data-visible={showImage}
-        aria-label={`Toggle fullscreen for ${title}`}><Maximize aria-hidden="true" /> Fullscreen</button>
     </div>
     <div className="camera-caption">
       {frame
         ? <><span>{frame.sensor_id} · {frame.original_width} × {frame.original_height}</span>
-            <span>Source time {frame.source_timestamp_ns} ns</span></>
+            <span>Frame {frame.frame_index} · Source {frame.source_timestamp_ns} ns</span>
+            {displayed?.status === 'cached' && cameras && <span>Earlier by {(Number(BigInt(cameras.decision_timestamp_ns) -
+              BigInt(frame.aligned_timestamp_ns)) / 1e9).toFixed(3)} s</span>}</>
         : <span>{recorded ? 'Awaiting eligible footage' : 'Recorded fire source only'}</span>}
-      {fullscreenError && <span role="status">Fullscreen is unavailable.</span>}
       {showImage && (frame?.overlays.length ? frame.overlays.map(group =>
         <span key={group.model}>{modelLabels[group.model]} · {group.state === 'observed'
           ? `${status === 'cached' ? 'Cached frame' : 'Frame matched'} · ${group.boxes.length || 'No'} detections`
           : group.state === 'stale' ? 'Stale evidence withheld' : 'Evidence unavailable for this frame'}</span>)
         : <span>Detection evidence unavailable for this frame</span>)}
     </div>
-  </section>;
+  </VisualizationFrame>;
 }

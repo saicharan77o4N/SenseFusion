@@ -2,6 +2,7 @@
 
 from copy import deepcopy
 from functools import wraps
+import json
 from threading import Lock
 from time import monotonic_ns
 
@@ -52,6 +53,7 @@ class PlaybackController:
         self._speed = _speed(speed)
         self._clock = clock
         self._bounded_catchup = bounded_catchup
+        self._encoded_fire = runtime.definition.mode.value == "recorded_perception" and runtime.cached_tick_json
         self._lock = Lock()
         self._last_clock = None
         self._visible = runtime.snapshot()
@@ -60,6 +62,7 @@ class PlaybackController:
     def _reset(self):
         self._sensor_controls = SensorControls(self._runtime.controllable_sensors)
         self._scheduled_failures = {}
+        self._decoded = None
         self._staged = None
         self._visible_video = self._staged_video = ()
         self._wall_anchor = self._source_anchor = self._release_wall = None
@@ -109,7 +112,15 @@ class PlaybackController:
             return None
         fallback = (self._visible["elapsed_ns"] if self._visible["time_basis"] == "recorded_epoch_ns"
                     else self._visible["last_timestamp_ns"])
-        return current.get("relative_timestamp_ns", fallback)
+        return current.get("relative_timestamp_ns", fallback) if isinstance(current, dict) else fallback
+
+    def _published_current(self):
+        current = self._visible["current"]
+        if not isinstance(current, str):
+            return current
+        if self._decoded is None or self._decoded[0] is not current:
+            self._decoded = current, json.loads(current)
+        return self._decoded[1]
 
     def _assessment_blocked_reason(self):
         if self._staged is not None:
@@ -136,6 +147,8 @@ class PlaybackController:
         if compact and visible["current"] is not None:
             # The control client only needs the presence of a published sample.
             visible = {**visible, "current": {}}
+        elif isinstance(visible["current"], str):
+            visible = {**visible, "current": self._published_current()}
         return {
             "schema_version": 1, "runtime": deepcopy(visible), "requested_speed": self._speed,
             "achieved_speed": progress / wall if wall and progress is not None else None,
@@ -160,6 +173,7 @@ class PlaybackController:
             for field in ("last_timestamp_ns", "elapsed_ns", "processed_ticks"):
                 snapshot[field] = self._visible[field]
         self._staged = None
+        self._decoded = None
         self._visible_video = self._staged_video = ()
         self._visible = snapshot
         if snapshot["state"] in ("completed", "stopped", "failed"):
@@ -235,7 +249,12 @@ class PlaybackController:
                 return
             try:
                 self._sensor_controls.acquire(self._runtime.set_operator_overrides)
-                snapshot = self._runtime.step() if step else self._runtime.poll()
+                if step:
+                    snapshot = self._runtime.step()
+                elif self._encoded_fire:
+                    snapshot = self._runtime.poll(encoded_current=True)
+                else:
+                    snapshot = self._runtime.poll()
             except KeyboardInterrupt:
                 self._terminal(self._runtime.snapshot())
                 raise
@@ -249,6 +268,7 @@ class PlaybackController:
         if not step and deadline is not None and now < deadline:
             return
         self._visible, self._staged = self._staged, None
+        self._decoded = None
         self._visible_video, self._staged_video = self._staged_video, ()
         self._visible["state"] = expected.value
         relative_ns = self._relative_time()
@@ -367,7 +387,7 @@ class PlaybackController:
     @_serialized
     def project_published(self, projector):
         """Project the visible decision without copying or consulting staged evidence."""
-        current = self._visible["current"]
+        current = self._published_current()
         if current is None:
             return None
         return projector(current)

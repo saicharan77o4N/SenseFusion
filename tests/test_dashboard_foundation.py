@@ -185,3 +185,86 @@ class HTTPTests(unittest.TestCase):
         self.assertEqual(self.request('POST','/api/command','{"action":"unknown"}',h)[0],400)
         self.assertEqual(self.request('POST','/api/command','{"action":"poll"}',h)[0],409)
         self.assertEqual(self.request('POST','/api/command','x'*4097,h)[0],413)
+
+    def test_initialization_has_an_independent_progress_read_and_single_owner(self):
+        from src.startup import report_startup
+        from time import monotonic, sleep
+
+        opened, release = threading.Event(), threading.Event()
+        original = self.server.service.factory
+        calls = []
+
+        def factory(key):
+            calls.append(key)
+            report_startup('Fixture is opening recordings')
+            opened.set()
+            if not release.wait(3):
+                raise RuntimeError('Test did not release startup')
+            return original(key)
+
+        self.server.service.factory = factory
+        headers = {'Content-Type': 'application/json', 'Origin': 'http://' + self.server.authority,
+                   'X-SenseFusion-Command': '1', 'X-SenseFusion-Initialization': 'ticket'}
+        body = json.dumps(dict(action='start', mission='demo', paused=True))
+        try:
+            self.assertEqual(self.request('POST', '/api/command', body, headers)[0], 202)
+            self.assertTrue(opened.wait(2))
+            status, raw = self.request('GET', '/api/initialization')
+            self.assertEqual(status, 200)
+            ticket = json.loads(raw)['initialization']
+            self.assertEqual((ticket['state'], ticket['stage']), ('loading', 'Fixture is opening recordings'))
+            self.assertEqual(self.request('GET', '/api/missions')[0], 200)
+            self.assertEqual(self.request('GET', '/api/status')[0], 409)
+            self.assertEqual(self.request('POST', '/api/command', body, headers)[0], 202)
+            conflicting = {**headers, 'X-SenseFusion-Initialization': 'other'}
+            self.assertEqual(self.request('POST', '/api/command', body, conflicting)[0], 409)
+            ordinary = {k: v for k, v in headers.items() if k != 'X-SenseFusion-Initialization'}
+            self.assertEqual(self.request('POST', '/api/command', '{"action":"poll"}', ordinary)[0], 409)
+        finally:
+            release.set()
+        deadline = monotonic() + 3
+        while self.server.initialization.status()['state'] == 'loading' and monotonic() < deadline:
+            sleep(.02)
+        self.assertEqual(self.server.initialization.status()['state'], 'ready')
+        runtime = json.loads(self.request('GET', '/api/status')[1])['playback']['runtime']
+        self.assertEqual(runtime['state'], 'paused')
+        self.assertEqual(runtime['processed_ticks'], 0)
+        self.assertEqual(calls, ['demo'])
+
+    def test_initialization_rejects_stale_clock_and_allows_new_ticket(self):
+        headers = {'Content-Type': 'application/json', 'Origin': 'http://' + self.server.authority,
+                   'X-SenseFusion-Command': '1', 'X-SenseFusion-Initialization': 'old',
+                   'X-SenseFusion-Clock': 'stale'}
+        body = json.dumps(dict(action='start', mission='demo', paused=True))
+        self.assertEqual(self.request('POST', '/api/command', body, headers)[0], 202)
+        self.server.mission_call(lambda: None)
+        rejected = self.server.initialization.status()
+        self.assertEqual(rejected['state'], 'failed')
+        self.assertIn('clock changed', rejected['error'])
+        del headers['X-SenseFusion-Clock']
+        headers['X-SenseFusion-Initialization'] = 'retry'
+        self.assertEqual(self.request('POST', '/api/command', body, headers)[0], 202)
+        self.server.mission_call(lambda: None)
+        self.assertEqual(self.server.initialization.status()['state'], 'ready')
+
+    def test_incident_page_requires_exact_report_and_preserves_remaining_identities(self):
+        event = dict(event_id='event:24', decision_timestamp_ns=EPOCH, location=None,
+                     localization_reason='spatial_evidence_missing', uncertainty=[], reasons=[], evidence=[])
+        incident = dict(latest_event=event, incident_id='track:24', track_id=24, kind='fire', semantic='fire',
+                        severity='high', state='active', information_kind='observed', evidence_status='detector_supported',
+                        last_seen_ns=EPOCH, reliability=.9, priority_score=20., stale_high_severity_attention=False)
+        rows = [dict(incident, incident_id=f'track:{i}', track_id=i) for i in range(25)]
+        self.server.service._incident_archive = dict(mission={'clock_id': 'demo-clock'}, timestamp_ns=EPOCH,
+                                                    assessment_revision=4, data={'priority': {
+                                                        'timestamp_ns': EPOCH, 'incidents': rows}})
+        path = f'/api/incident-page?clock_id=demo-clock&timestamp={EPOCH}&revision=4&offset=24'
+        status, body = self.request('GET', path)
+        page = json.loads(body)
+        self.assertEqual(status, 200)
+        self.assertEqual((page['total'], len(page['rows'])), (25, 1))
+        row = page['rows'][0]
+        self.assertEqual((row['id'], row['event_id'], row['event_timestamp_ns']), ('track:24', 'event:24', str(EPOCH)))
+        for stale in (path.replace('revision=4', 'revision=3'), path.replace(str(EPOCH), str(EPOCH - 1)),
+                      path.replace('demo-clock', 'other')):
+            self.assertEqual(self.request('GET', stale)[0], 409)
+        self.assertEqual(self.request('GET', path.replace('offset=24', 'offset=25'))[0], 400)

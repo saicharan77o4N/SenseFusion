@@ -4,9 +4,11 @@ import { Map2D } from './Map2D';
 import type { Assessment, Visualization } from './api.ts';
 import { duration } from './api.ts';
 import { cloudWithheldReason, historySegments, mayKeepScan, routePresentation, sameFrame } from './spatial.ts';
-import type { SpatialHistory, Vec3 } from './spatial.ts';
-import { sceneBounds } from './spatialScene.ts';
-import type { SceneLine, SpatialScene } from './spatialScene.ts';
+import type { ScanHistory, SpatialHistory, Vec3 } from './spatial.ts';
+import type { SceneLine, SpatialScene, MapAppearance } from './spatialScene.ts';
+import { defaultMapAppearance } from './spatialScene.ts';
+import { usePresentation } from './presentation.ts';
+import { VisualizationFrame } from './VisualizationFrame';
 
 const Map3D = lazy(() => import('./Map3D'));
 const routeColors = { blocked: '#fa8177', hazardous: '#ffb061', provisionally_clear: '#8bdbad', unknown: '#f4c57c' };
@@ -26,25 +28,24 @@ class RenderBoundary extends Component<{ children: ReactNode; onFailure(): void 
   render() { return this.state.failed ? null : this.props.children; }
 }
 
-function View3D({ scene, reset, onFailure }: { scene: SpatialScene; reset: number; onFailure(): void }) {
-  const [initial] = useState(() => sceneBounds(scene));
-  return <RenderBoundary onFailure={onFailure}>
-    <Suspense fallback={<p className="spatial-empty">Loading 3D renderer…</p>}>
-      <Map3D scene={scene} initial={initial} key={reset} onFailure={onFailure} />
-    </Suspense>
-  </RenderBoundary>;
-}
-
-export function SpatialPanel({ visual, report, current, history, selected, canControl, onReturn, pending }: {
+export function SpatialPanel({ visual, report, current, history, scans, selected, canControl, onReturn, pending,
+  compact = false, assessmentControl }: {
   visual: Visualization | null; report: Assessment | null; current: Assessment | null; history: SpatialHistory | null;
+  scans: ScanHistory | null;
   selected: string; canControl: boolean; onReturn(request: boolean): void; pending: boolean;
+  compact?: boolean;
+  assessmentControl?: ReactNode;
 }) {
-  const [view, setView] = useState<'2d' | '3d'>('2d');
-  const [source, setSource] = useState<'estimated' | 'local' | 'scenario'>('estimated');
-  const [layers, setLayers] = useState(layerDefaults);
-  const [reset, setReset] = useState(0);
+  const [preference, setView] = usePresentation<'2d' | '3d'>('map-mode', '2d');
+  const [source, setSource] = usePresentation<'estimated' | 'local' | 'scenario'>('map-source', 'estimated');
+  const [layers, setLayers] = usePresentation('map-layers', layerDefaults);
+  const [accumulate, setAccumulate] = usePresentation('map-accumulate', false);
+  const [appearance, setAppearance] = usePresentation<MapAppearance>('map-appearance', defaultMapAppearance);
+  const [overviewMode, setOverviewMode] = usePresentation<'2d' | '3d'>('overview-map-mode', '2d');
+  const view = compact ? overviewMode : preference;
+  const changeView = compact ? setOverviewMode : setView;
   const [webglError, setWebglError] = useState(false);
-  const fallback = useCallback(() => { setWebglError(true); setView('2d'); }, []);
+  const fallback = useCallback(() => { setWebglError(true); changeView('2d'); }, [changeView]);
   const nav = visual?.navigation;
   const now = visual?.decision_timestamp_ns;
   const spatial = report?.spatial;
@@ -65,17 +66,20 @@ export function SpatialPanel({ visual, report, current, history, selected, canCo
         frame: location.coordinate_frame, origin: location.position_origin, segment: location.segment });
     });
   }, [frameCompatible, nav?.orientation, incidentRows, liveRef, now]);
-  const displayedSource = source === 'scenario' && scenario ? 'scenario'
-    : source === 'local' && cloud?.local && eligibleCloud ? 'local' : 'estimated';
+  const displayedSource = compact || (source === 'scenario' && selected !== 'demo') ? 'estimated' : source;
   const scene = useMemo((): SpatialScene => {
     const output: SpatialScene = { clouds: [], lines: [], markers: [], boxes: [] };
     if (displayedSource === 'scenario') return { ...output, boxes: scenario?.boxes ?? [] };
     if (displayedSource === 'local') {
-      if (cloud && layers.cloud) output.clouds.push({ points: cloud.points, color: '#91b4c4', size: .045 });
+      if (cloud?.local && eligibleCloud && layers.cloud) output.clouds.push({ points: cloud.points, color: '#b5e0f4', size: .062 });
       return output;
     }
-    if (eligibleCloud && cloud && !cloud.local && layers.cloud)
-      output.clouds.push({ points: cloud.points, color: '#91b4c4', size: .045 });
+    if (layers.cloud) {
+      const historic = !compact && accumulate ?
+        scans?.scans.filter(sample => sample.id !== cloud?.id || !eligibleCloud).flatMap(sample => sample.points) : null;
+      if (historic?.length) output.clouds.push({ points: historic, color: '#5e819d', size: .042 });
+      if (eligibleCloud && cloud && !cloud.local) output.clouds.push({ points: cloud.points, color: '#b5e0f4', size: .062 });
+    }
     if (layers.trajectory) {
       output.lines.push(...historySegments(history, liveRef).map(line =>
         ({ a: line.a, b: line.b, dashed: line.predicted, color: '#73dddf' })));
@@ -92,12 +96,12 @@ export function SpatialPanel({ visual, report, current, history, selected, canCo
     }
     if (hasPose && nav?.position) {
       const position = nav.position;
-      output.markers.push({ at: position, radius: .18, color: '#8ff4cf', label: selected === 'demo' ? 'Drone' : 'Platform' });
+      output.markers.push({ at: position, radius: .27, color: '#94ffca', label: selected === 'demo' ? 'Drone' : 'Platform' });
       if (nav.positionUncertainty != null && nav.positionUncertainty > 0)
-        output.markers.push({ at: position, radius: nav.positionUncertainty, color: '#597f74' });
+        output.markers.push({ at: position, radius: nav.positionUncertainty, color: '#78af9d' });
       const rotation = nav.orientation;
       if (rotation) output.lines.push({ a: position,
-        b: position.map((v, axis) => v + rotation[axis][0] * .8) as Vec3, color: '#b1ffdf' });
+        b: position.map((v, axis) => v + rotation[axis][0] * 1.15) as Vec3, color: '#b1ffdf' });
     }
     if (assessment && frameCompatible) {
       for (const route of layers.routes ? assessment.routes : []) {
@@ -123,78 +127,97 @@ export function SpatialPanel({ visual, report, current, history, selected, canCo
       }
     }
     return output;
-  }, [displayedSource, scenario, eligibleCloud, cloud, layers, history, liveRef, hasPose, nav, selected,
+  }, [displayedSource, scenario, eligibleCloud, cloud, layers, history, liveRef, hasPose, nav, selected, scans, compact, accumulate,
     assessment, frameCompatible, currentMarkers]);
 
   if (selected === 'fire') return <p className="spatial-empty">Recorded fire footage has no compatible navigation stream.</p>;
-  if (!nav) return <p className="spatial-empty">Awaiting a published navigation decision.</p>;
   const route = routePresentation(assessment, pending);
-  const cloudReason = displayedSource === 'estimated' && layers.cloud
+  const cloudReason = nav && displayedSource === 'estimated' && layers.cloud
     ? cloudWithheldReason(nav, cloud, eligibleCloud, !!assessment) : null;
-  const incidentReason = displayedSource === 'estimated' && layers.incidents && !currentMarkers.length
+  const incidentReason = nav && displayedSource === 'estimated' && layers.incidents && !currentMarkers.length
     ? !nav.orientation ? 'Incident markers withheld · current frame-compatible orientation unavailable.'
       : !assessment ? 'Incident markers awaiting a current assessment.'
         : !frameCompatible ? 'Incident markers withheld · assessment frame, origin or segment differs from the current pose.'
           : 'No active localized incident at this decision time in this frame. See Rescue incidents for earlier or unlocalized evidence.'
     : null;
   const frame = displayedSource === 'scenario' && scenario ? `${scenario.frame} · ${scenario.origin} · start reference`
-    : displayedSource === 'local' && cloud ? `${cloud.reference.frame} · ${cloud.reference.origin} · sensor local`
-      : liveRef ? `${liveRef.frame} · ${liveRef.origin}${liveRef.segment === null ? '' : ` · segment ${liveRef.segment}`}`
+    : displayedSource === 'local' ? cloud?.local && eligibleCloud ? `${cloud.reference.frame} · ${cloud.reference.origin} · sensor local` : 'Sensor-local frame unavailable'
+      : displayedSource === 'estimated' && liveRef ? `${liveRef.frame} · ${liveRef.origin}${liveRef.segment === null ? '' : ` · segment ${liveRef.segment}`}`
         : 'Coordinate frame unavailable';
-  const key = JSON.stringify([displayedSource, frame, reset]);
   const select3D = () => {
     if (!('WebGL2RenderingContext' in window)) setWebglError(true);
-    else { setWebglError(false); setView('3d'); }
+    else { setWebglError(false); changeView('3d'); }
   };
-  return <div className="spatial-body">
+  return <VisualizationFrame title={compact ? 'Mission map' : 'Spatial workspace'} className={compact ? 'overview-map' : 'map-workspace'} tools={assessmentControl}>
+  <div className="spatial-body">
     <div className="spatial-toolbar">
       <div className="map-controls" role="group" aria-label="Spatial view">
-        <button aria-pressed={view === '2d'} onClick={() => setView('2d')}>2D top-down</button>
+        <button aria-pressed={view === '2d'} onClick={() => changeView('2d')}>2D top-down</button>
         <button aria-pressed={view === '3d'} onClick={select3D}>3D orbit</button>
       </div>
-      <select aria-label="Coordinate layer" value={displayedSource} onChange={event => setSource(event.target.value as typeof source)}>
+      {!compact && <select aria-label="Coordinate layer" value={displayedSource} onChange={event => setSource(event.target.value as typeof source)}>
         <option value="estimated">Estimated map</option>
-        {eligibleCloud && cloud?.local && <option value="local">Sensor-local scan</option>}
-        {scenario && <option value="scenario">Simulation scenario reference</option>}
-      </select>
+        <option value="local" disabled={displayedSource !== 'local' && !(eligibleCloud && cloud?.local)}>Sensor-local scan</option>
+        {selected === 'demo' && <option value="scenario" disabled={displayedSource !== 'scenario' && !scenario}>Simulation scenario reference</option>}
+      </select>}
       <span className="intel-muted">{frame} · metres</span>
     </div>
-    {cloudReason && <p className="intel-muted">{cloudReason}</p>}
-    {incidentReason && <p className="intel-muted">{incidentReason}</p>}
-    {webglError && <Caveat>WebGL unavailable. The 2D map remains available.</Caveat>}
-    {displayedSource === 'scenario' && <Caveat>Configured facility at mission start. This reference is independent of the estimated map.</Caveat>}
-    {displayedSource === 'local' && <Caveat>LiDAR returns in sensor coordinates. A compatible map pose was unavailable.</Caveat>}
-    {displayedSource === 'estimated' && !hasPose && <Caveat>{nav.position ? 'Retained position withheld from the current map marker.' : 'Current position unavailable.'}</Caveat>}
-    <div className="spatial-visual">
-      {view === '2d' ? <Map2D scene={scene} key={key} /> : <>
-        <div className="spatial-viewport" aria-label="Interactive 3D map">
-          <View3D scene={scene} reset={reset} key={key} onFailure={fallback} />
-          <div className="map-actions"><button onClick={() => setReset(value => value + 1)}>Reset view</button></div>
-        </div>
-        <span className="intel-muted">Orbit by dragging · Scroll to zoom · Right-drag to pan · X red, Y green, Z blue</span>
-      </>}
-      {eligibleCloud && cloud && displayedSource !== 'scenario' && (!cloud.local || displayedSource === 'local') &&
-        <div className="intel-muted">{cloud.points.length.toLocaleString()} of {cloud.total.toLocaleString()} returns · {cloud.sensor} · {cloud.time} ns
-          {cloud.time !== now ? ` · earlier scan (${duration(String(BigInt(now!) - BigInt(cloud.time)))})` : ' · current scan'}</div>}
+    <div className="spatial-evidence-slot">
+      {cloudReason && <p className="intel-muted">{cloudReason}</p>}
+      {incidentReason && <p className="intel-muted">{incidentReason}</p>}
+      {webglError && <Caveat>WebGL unavailable. The 2D map remains available.</Caveat>}
+      {displayedSource === 'scenario' && <Caveat>{scenario ? 'Configured facility at mission start. This is a separate reference view.' : 'Facility reference awaiting a published assessment.'}</Caveat>}
+      {displayedSource === 'local' && <Caveat>{eligibleCloud && cloud?.local ? 'LiDAR returns in sensor coordinates.' : 'No eligible sensor-local scan at this decision.'}</Caveat>}
+      {displayedSource === 'estimated' && !hasPose && <Caveat>{nav?.position ? 'Retained position withheld from the current map marker.' : 'Current position unavailable.'}</Caveat>}
+      {hasPose && displayedSource === 'estimated' && !cloudReason && !incidentReason && <p className="intel-muted">Map layers follow the published evidence.</p>}
     </div>
-    {displayedSource !== 'scenario' && <div className="layer-controls" aria-label="Visible layers">
+    <div className="spatial-visual">
+      {view === '2d' ? <>
+        <Map2D scene={scene} appearance={appearance} key={displayedSource} />
+        <span className="spatial-hint intel-muted">Drag to pan · Scroll to zoom · +X right, +Y up</span>
+      </> : <>
+        <RenderBoundary onFailure={fallback}><Suspense fallback={<p className="spatial-empty">Loading 3D renderer…</p>}>
+          <Map3D scene={scene} appearance={appearance} key={displayedSource} onFailure={fallback} />
+        </Suspense></RenderBoundary>
+        <span className="spatial-hint intel-muted">Orbit by dragging · Scroll to zoom · Right-drag to pan · X red, Y green, Z blue</span>
+      </>}
+      <div className="spatial-scan-slot intel-muted">{eligibleCloud && cloud && displayedSource !== 'scenario' && (!cloud.local || displayedSource === 'local') ?
+        <>{cloud.points.length.toLocaleString()} of {cloud.total.toLocaleString()} returns · {cloud.sensor} · {cloud.time} ns
+          {cloud.time !== now ? ` · earlier scan (${duration(String(BigInt(now!) - BigInt(cloud.time)))})` : ' · current scan'}</> : 'No compatible scan displayed.'}</div>
+    </div>
+    {!compact && displayedSource !== 'scenario' && <div className="layer-controls" aria-label="Visible layers">
       {Object.entries(layerLabels).map(([id, name]) => {
         const key = id as keyof typeof layers;
         return <label key={key}><input type="checkbox" checked={layers[key]} onChange={event => setLayers(v => ({ ...v, [key]: event.target.checked }))} />{name}</label>;
       })}
+      {displayedSource === 'estimated' && <label><input type="checkbox" checked={accumulate}
+        onChange={event => setAccumulate(event.target.checked)} /> Recent compatible scans</label>}
     </div>}
+    <details className="map-appearance"><summary>Map appearance</summary>
+      <div className="appearance-controls">
+        <label>Point size <input type="range" min="1" max="5" step="0.2" value={appearance.pointSize}
+          onChange={event => setAppearance(value => ({ ...value, pointSize: Number(event.target.value) }))} />
+          <output>{appearance.pointSize.toFixed(1)} px</output></label>
+        <label>Point opacity <input type="range" min="0.3" max="1" step="0.05" value={appearance.opacity}
+          onChange={event => setAppearance(value => ({ ...value, opacity: Number(event.target.value) }))} />
+          <output>{Math.round(appearance.opacity * 100)}%</output></label>
+        <label><input type="checkbox" checked={appearance.grid} onChange={event => setAppearance(value => ({ ...value, grid: event.target.checked }))} /> Floor grid</label>
+        <button type="button" onClick={() => setAppearance(defaultMapAppearance)}>Reset appearance</button>
+      </div>
+      <small className="intel-muted">Display only. Does not change measurements, pose uncertainty or route validation.</small>
+    </details>
     <div className="spatial-status">
       <div><strong>{selected === 'demo' ? 'Simulated drone' : 'Recorded handheld platform'}</strong>
-        <span>{label(nav.mode)} · {nav.sources.length ? nav.sources.map(source => source.toUpperCase()).join(' + ') : 'No active navigation source'}</span>
-        <span>Position {nav.position ? label(nav.positionKind) : 'unavailable'}{nav.positionUncertainty != null ? ` · ±${nav.positionUncertainty.toFixed(2)} m` : ''}
-          {' · '}Orientation {nav.orientationAvailable ? nav.orientation ? 'shown' : 'in a separate frame' : 'unavailable'}
-          {nav.orientationUncertainty != null ? ` · ±${nav.orientationUncertainty.toFixed(2)} rad` : ''}</span>
+        <span>{nav ? label(nav.mode) : 'Awaiting navigation'} · {nav?.sources.length ? nav.sources.map(source => source.toUpperCase()).join(' + ') : 'No active navigation source'}</span>
+        <span>Position {hasPose && nav ? label(nav.positionKind) : 'unavailable'}{hasPose && nav?.positionUncertainty != null ? ` · ±${nav.positionUncertainty.toFixed(2)} m` : ''}
+          {' · '}Orientation {nav?.orientationAvailable ? nav.orientation ? 'shown' : 'in a separate frame' : 'unavailable'}
+          {nav?.orientationUncertainty != null ? ` · ±${nav.orientationUncertainty.toFixed(2)} rad` : ''}</span>
       </div>
-      <div><strong>GPS {label(nav.gpsStatus)}</strong>
+      <div><strong>GPS {nav ? label(nav.gpsStatus) : 'awaiting evidence'}</strong>
         {selected === 'navigation' && <span>Reference-derived simulated GPS · recorded LiDAR and IMU</span>}
         {selected === 'navigation_extended' && <span>No GPS stream · recorded LiDAR and IMU</span>}
-        <span>Return {nav.returnRequested ? `requested · ${label(nav.returnTrigger ?? 'operator')}` : 'inactive'}</span>
-        <button disabled={!canControl} onClick={() => onReturn(!nav.returnRequested)}>{nav.returnRequested ? 'Cancel return request' : 'Request historical return'}</button>
+        <span>Return {nav?.returnRequested ? `requested · ${label(nav.returnTrigger ?? 'operator')}` : nav ? 'inactive' : 'awaiting evidence'}</span>
+        <button disabled={!canControl || !nav} onClick={() => onReturn(!nav?.returnRequested)}>{nav?.returnRequested ? 'Cancel return request' : 'Request historical return'}</button>
       </div>
       <div><strong>Route assessment</strong>
         <span>{route.summary}</span>
@@ -205,6 +228,6 @@ export function SpatialPanel({ visual, report, current, history, selected, canCo
           ? ` · ${label(assessment.alternative.reasons[0])}` : ''}</span>}
       </div>
     </div>
-    <p className="intel-muted">Solid cyan · estimated track · dashed cyan · predicted link. Sampled rays indicate observed ray support. Route candidates are for operator review.</p>
-  </div>;
+    <p className="intel-muted">Bright points show a published scan. Muted points show recent compatible returns for display. Solid cyan marks estimated tracks. Dashed cyan marks predicted links. Current route assessments use their own eligible evidence.</p>
+  </div></VisualizationFrame>;
 }

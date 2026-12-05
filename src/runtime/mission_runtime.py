@@ -120,6 +120,7 @@ class MissionRuntime:
         self._ticks = 0
         self._errors = []
         self._cleanup_failed = False
+        self._duration_ns = None
 
     @property
     def state(self):
@@ -128,6 +129,10 @@ class MissionRuntime:
     @property
     def mission(self):
         return self._mission
+
+    @property
+    def cached_tick_json(self):
+        return self._cache_tick_json
 
     @property
     def assessment_due(self):
@@ -211,10 +216,14 @@ class MissionRuntime:
         self._first_ns = self._last_ns = self._last_assessment_ns = None
         self._ticks = 0
         self._errors = []
+        self._duration_ns = None
         try:
             self._source = self._factory(self._mission)
             if not all(callable(getattr(self._source, n, None)) for n in ('advance', 'assess', 'close')):
                 raise TypeError('Factory must return a MissionSource')
+            reported_duration = getattr(self._source, 'duration_ns', None)
+            if type(reported_duration) is int and reported_duration > 0:
+                self._duration_ns = reported_duration
             self._state = RuntimeState.PAUSED if paused else RuntimeState.RUNNING
         except (Exception, KeyboardInterrupt) as exc:
             if isinstance(exc, KeyboardInterrupt) and self._source is None:
@@ -236,7 +245,7 @@ class MissionRuntime:
         self._state = RuntimeState.RUNNING
         return self.snapshot()
 
-    def _advance(self):
+    def _advance(self, *, encoded_current=False):
         try:
             sample = self._source.advance()
             if sample is not None:
@@ -253,13 +262,13 @@ class MissionRuntime:
         else:
             if sample is None:
                 self._finish(RuntimeState.COMPLETED)
-        return self.snapshot()
+        return self.snapshot(encoded_current=True) if encoded_current else self.snapshot()
 
-    def poll(self):
+    def poll(self, *, encoded_current=False):
         """Process exactly one decision while running; caller owns pacing."""
         if self._state is not RuntimeState.RUNNING:
             raise RuntimeError('poll requires a running mission')
-        return self._advance()
+        return self._advance(encoded_current=encoded_current)
 
     def step(self):
         """Process exactly one decision while paused, remaining paused unless terminal."""
@@ -302,12 +311,14 @@ class MissionRuntime:
                 return self.snapshot()
         return self.start(paused=paused)
 
-    def snapshot(self):
+    def snapshot(self, *, encoded_current=False):
         """Lightweight UI state; deliberately contains no retained assessment."""
         current = None
         if self._current is not None:
-            current = (json.loads(self._current) if self._cache_tick_json
-                       else self._detached(self._current, self._max_tick))
+            if self._cache_tick_json:
+                current = self._current if encoded_current else json.loads(self._current)
+            else:
+                current = self._detached(self._current, self._max_tick)
         snapshot = dict(schema_version=1, state=self._state.value,
                     mission=None if self._mission is None else asdict(self._mission),
                     mission_id=self.definition.mission_id, mode=self.definition.mode.value,
@@ -318,6 +329,8 @@ class MissionRuntime:
                     assessment_status='not_included', cleanup_uncertain=self._cleanup_failed,
                     errors=[dict(e) for e in self._errors])
         alignment = getattr(self._source, 'recording_alignment', None)
+        if self._duration_ns is not None:
+            snapshot['duration_ns'] = self._duration_ns
         if alignment is not None and self._state in self._ACTIVE:
             snapshot['recording_alignment'] = alignment()
         return snapshot

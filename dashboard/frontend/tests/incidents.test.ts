@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { allIncidents, historical, presentIncidents } from '../src/incidents.ts';
+import { allIncidents, consolidateIncidents, historical, presentIncidents } from '../src/incidents.ts';
 import type { IncidentView } from '../src/incidents.ts';
 
 function row(id: string, priority: number, updates: Partial<IncidentView> = {}): IncidentView {
@@ -26,6 +26,19 @@ test('grouping preserves evidence and identities with deterministic priority ord
   assert.deepEqual(rows.map(row => row.id), ['b', 'a', 'c', 'person']);
 });
 
+test('semantic consolidation separates unknown entries and counts unique tracking records', () => {
+  const visualFire = row('contained', 80, { track: 7 });
+  const acousticFire = row('unlocalized', 50, { track: 7, semantic: 'crackle' });
+  const nothingKnown = row('unknown', 30, { kind: 'person', information_kind: 'unknown', state: 'unknown' });
+  const groups = presentIncidents([nothingKnown, acousticFire, visualFire], allIncidents, true, true).groups;
+  const result = consolidateIncidents(groups, true);
+  assert.equal(result.categories[0].title, 'Fire and smoke');
+  assert.equal(result.categories[0].reports, 2);
+  assert.equal(result.categories[0].tracks, 1);
+  assert.equal(result.categories[0].groups[0].members[0], visualFire);
+  assert.equal(result.uncertain[0].members[0], nothingKnown);
+});
+
 test('type, severity, lifecycle and information filters combine without grouping localized reports', () => {
   const local = row('local', 30, { location: { coordinate_frame: 'lidar', position_origin: 'lidar_origin',
     timestamp: '100', segment: 1, position: [0, 0, 0], uncertainty: .2, method: 'range_bearing', provenance: 'test' } });
@@ -38,4 +51,14 @@ test('type, severity, lifecycle and information filters combine without grouping
   assert.equal(presentIncidents(rows, { ...allIncidents, information: 'inferred' }, true, true).count, 1);
   assert.equal(presentIncidents(rows, { ...allIncidents, information: 'historical' }, false, true).count, 4);
   assert.equal(historical(local, true), false);
+});
+
+test('group keys remain stable across current vs earlier assessment transitions', () => {
+  const first = row('fire-1', 60);
+  const second = row('fire-2', 50);
+  const onAssessmentTick = presentIncidents([first, second], allIncidents, true, true).groups;
+  const onLaterTick = presentIncidents([first, second], allIncidents, false, true).groups;
+  assert.equal(onAssessmentTick.length, 1);
+  assert.equal(onLaterTick.length, 1);
+  assert.equal(onAssessmentTick[0].key, onLaterTick[0].key);
 });

@@ -41,6 +41,33 @@ test('sensor command feedback follows the server receipt while published evidenc
   close();
 });
 
+test('media visibility only changes presentation requests and retains the shared chart history', async () => {
+  const snap = wire('paused', EPOCH);
+  const calibration = { schema_version: 1, ...CLOCK, mode: 'synthetic', decision_timestamp_ns: EPOCH,
+    sensors: ['rgb', 'thermal', 'audio', 'gas', 'temperature', 'gps', 'lidar', 'imu'].map(modality => ({
+      modality, sensor_id: null, availability: 'unknown', health: 'unknown', freshness: 'unknown', delivery: null,
+      reliability: null, recovery_factor: null, eligibility: null, recovery: null,
+      source_timestamp_ns: null, age_seconds: null, reasons: [],
+    })), measurements: [] };
+  const reads: string[] = [];
+  const { session, pending } = fixture(async command => {
+    reads.push(command.action);
+    return parseSnapshot(snap);
+  }, async () => parseSnapshot({ ...snap, visualization: calibration }));
+  const close = session.subscribe(() => {});
+  await setImmediate();
+  const history = session.snapshot().chartHistory;
+  assert.equal(history?.points.length, 1);
+  session.setMediaVisible(false);
+  session.setMediaVisible(true);
+  await setImmediate();
+  assert.equal(session.snapshot().chartHistory, history);
+  assert.equal(session.snapshot().playback?.runtime.last_timestamp_ns, EPOCH);
+  assert.deepEqual(reads, []);
+  assert.equal(pending.size, 0);
+  close();
+});
+
 test('lost sensor replies reconcile against history, while rejected commands show an error', async () => {
   const record = faultWire(true).playback.sensor_action;
   let attempt = 0;

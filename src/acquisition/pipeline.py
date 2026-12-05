@@ -82,6 +82,10 @@ class AcquisitionPipeline:
         try:
             for sensor_id, path in (("rgb", rgb_path), ("thermal", thermal_path)):
                 sensors.append(VideoSensor(path, sensor_id))
+            durations = [getattr(sensor, "duration_seconds", None) for sensor in sensors]
+            self.duration_seconds = (max(durations[0], durations[1] + self.applied_offset)
+                                     if all(type(item) in (int, float) and math.isfinite(item) and item > 0
+                                            for item in durations) else None)
             self._replay = ReplayEngine(sensors, offsets={"thermal": self.applied_offset},
                                         tolerance=tolerance, playback_speed=playback_speed,
                                         real_time=real_time)

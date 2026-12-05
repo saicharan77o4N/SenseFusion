@@ -1,5 +1,6 @@
 """Single-owner bridge to the existing playback controller; no flight control."""
 from pathlib import Path
+from src.startup import report_startup
 
 from .cameras import CameraCache, CameraSettings
 from .overlays import frame_overlays
@@ -50,6 +51,7 @@ class DashboardService:
         self.cameras = CameraCache(camera_settings)
         self._visual_key = self._visual = None
         self._scenario = None
+        self._incident_archive = None
 
     def catalog(self):
         return [{'id': k, 'label': v[0], 'mode': v[1], 'return_controls': v[2]}
@@ -94,6 +96,10 @@ class DashboardService:
 
     def _reply(self, status, assessment=None, *, cameras=False, compact=False, visualization=False,
                assessment_error=None):
+        live = status['runtime']
+        if self._incident_archive is not None and (
+                live['mission'] != self._incident_archive['mission'] or live['current'] is None):
+            self._incident_archive = None
         if compact and status['runtime']['current'] is not None:
             status = {**status, 'runtime': {**status['runtime'], 'current': {}}}
         if compact and assessment is not None:
@@ -103,6 +109,10 @@ class DashboardService:
                 if self.selected == 'demo' and self._scenario is None:
                     self._scenario = scenario_reference(DEMO_CONFIG)
                 views['visual_incidents'] = project_incidents(data, now)
+                if views['visual_incidents'] is not None and views['visual_incidents']['total'] > 24:
+                    self._incident_archive = assessment
+                else:
+                    self._incident_archive = None
                 views['visual_spatial'] = project_spatial_report(data, now, assessment['mission'],
                                                                 self._scenario if self.selected == 'demo' else None)
             assessment = {**assessment, 'data': {}, **views}
@@ -121,6 +131,13 @@ class DashboardService:
         if self.player is None:
             return {'mission': None, 'history_version': 0, 'actions': []}
         return exact_json(self.player.sensor_action_history())
+
+    def incident_page(self, clock_id, timestamp, revision, offset):
+        archive = self._incident_archive
+        if (archive is None or archive['mission']['clock_id'] != clock_id or archive['timestamp_ns'] != timestamp
+                or archive['assessment_revision'] != revision):
+            raise RuntimeError('The requested incident assessment was replaced')
+        return exact_json(project_incidents(archive['data'], timestamp, offset=offset))
 
     def execute(self, command, *, cameras=False, compact=False, visualization=False):
         if not isinstance(command, dict):
@@ -143,6 +160,7 @@ class DashboardService:
                 raise ValueError(f'{flag} must be boolean')
         options = dict(cameras=cameras, compact=compact, visualization=visualization)
         if action == 'start':
+            report_startup('Validating mission configuration')
             key = command.get('mission')
             if not isinstance(key, str) or key not in MISSIONS:
                 raise ValueError('Select a known mission')
@@ -189,6 +207,7 @@ class DashboardService:
                     }.get(status.get('assessment_blocked_reason'), 'The runtime did not produce an assessment.')
             return self._reply(status, report, assessment_error=error, **options)
         if action == 'restart':
+            report_startup('Closing previous run and reopening its source')
             return self._reply(p.restart(paused=command.get('paused',False)), **options)
         if action == 'set_speed':
             if 'speed' not in command:

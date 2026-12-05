@@ -7,7 +7,9 @@ import json
 from pathlib import Path
 import re
 from threading import BoundedSemaphore
+from urllib.parse import parse_qs
 from .cameras import CameraSettings
+from .initialization import Initialization
 from .recordings import RECORDING_URL, byte_range, open_recording
 from .service import DashboardService, FIRE_CONFIG, ROOT, open_player
 
@@ -45,9 +47,19 @@ class DashboardHTTPServer(ThreadingHTTPServer):
         super().__init__(('127.0.0.1',port), Handler)
         self.runtime = ThreadPoolExecutor(max_workers=1, thread_name_prefix='mission-owner')
         self.recording_slots = BoundedSemaphore(4)
+        self.initialization = Initialization()
 
     def mission_call(self, operation, *args, **kwargs):
         return self.runtime.submit(operation, *args, **kwargs).result()
+
+    def available_call(self, operation, *args, **kwargs):
+        # Admission and enqueue are atomic with accepting an initialization.
+        with self.initialization.lock:
+            ticket = self.initialization.ticket
+            if ticket and ticket['state'] == 'loading':
+                raise RuntimeError('Mission initialization is in progress')
+            work = self.runtime.submit(operation, *args, **kwargs)
+        return work.result()
 
     def server_close(self):
         super().server_close()
@@ -105,12 +117,16 @@ class Handler(BaseHTTPRequestHandler):
             file, mime = static
             self._send(200,file.read_bytes(),mime)
         elif path == '/api/missions':
-            self._json(200,{'missions':self.server.mission_call(self.server.service.catalog)})
+            self._json(200, {'missions': self.server.service.catalog()})
         elif path == '/api/status':
             kwargs = self._presentation_options()
-            self._json(200,self.server.mission_call(self.server.service.status,cameras=self._wants_cameras(), **kwargs))
+            self._read_owner(self.server.service.status, cameras=self._wants_cameras(), **kwargs)
+        elif path == '/api/initialization':
+            self._json(200, {'initialization': self.server.initialization.status()})
         elif path == '/api/sensor-actions':
-            self._json(200, self.server.mission_call(self.server.service.sensor_action_history))
+            self._read_owner(self.server.service.sensor_action_history)
+        elif path == '/api/incident-page':
+            self._incident_page()
         elif (recording := RECORDING_URL.fullmatch(self.path)) is not None:
             self._recording(recording[1])
         elif (camera := CAMERA_REQUEST.fullmatch(self.path)) is not None:
@@ -129,6 +145,31 @@ class Handler(BaseHTTPRequestHandler):
             self._recording(recording[1], head=True)
         else:
             self._error(404, 'Unknown recording')
+
+    def _read_owner(self, operation, **options):
+        try:
+            self._json(200, self.server.available_call(operation, **options))
+        except RuntimeError as exc:
+            self._error(409, str(exc))
+
+    def _incident_page(self):
+        try:
+            query = self.path.partition('?')[2]
+            fields = parse_qs(query, max_num_fields=4, strict_parsing=True)
+            if set(fields) != {'clock_id', 'timestamp', 'revision', 'offset'} or any(len(v) != 1 for v in fields.values()):
+                raise ValueError('Expected a clock, timestamp, revision and offset')
+            clock_id = fields['clock_id'][0]
+            tokens = [fields[key][0] for key in ('timestamp', 'revision', 'offset')]
+            if len(clock_id) > 100 or any(not re.fullmatch(r'[0-9]{1,24}', token) for token in tokens):
+                raise ValueError('Invalid incident page parameters')
+            timestamp, revision, offset = map(int, tokens)
+            if not 24 <= offset <= 1024 or offset % 24:
+                raise ValueError('Invalid incident page offset')
+        except ValueError as exc:
+            self._error(400, str(exc))
+            return
+        self._read_owner(self.server.service.incident_page, clock_id=clock_id, timestamp=timestamp,
+                         revision=revision, offset=offset)
 
     def _same_origin_media(self):
         if (self.headers.get('Origin') not in (None, 'http://'+self.server.authority)
@@ -201,8 +242,13 @@ class Handler(BaseHTTPRequestHandler):
             if not 0 < length <= 4096:
                 self._error(413,'Command length outside limits'); return
             command=json.loads(self.rfile.read(length))
+            if self.headers.get('X-SenseFusion-Initialization'):
+                ticket = self.server.initialization.submit(self.server.runtime, self.server.service,
+                    self.headers['X-SenseFusion-Initialization'], self.headers.get('X-SenseFusion-Clock'), command)
+                self._json(202, {'initialization': ticket})
+                return
             kwargs = self._presentation_options()
-            self._json(200,self.server.mission_call(self.server.service.execute,command,cameras=self._wants_cameras(), **kwargs))
+            self._json(200,self.server.available_call(self.server.service.execute,command,cameras=self._wants_cameras(), **kwargs))
         except (ValueError,TypeError) as exc:
             self._error(400,str(exc))
         except RuntimeError as exc:

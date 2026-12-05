@@ -72,6 +72,10 @@ class SimulatedMissionSource:
         schedule = getattr(self._sampler, 'next_lidar_sample_ns', None)
         return schedule() if schedule is not None else None
 
+    @property
+    def duration_ns(self):
+        return getattr(self._sampler, 'duration_ns', None)
+
     def advance(self):
         self._current = self._tick = None
         if self._sampler is None:
