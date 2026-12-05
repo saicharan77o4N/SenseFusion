@@ -98,13 +98,17 @@ class RecordedFireSource:
     """One mission clock and one owned perception stack per runtime run."""
 
     def __init__(self, mission, pipeline, *, provenance, max_tied_observations=32,
-                 include_video=False, thermal_offset=0.0, synchronization_status="disabled"):
+                 include_video=False, thermal_offset=0.0, synchronization_status="disabled",
+                 perception=None, controllable_sensors=()):
         if not isinstance(mission, MissionIdentity) or mission.synthetic:
             raise ValueError("Recorded fire source requires a recorded mission identity")
         if type(max_tied_observations) is not int or max_tied_observations <= 0:
             raise ValueError("Timestamp group capacity must be a positive integer")
         self.mission = mission
         self._pipeline = pipeline
+        self._perception = perception
+        self.controllable_sensors = controllable_sensors
+        self._operator_overrides = None
         self._provenance = provenance
         self._tracker = RescueTracker(mission)
         self._max_ties = max_tied_observations
@@ -119,10 +123,27 @@ class RecordedFireSource:
         self._synchronization_status = synchronization_status
         self._video_frames = ()
 
+    def set_operator_overrides(self, disabled):
+        self._operator_overrides = disabled
+
+    def scheduled_failures(self, relative_ns):
+        injector = None if self._perception is None else self._perception.failure_injector
+        return {} if injector is None else injector.scheduled_failures(self._last_seconds)
+
     def _read(self):
         if self._eof:
             return None
-        while (item := self._pipeline.read()) is not None:
+        while True:
+            if self._operator_overrides is not None:
+                boundary = self._perception.peek_decision_seconds()
+                if boundary is not None and boundary >= 0:
+                    if self._perception.failure_injector is None:
+                        self._perception.failure_injector = FailureInjector()
+                    self._perception.failure_injector.set_operator_overrides(self._operator_overrides, boundary)
+                    self._operator_overrides = None
+            item = self._pipeline.read()
+            if item is None:
+                break
             now = item.fused.perception.timestamp_seconds
             if (isinstance(now, bool) or not isinstance(now, (int, float)) or not math.isfinite(now)
                     or (self._last_seconds is not None and now < self._last_seconds)):
@@ -153,7 +174,14 @@ class RecordedFireSource:
         timestamp_ns = latest.timestamp_ns
         observations = [latest.payload]
         events = list(latest.events)
-        while (following := self._read()) is not None:
+        while True:
+            if self._perception is not None:
+                next_time = self._perception.peek_decision_seconds()
+                if next_time is not None and round(next_time * _NS) != timestamp_ns:
+                    break
+            following = self._read()
+            if following is None:
+                break
             if following.timestamp_ns != timestamp_ns:
                 self._pending = following
                 break
@@ -202,6 +230,8 @@ class RecordedFireSource:
         self._video_frames = ()
         self._unknown = ()
         self._eof = True
+        self._operator_overrides = None
+        self._perception = None
         pipeline, self._pipeline = self._pipeline, None
         if pipeline is not None:
             pipeline.close()
@@ -234,13 +264,17 @@ def create_recorded_fire_runtime(config_path=_FIRE_CONFIG, *, perception_config_
             environment = getattr(pipeline.mission, "environment_pipeline", None) if include_video else None
             video = getattr(environment, "video_pipeline", None)
             thermal_offset = getattr(video, "applied_offset", 0.0)
+            perception = pipeline
             pipeline = RecoveryPipeline(pipeline)
             pipeline = FusionPipeline(pipeline)
             pipeline = MissingSensorPipeline(pipeline)
             return RecordedFireSource(mission, pipeline, provenance=run_config["provenance"],
                                       max_tied_observations=max_tied_observations, include_video=include_video,
                                       thermal_offset=thermal_offset,
-                                      synchronization_status=getattr(video, "synchronization_status", "disabled"))
+                                      synchronization_status=getattr(video, "synchronization_status", "disabled"),
+                                      perception=perception,
+                                      controllable_sensors=tuple(run_config.get("paths", {}).keys() &
+                                                                 {"rgb", "thermal", "gas", "temperature", "audio"}))
         except BaseException:
             pipeline.close()
             raise

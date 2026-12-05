@@ -219,10 +219,13 @@ class NavigationHealthPipeline:
         except BaseException:
             pipeline.close()
             raise
-    def read(self):
+    def read(self, *, operator_overrides=None):
         item=self.pipeline.read()
         if item is None: return None
-        if self.injector is not None: item,self.injection_state=self.injector.apply(item)
+        if self.injector is not None:
+            if operator_overrides is not None:
+                self.injector.set_operator_overrides(operator_overrides, item.relative_timestamp_ns)
+            item, self.injection_state = self.injector.apply(item)
         return MonitoredNavigationObservation(item,self.monitor.assess(item))
     def close(self): self.pipeline.close()
     def __enter__(self): return self

@@ -94,7 +94,7 @@ button:disabled, select:disabled { opacity: .46; }
 .spatial-status { display: grid; gap: .55rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr)); }
 .spatial-status > div { display: grid; align-content: start; gap: .3rem; padding: .65rem; border: 1px solid var(--line); border-radius: 7px; font-size: .8rem; }
 .spatial-status button { justify-self: start; }
-#sensors, #incidents, #fusion { margin-top: .85rem; }
+#faults, #sensors, #incidents, #fusion { margin-top: .85rem; }
 #fusion > p, #incidents > p { padding: .85rem; }
 .workspace.no-video { grid-template-columns: minmax(0, 1fr); }
 .workspace.no-video .controls { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
@@ -119,6 +119,17 @@ button:disabled, select:disabled { opacity: .46; }
 .fusion-grid, .interpretations { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: .55rem; }
 .fusion-grid article { font-size: .83rem; }
 .incident-group { display: grid; gap: .5rem; }
+.incident-filters { display: grid; gap: .55rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr)); }
+.fault-grid { display: grid; gap: .55rem; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.fault-card [data-state="recovering"] { color: var(--amber); }
+.incident-filters select { display: block; margin-top: .18rem; }
+.incident-group-toggle, .fault-toolbar, .fault-confirm { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+.fault-confirm { padding: .65rem; border: 1px solid var(--amber); border-radius: 7px; }
+.fault-card { grid-template-rows: auto auto minmax(2.25rem, auto) auto; }
+.fault-card button { align-self: end; }
+.fault-history { border-top: 1px solid var(--line); padding-top: .55rem; }
+.fault-history ol { max-height: 15rem; overflow: auto; }
+.fault-history li { padding-bottom: .3rem; }
 .intel-badges [data-state="critical"], .intel-badges [data-state="high"] { color: #ffad9d; }
 .technical-list { display: grid; gap: .4rem; margin-top: .35rem; }
 .technical-list li { border-top: 1px solid var(--line); padding-top: .3rem; }
@@ -158,6 +169,7 @@ button:disabled, select:disabled { opacity: .46; }
   .workspace { grid-template-columns: 1fr; }
   .camera-grid { grid-template-columns: 1fr; }
   .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fault-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 430px) {
   .topbar-inner { align-items: start; padding-block: .8rem; }

@@ -221,13 +221,16 @@ def project_incidents(data, now):
             if stamp is not None:
                 evidence.append(dict(sensor_id=source["sensor_id"], detector=source["detector"],
                     modality=source["modality"], source_timestamp_ns=stamp, cached=source["cached"],
-                    confidence=number(source["model_score"]), provenance=origin(source["provenance"])))
+                    confidence=number(source["model_score"]), provenance=origin(source["provenance"]),
+                    evidence_id=source.get("evidence_id"), measurement_id=source.get("measurement_id")))
         track = item.get("track") or {}
-        rows.append(dict(id=item["incident_id"], track_id=item["track_id"], kind=item["kind"],
+        rows.append(dict(id=item["incident_id"], event_id=event.get("event_id"),
+            event_timestamp_ns=event["decision_timestamp_ns"], track_id=item["track_id"], kind=item["kind"],
             semantic=item["semantic"], severity=item["severity"], state=item["state"],
             information_kind=item["information_kind"], evidence_status=item["evidence_status"],
             last_seen_ns=source_ns(item["last_seen_ns"], now), first_seen_ns=source_ns(track.get("first_seen_ns"), now),
             reliability=number(item["reliability"]), priority=number(item["priority_score"]),
+            priority_components=item.get("priority_components", {}), evidence_weight=number(item.get("evidence_weight")),
             review=item["stale_high_severity_attention"], location=location,
             localization_reason=event["localization_reason"], evidence=evidence,
             uncertainty=labels(event["uncertainty"]), reasons=labels(event["reasons"])))

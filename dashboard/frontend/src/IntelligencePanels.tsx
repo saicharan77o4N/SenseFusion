@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 import { duration } from './api.ts';
 import type { Assessment, Visualization } from './api.ts';
 import { metricNames } from './SensorPanels';
+import { allIncidents, historical, incidentLabels, presentIncidents } from './incidents';
+import type { IncidentFilters, IncidentView } from './incidents';
 
 const kinds = ['observed', 'inferred', 'unknown'] as const;
 const human = (value: string) => value.replaceAll('_', ' ');
@@ -61,18 +63,14 @@ export const FusionPanel = memo(function FusionPanel({ visual }: { visual: Visua
   </div>;
 });
 
-type IncidentView = NonNullable<Assessment['incidents']>['rows'][number];
-const incidentLabels: Record<string, string> = { person: 'Person', fire: 'Fire', smoke: 'Smoke',
-  thermal_hazard: 'Thermal hazard', hazardous_gas: 'Hazardous gas', temperature_alert: 'Temperature alert',
-  distress: 'Acoustic distress', explosion_like: 'Explosion-like sound' };
-
-function IncidentCard({ row, asOf }: { row: IncidentView; asOf: string }) {
+function IncidentCard({ row, asOf, current }: { row: IncidentView; asOf: string; current: boolean }) {
   const age = row.last_seen_ns === null ? null : duration(String(BigInt(asOf) - BigInt(row.last_seen_ns)));
   return <article className="sensor-card">
     <h3>{incidentLabels[row.kind] ?? human(row.kind)}</h3>
     <div className="intel-badges"><span className="tag" data-state={row.severity}>{row.severity}</span>
       <span className="tag" data-state={row.state}>{row.state}</span>
-      <span className={`tag ${row.information_kind}`}>{row.information_kind}</span></div>
+      <span className={`tag ${row.information_kind}`}>{row.information_kind}</span>
+      {historical(row, current) && <span className="tag">Historical evidence</span>}</div>
     <small>{human(row.semantic)} · {human(row.evidence_status)}</small>
     <small>{row.track === null ? 'No track identity' : `Track ${row.track}`} · {age === null ? 'No last-seen time' : `Last seen ${age} before report`}</small>
     <small>Priority {score(row.priority)} · Reliability {score(row.reliability)}</small>
@@ -80,7 +78,10 @@ function IncidentCard({ row, asOf }: { row: IncidentView; asOf: string }) {
     <div className="intel-muted">{row.location
       ? `Localized in ${row.location.coordinate_frame} · ±${row.location.uncertainty.toFixed(2)} m`
       : `Unlocalized · ${human(row.localization_reason)}`}</div>
-    <EvidenceDetails title="Incident provenance">{() => <>
+    <EvidenceDetails title="Incident evidence and priority">{() => <>
+      <div>Incident ID · {row.id}</div>
+      {row.eventId && <div>Latest event ID · {row.eventId}</div>}
+      {row.eventTime !== null && <div>Event decision {row.eventTime} ns</div>}
       {row.first_seen_ns && <div>First seen {row.first_seen_ns} ns</div>}
       {row.last_seen_ns && <div>Last seen {row.last_seen_ns} ns</div>}
       {row.location && <div>{row.location.position.map(value => value.toFixed(2)).join(', ')} m · {row.location.position_origin}
@@ -89,8 +90,16 @@ function IncidentCard({ row, asOf }: { row: IncidentView; asOf: string }) {
       <ul className="technical-list">{row.evidence.map((source, index) => <li key={index}>
         <strong>{source.sensor_id} · {human(source.detector)}</strong>
         <div>{source.modality} · {source.timestamp} ns{source.cached ? ' · Cached' : ''} · Model score {score(source.confidence)}</div>
+        {source.evidenceId && <div>Evidence · {source.evidenceId}</div>}
+        {source.measurementId && <div>Measurement · {source.measurementId}</div>}
         {source.provenance.map(([key, value]) => <div key={key}>{key} · {value}</div>)}
       </li>)}</ul>
+      {row.priorityComponents.length > 0 && <div className="intel-muted">
+        Priority factors · {row.priorityComponents.map(([name, points]) => human(name) + ' ' + points.toFixed(1)).join(' · ')}
+        {row.evidenceWeight !== null && ' · Evidence weight ' + row.evidenceWeight.toFixed(2)}
+        {row.state === 'resolved' && ' · Resolved entries rank last'}
+        {row.review && ' · Stale high-severity attention floor'}
+      </div>}
       {[...row.reasons, ...row.uncertainty].map((reason, index) => <div key={index}>{human(reason)}</div>)}
     </>}</EvidenceDetails>
   </article>;
@@ -99,22 +108,45 @@ function IncidentCard({ row, asOf }: { row: IncidentView; asOf: string }) {
 export const IncidentPanel = memo(function IncidentPanel({ report, current, synthetic }: {
   report: Assessment | null; current: boolean; synthetic: boolean;
 }) {
+  const [filters, setFilters] = useState<IncidentFilters>(allIncidents);
+  const [grouped, setGrouped] = useState(true);
   if (!report?.incidents) return <p className="intel-muted">No verified incident assessment for this mission.</p>;
   const { rows, total } = report.incidents;
+  const { groups, count } = presentIncidents(rows, filters, current, grouped);
+  const options = {
+    kind: Object.keys(incidentLabels), severity: ['unknown', 'low', 'medium', 'warning', 'high', 'critical'],
+    state: ['active', 'stale', 'resolved', 'unknown'], information: [...kinds, 'historical'],
+  };
   return <div className="intel-body">
     <div className="intel-badges">
       <span className={`tag ${current ? 'observed' : 'inferred'}`}>{current ? 'Current assessment' : 'Earlier assessment'}</span>
       {synthetic && <span className="tag">Synthetic evidence</span>}
     </div>
     <div className="intel-muted">As of {report.timestamp_ns} ns · Priority ranks operator attention.</div>
-    {rows.length === 0 && <div className="intel-muted">No incidents in this assessment.</div>}
-    {total > rows.length && <div className="intel-muted">Showing {rows.length} of {total} report entries.</div>}
-    {([true, false] as const).map(localized => {
-      const group = rows.filter(row => Boolean(row.location) === localized);
-      return group.length > 0 && <section key={String(localized)} className="incident-group">
-        <h3>{localized ? 'Localized incidents' : 'Unlocalized observations and warnings'}</h3>
-        <div className="fusion-grid">{group.map(row => <IncidentCard key={row.id} row={row} asOf={report.timestamp_ns} />)}</div>
-      </section>;
-    })}
+    <div className="incident-filters">
+      {([['kind', 'Type'], ['severity', 'Severity'], ['state', 'Lifecycle'], ['information', 'Information kind']] as const)
+        .map(([key, label]) => <label key={key}>{label}
+          <select value={filters[key]} onChange={event => setFilters({ ...filters, [key]: event.target.value })}>
+            <option value="">All</option>
+            {options[key].map(value => <option key={value} value={value}>{incidentLabels[value] ?? human(value)}</option>)}
+          </select>
+        </label>)}
+      <label className="incident-group-toggle"><input type="checkbox" checked={grouped}
+        onChange={event => setGrouped(event.target.checked)} /> Group similar unlocalized reports</label>
+    </div>
+    <p className="intel-muted">{count} of {rows.length} displayed report entries match.
+      {total > rows.length && ' This view filters the highest-ranked ' + rows.length + ' of ' + total + ' assessment entries.'}</p>
+    {count === 0 && <p className="intel-muted">{rows.length ? 'No incidents match the filters.' : 'No incidents in this assessment.'}</p>}
+    <div className="fusion-grid">
+      {groups.map(({ key, members }) => members.length === 1
+        ? <IncidentCard key={key} row={members[0]} asOf={report.timestamp_ns} current={current} />
+        : <article className="sensor-card incident-group" key={key}>
+          <h3>{incidentLabels[members[0].kind] ?? human(members[0].kind)} reports</h3>
+          <div className="intel-muted">Unlocalized · {members.length} report entries · Highest priority {score(members[0].priority)}</div>
+          <EvidenceDetails title="Inspect individual entries">{() => <>
+            {members.map(row => <IncidentCard key={row.id} row={row} asOf={report.timestamp_ns} current={current} />)}
+          </>}</EvidenceDetails>
+        </article>)}
+    </div>
   </div>;
 });

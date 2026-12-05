@@ -1,5 +1,5 @@
 import { active, api, currentAssessment, pollDelay, RejectedCommand } from './api.ts';
-import type { Command, Mission, Snapshot } from './api.ts';
+import type { Command, Mission, Playback, SensorAction, SensorCommand, Snapshot } from './api.ts';
 import { appendPose, mayKeepScan, sameFrame } from './spatial.ts';
 import type { SpatialHistory } from './spatial.ts';
 
@@ -17,6 +17,7 @@ type View = Snapshot & {
   mapReport: Snapshot['assessment'];
   mapHistory: SpatialHistory | null;
   assessmentFeedback: { state: 'pending' | 'error' | 'success'; message: string } | null;
+  sensorFeedback: { state: 'pending' | 'error' | 'success'; message: string } | null;
 };
 
 const browserTimers = {
@@ -30,11 +31,24 @@ function assessmentKey(snapshot: Snapshot) {
     p?.runtime.last_timestamp_ns, p?.assessment_revision]);
 }
 
+function matchingSensorAction(job: SensorCommand, identity: Playback['runtime']['mission'], receipt?: SensorAction | null) {
+  return identity?.mission_id === job.mission_id && identity.clock_id === job.clock_id &&
+    receipt?.command_id === job.command_id && receipt.revision === job.expected_revision + 1 &&
+    receipt.operation === job.operation ? receipt : null;
+}
+
+function sensorFeedback(receipt: SensorAction): NonNullable<View['sensorFeedback']> {
+  const messages = { pending: 'Sensor command accepted. Check the sensor state or action history for application.',
+    applied: 'The command applied to a published decision.', no_change: 'Accepted. The requested override state already matches.',
+    superseded: 'A newer command superseded this request.', not_applied: 'The mission ended before this command applied.' };
+  return { state: 'success', message: messages[receipt.status] };
+}
+
 export class PlaybackSession {
   private view: View = { selected: null, playback: null, assessment: null, assessmentError: null,
     cameras: null, visualization: null, missions: [],
     connection: 'connecting', pending: null, queued: false, suspended: false, evidenceVideo: false, message: null,
-    incidentReport: null, inspection: null, mapReport: null, mapHistory: null, assessmentFeedback: null };
+    incidentReport: null, inspection: null, mapReport: null, mapHistory: null, assessmentFeedback: null, sensorFeedback: null };
   private readonly listeners = new Set<() => void>();
   private timer: number | undefined;
   private next: Job | null = null;
@@ -64,7 +78,9 @@ export class PlaybackSession {
       if (!this.next && job.action !== 'connect' && ['poll', 'assess', 'refresh_cameras'].includes(this.view.pending)) {
         this.next = job;
         this.update({ queued: true, ...(job.action === 'assess' && job.force
-          ? { assessmentFeedback: { state: 'pending', message: 'Assessment queued…' } } : {}) });
+          ? { assessmentFeedback: { state: 'pending', message: 'Assessment queued…' } } : {}),
+          ...(job.action === 'sensor_override'
+            ? { sensorFeedback: { state: 'pending', message: 'Sensor command queued…' } } : {}) });
       }
       return;
     }
@@ -117,6 +133,7 @@ export class PlaybackSession {
       ...oldMap, reference: null, cloud: null, coverage: null, routes: [], trajectory: [], zones: [], alternative: null } } : null;
     this.update({ ...snapshot, cameras: this.view.evidenceVideo ? snapshot.cameras : null,
       assessment: report,
+      sensorFeedback: changed ? null : this.view.sensorFeedback,
       assessmentFeedback: changed || !live || (newTick && this.view.assessmentFeedback?.state !== 'pending')
         ? null : this.view.assessmentFeedback,
       incidentReport: live ? (report?.incidents ? report : changed ? null : this.view.incidentReport) : null,
@@ -129,7 +146,9 @@ export class PlaybackSession {
   private async run(job: Job) {
     const manualAssessment = job.action === 'assess' && job.force === true;
     this.update({ pending: job.action, message: null, ...(manualAssessment
-      ? { assessmentFeedback: { state: 'pending', message: 'Assessing the published decision…' } } : {}) });
+      ? { assessmentFeedback: { state: 'pending', message: 'Assessing the published decision…' } } : {}),
+      ...(job.action === 'sensor_override'
+        ? { sensorFeedback: { state: 'pending', message: 'Sending sensor command…' } } : {}) });
     try {
       if (job.action === 'connect') {
         const missions = await this.transport.catalog();
@@ -155,6 +174,11 @@ export class PlaybackSession {
         const matching = currentAssessment(snapshot.assessment, snapshot.playback);
         const report = manualAssessment && requestedKey !== assessmentKey(snapshot) ? null : matching;
         this.accept(job.action === 'assess' ? { ...snapshot, assessment: report } : snapshot, false);
+        if (job.action === 'sensor_override') {
+          const receipt = matchingSensorAction(job, snapshot.playback?.runtime.mission ?? null, snapshot.playback?.sensor_action);
+          if (!receipt) throw new Error('The command response has no matching receipt.');
+          this.update({ sensorFeedback: sensorFeedback(receipt) });
+        }
         if (manualAssessment) this.update({ assessmentFeedback: report
           ? { state: 'success', message: 'Assessment updated for this decision.' }
           : { state: 'error', message: snapshot.assessmentError ?? 'The assessment did not match the requested mission decision.' } });
@@ -164,6 +188,10 @@ export class PlaybackSession {
       this.next = null;
       this.attemptedAssessment = null;
       const detail = error instanceof Error ? error.message : 'Request failed.';
+      if (job.action === 'sensor_override') {
+        await this.reconcileSensorCommand(job, error, detail);
+        return;
+      }
       if (job.action === 'connect') {
         this.update({ connection: 'offline', selected: null, playback: null, assessment: null, cameras: null, visualization: null,
           incidentReport: null, inspection: null, mapReport: null, mapHistory: null, assessmentFeedback: null,
@@ -190,6 +218,36 @@ export class PlaybackSession {
       if (next) this.send(next);
       else this.schedule();
     }
+  }
+
+  private async reconcileSensorCommand(job: SensorCommand, error: unknown, detail: string) {
+    const rejected = error instanceof RejectedCommand;
+    const message = rejected ? detail : `Command outcome uncertain. ${detail}`;
+    try {
+      this.accept(await this.transport.status(this.view.evidenceVideo), false);
+    } catch {
+      this.update({ connection: 'offline', suspended: true, assessment: null, incidentReport: null,
+        mapReport: null, mapHistory: null, cameras: null, visualization: null, inspection: null,
+        sensorFeedback: { state: 'error', message: `${message} Reconnect to check the mission state.` } });
+      return;
+    }
+    if (!rejected) {
+      try {
+        const history = await this.transport.sensorHistory();
+        const receipt = matchingSensorAction(job, history.mission, history.actions.find(a => a.command_id === job.command_id));
+        if (receipt && history.history_version > (this.view.playback?.sensor_controls?.history_version ?? 0)) {
+          this.accept(await this.transport.status(this.view.evidenceVideo), false);
+        }
+        const live = this.view.playback?.runtime.mission;
+        if (receipt && live?.clock_id === history.mission?.clock_id) {
+          this.update({ sensorFeedback: sensorFeedback(receipt) });
+          return;
+        }
+      } catch {
+        // Status still depicts the latest confirmed published decision.
+      }
+    }
+    this.update({ sensorFeedback: { state: 'error', message } });
   }
 
   private cancelTimer() {

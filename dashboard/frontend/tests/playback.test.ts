@@ -1,13 +1,66 @@
 import assert from 'node:assert/strict';
 import { setImmediate } from 'node:timers/promises';
 import test from 'node:test';
-import { api, cameraUrl, currentAssessment, duration, parseSnapshot, pollDelay, RejectedCommand } from '../src/api.ts';
+import { api, cameraUrl, currentAssessment, duration, parseSensorHistory, parseSnapshot, pollDelay, RejectedCommand } from '../src/api.ts';
 import type { Command, Snapshot, State } from '../src/api.ts';
 import { PlaybackSession } from '../src/playback.ts';
 
 const EPOCH = '1583836591182590977';
 const CLOCK = { mission_id: 'demo', clock_id: 'run-one' };
 const IDLE = parseSnapshot({ selected: null, playback: null });
+const noActions = async () => ({ mission: null, history_version: 0, actions: [] });
+
+const faultCommand = { action: 'sensor_override', command_id: 'fault-1', ...CLOCK,
+  expected_revision: 0, operation: 'disable', sensors: ['rgb'] } as const;
+
+function faultWire(accepted = false) {
+  const snapshot = wire('paused', EPOCH);
+  const receipt = { command_id: 'fault-1', revision: 1, status: 'pending', operation: 'disable',
+    sensors: ['rgb'], changed_sensors: ['rgb'], superseded_sensors: [], accepted_timestamp_ns: EPOCH,
+    accepted_relative_ns: '0', effective_timestamp_ns: null, effective_relative_ns: null };
+  return { ...snapshot, playback: { ...snapshot.playback,
+    sensor_controls: { supported: ['rgb'], requested: accepted ? ['rgb'] : [], effective: [], scheduled: {},
+      revision: Number(accepted), history_version: Number(accepted) }, sensor_action: accepted ? receipt : null } };
+}
+
+test('sensor command feedback follows the server receipt while published evidence stays current', async () => {
+  let resolveCommand: (value: Snapshot) => void = () => {};
+  const { session } = fixture(() => new Promise(resolve => { resolveCommand = resolve; }),
+    async () => parseSnapshot(faultWire()));
+  const close = session.subscribe(() => {});
+  await setImmediate();
+  session.send({ ...faultCommand, sensors: ['rgb'] });
+  assert.equal(session.snapshot().sensorFeedback?.state, 'pending');
+  assert.deepEqual(session.snapshot().playback?.sensor_controls?.requested, []);
+  resolveCommand(parseSnapshot(faultWire(true)));
+  await setImmediate();
+  assert.equal(session.snapshot().sensorFeedback?.state, 'success');
+  assert.deepEqual(session.snapshot().playback?.sensor_controls?.requested, ['rgb']);
+  assert.deepEqual(session.snapshot().playback?.sensor_controls?.effective, []);
+  assert.equal(session.snapshot().playback?.runtime.last_timestamp_ns, EPOCH);
+  close();
+});
+
+test('lost sensor replies reconcile against history, while rejected commands show an error', async () => {
+  const record = faultWire(true).playback.sensor_action;
+  let attempt = 0;
+  const { session } = fixture(async () => {
+    if (++attempt === 1) throw new Error('lost reply');
+    throw new RejectedCommand('Stale sensor control revision');
+  }, async () => parseSnapshot(faultWire(attempt > 0)), undefined,
+  async () => parseSensorHistory({ mission: CLOCK, history_version: 1, actions: [record] }));
+  const close = session.subscribe(() => {});
+  await setImmediate();
+  session.send({ ...faultCommand, sensors: ['rgb'] });
+  await setImmediate();
+  assert.equal(session.snapshot().sensorFeedback?.state, 'success');
+  assert.deepEqual(session.snapshot().playback?.sensor_controls?.requested, ['rgb']);
+  session.send({ ...faultCommand, command_id: 'stale', sensors: ['rgb'] });
+  await setImmediate();
+  assert.equal(session.snapshot().sensorFeedback?.state, 'error');
+  assert.match(session.snapshot().sensorFeedback?.message ?? '', /Stale/);
+  close();
+});
 
 function wire(state: State, timestamp: string | null = null, identity = CLOCK) {
   return {
@@ -123,6 +176,7 @@ test('native preview leaves JPEG encoding opt-out through startup and playback',
   const session = new PlaybackSession({
     catalog: async () => [],
     inspect: async () => null,
+    sensorHistory: noActions,
     status: async (jpeg) => { requests.push(jpeg); return IDLE; },
     command: async (_command, jpeg) => {
       requests.push(jpeg);
@@ -139,14 +193,14 @@ test('native preview leaves JPEG encoding opt-out through startup and playback',
 });
 
 function fixture(command: (command: Command) => Promise<Snapshot>, status = async () => IDLE,
-  inspect: typeof api.inspect = async () => null) {
+  inspect: typeof api.inspect = async () => null, sensorHistory: typeof api.sensorHistory = noActions) {
   let id = 0;
   const pending = new Map<number, { callback: () => void; ms: number }>();
   const timers = {
     set(callback: () => void, ms: number) { pending.set(++id, { callback, ms }); return id; },
     clear(timer: number) { pending.delete(timer); },
   };
-  const session = new PlaybackSession({ catalog: async () => [], status, command, inspect }, timers);
+  const session = new PlaybackSession({ catalog: async () => [], status, command, inspect, sensorHistory }, timers);
   session.setEvidenceVideo(true);
   return {
     session, pending,

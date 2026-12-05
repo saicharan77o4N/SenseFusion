@@ -67,3 +67,10 @@ Run the exact loopback regression from Windows CMD.
 ```
 
 The script resumes and polls before the next deadline, pauses at 36.300 s, and issues two compact and one full forced assessment. All three preserve the mission clock, timestamp, decision count and revision. The actual compact packet was also validated and rendered through the frontend spatial component. For an interactive check, launch the dashboard, choose **Industrial disaster demo**, pause just before 36.300 s, use **Single step** to reach it, then select **Assess current tick** in **Spatial intelligence**. The time should remain 36.300 s, the route card should show the rejection and the sensor-local view should display the returns. Final checks passed 687 Python and 30 frontend tests, the production build, pip check and Git whitespace checks.
+
+### Pending manual checks for Step 44
+
+- Complete navigation outage in the simulator.
+- Recovery and continuity segment transitions in the simulator.
+- Original recorded navigation visualization.
+- Extended recorded navigation visualization.

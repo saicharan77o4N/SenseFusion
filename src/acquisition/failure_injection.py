@@ -106,6 +106,23 @@ class FailureInjector:
         self._visual_boundaries = {}
         self._manual_changes = []
         self._manual_cursor = 0
+        self._operator_disabled = frozenset()
+        self._operator_edges = {}
+
+    def set_operator_overrides(self, disabled, now):
+        """Change interactive dropout at the next unprocessed decision."""
+        for modality in self._operator_disabled ^ disabled:
+            self._operator_edges[modality] = now
+            self._readings.pop(modality, None)
+        self._operator_disabled = disabled
+
+    def scheduled_failures(self, now):
+        result = {}
+        for modality in ALLOWED:
+            modes = [i.mode for i in self.intervals if i.modality == modality and i.start_seconds <= now < i.end_seconds]
+            if modes:
+                result[modality] = min(modes, key=PRIORITY.get).value
+        return result
 
     @classmethod
     def from_file(cls, path):
@@ -140,7 +157,8 @@ class FailureInjector:
 
     def _mode(self, modality, now):
         modes = [i.mode for i in self.intervals + tuple(self._manual_history) if i.modality == modality and i.start_seconds <= now < i.end_seconds]
-        if modality in self._manual_open and self._manual_open[modality] <= now:
+        if ((modality in self._manual_open and self._manual_open[modality] <= now)
+            or (modality in self._operator_disabled and self._operator_edges[modality] <= now)):
             modes.append(FailureMode.UNAVAILABLE)
         return min(modes, key=PRIORITY.get) if modes else None
 
@@ -156,9 +174,11 @@ class FailureInjector:
             previous = self._last_modes.get(modality)
             current = self._mode(modality, now)
             manual = [(t, enabled) for t, m, enabled in pending if m == modality]
+            edge = self._operator_edges.get(modality)
+            operator_changed = edge is not None and (self._last_time is None or self._last_time < edge) and edge <= now
             crossed = (any((self._last_time is None or self._last_time < edge) and edge <= now
                 for i in self.intervals + tuple(self._manual_history) if i.modality == modality for edge in (i.start_seconds, i.end_seconds)) or
-                bool(manual) or (modality in self._manual_open and (self._last_time is None or self._last_time < self._manual_open[modality]) and self._manual_open[modality] <= now))
+                operator_changed or bool(manual) or (modality in self._manual_open and (self._last_time is None or self._last_time < self._manual_open[modality]) and self._manual_open[modality] <= now))
             if current != previous or crossed:
                 self._generation[modality] += 1
                 if modality == 'audio':
@@ -180,7 +200,7 @@ class FailureInjector:
                         events.append(RestorationEvent(modality, stamp, self._generation[modality]))
                 if modality in ('rgb', 'thermal') and manual:
                     self._visual_boundaries[modality] = max(t for t, _ in manual)
-                if modality in ('rgb', 'thermal') and (current != previous or manual):
+                if modality in ('rgb', 'thermal') and (current != previous or manual or operator_changed):
                     self._frames.pop(modality, None)
             self._last_modes[modality] = current
         self._last_time = now
@@ -196,7 +216,9 @@ class FailureInjector:
             frame = frames.get(modality)
             mode = self._last_modes[modality]
             adjusted_time = None if frame is None else frame.timestamp_seconds + (thermal_offset if modality == 'thermal' else 0.)
-            if mode is FailureMode.UNAVAILABLE or (frame is not None and modality in self._visual_boundaries and adjusted_time <= self._visual_boundaries[modality]):
+            if mode is FailureMode.UNAVAILABLE or (frame is not None and (
+                (modality in self._visual_boundaries and adjusted_time <= self._visual_boundaries[modality])
+                or adjusted_time < self._operator_edges.get(modality, -math.inf))):
                 frames[modality] = None
             elif frame is not None and mode is not None:
                 data = frame.frame
@@ -213,9 +235,10 @@ class FailureInjector:
         for modality in ('gas', 'temperature'):
             reading = getattr(env, modality)
             mode = self._last_modes[modality]
-            if mode is None and reading is not None:
+            predates_override = reading is not None and reading.timestamp_seconds < self._operator_edges.get(modality, -math.inf)
+            if mode is None and reading is not None and not predates_override:
                 self._readings[modality] = reading
-            if mode is FailureMode.UNAVAILABLE:
+            if mode is FailureMode.UNAVAILABLE or predates_override:
                 updates.update({modality: None, modality + '_age_seconds': None, modality + '_state': 'unavailable'})
             elif mode is FailureMode.STALE:
                 old = self._readings.get(modality)
@@ -235,6 +258,8 @@ class FailureInjector:
         if self._mode('audio', now) is FailureMode.UNAVAILABLE:
             return AudioSelection(None, None, 'unavailable', False)
         start, end = w.mission_start_timestamp, w.mission_end_timestamp
+        if start < self._operator_edges.get('audio', -math.inf):
+            return AudioSelection(None, None, 'unavailable', False)
         if self._audio_boundary is not None and end <= self._audio_boundary:
             return AudioSelection(None, None, 'unavailable', False)
         intervals = [i for i in self.intervals + tuple(self._manual_history) if i.modality == 'audio' and i.start_seconds < end and i.end_seconds > start]

@@ -18,7 +18,8 @@ from src.perception.detection import Detection, DetectionResult
 from src.perception.perception_pipeline import ComponentResult, PerceptionObservation, PerceptionPipeline
 from src.perception.thermal_detector import ThermalEvidence
 from src.rescue import InformationKind, MissionIdentity
-from src.runtime import MissionDefinition, MissionMode, MissionRuntime, RecordedFireSource, create_recorded_fire_runtime
+from src.runtime import (MissionDefinition, MissionMode, MissionRuntime, PlaybackController,
+                         RecordedFireSource, create_recorded_fire_runtime)
 from tests.test_failure_injection import mission as fire_input
 
 
@@ -264,6 +265,35 @@ class ProductionFireCompositionTests(unittest.TestCase):
         self.assertTrue(runtime.snapshot()["cleanup_uncertain"])
         with self.assertRaises(RuntimeError):
             runtime.restart()
+
+    def test_lookahead_keeps_equal_time_group_eligible_for_operator_dropout(self):
+        acquisition = Sequence([fire_input(0.), fire_input(1.), fire_input(1.), fire_input(2.)])
+        with (patch("src.runtime.fire_source.load_config", return_value={**self.config, "paths": {"rgb": "rgb"}}),
+              patch("src.runtime.fire_source.build_pipeline", return_value=acquisition),
+              patch("src.perception.perception_pipeline.PerceptionPipeline", side_effect=self.fake_perception)):
+            player = PlaybackController(create_recorded_fire_runtime(), speed=None)
+            identity = player.start(paused=True)["runtime"]["mission"]
+        self.addCleanup(player.stop)
+        first = player.step()
+        self.assertEqual(acquisition.reads, 2)
+        self.assertEqual(self.perceptions[0]._last_time, 0.)
+        scope = {key: identity[key] for key in ("mission_id", "clock_id")}
+        queued = player.sensor_override(**scope, operation="disable", expected_revision=0,
+                                        command_id="drop-rgb", sensors=["rgb"])
+        self.assertEqual(queued["runtime"], first["runtime"])
+        affected = player.step()
+        self.assertEqual(affected["runtime"]["last_timestamp_ns"], 1_000_000_000)
+        rows = affected["runtime"]["current"]["observations"]
+        self.assertEqual(len(rows), 2)
+        self.assertTrue(all(row["frames"]["rgb"] is None for row in rows))
+        self.assertTrue(all(event["information_kind"] != "observed"
+                            for row in rows for event in row["rescue_events"] if event["kind"] == "person"))
+        player.sensor_override(**scope, operation="restore", expected_revision=1,
+                               command_id="restore-rgb", sensors=["rgb"])
+        row, = player.step()["runtime"]["current"]["observations"]
+        self.assertIsNotNone(row["frames"]["rgb"])
+        self.assertTrue(any(sensor["modality"] == "rgb" and sensor["state"] == "recovering"
+                            for sensor in row["recovery"]["observations"]))
 
 
 if __name__ == "__main__":

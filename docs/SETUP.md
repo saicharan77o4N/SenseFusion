@@ -122,3 +122,15 @@ The dashboard defaults to the measured dense simulated navigation profile. For c
 ```
 
 The short HTTP performance smoke uses the existing development `psutil` package. The scripts use local recordings and write generated packets under `outputs\`. [Evaluation details](SPATIAL_INTELLIGENCE_40.md)
+
+## Interactive sensor fault injection
+
+Launch the React dashboard with the build and launch commands above. Choose a mission, select **Start**, then open **Sensor fault injection**. Use **Inject failure** or **Restore** for an individual modality. **Inject all supported failures** opens an inline confirmation. **Clear all operator overrides** preserves configured scheduled failures. When paused, **Single step** publishes the next decision. **Operator action history** shows the accepted and applied mission-relative times. The **Rescue incidents** panel filters the existing report and expands individual entries within groups.
+
+```cmd
+.conda-env\python.exe -B scripts\evaluate_interactive_failures_41.py
+.conda-env\python.exe -B scripts\evaluate_spatial_dashboard_40.py --paused-assessment
+.conda-env\python.exe -B scripts\evaluate_recovery.py
+```
+
+The Step 41 evaluator uses the existing local recordings, FireWatch CPU by default and the configured dense simulator profile. It exports the Step 40 revision locally for comparison and writes `docs\INTERACTIVE_FAILURE_41_RESULTS.json`. [Step 41 contracts, supported sources and browser checklist](INTERACTIVE_FAILURE_CONTROLS_41.md)

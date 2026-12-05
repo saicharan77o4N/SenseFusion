@@ -117,6 +117,11 @@ class DashboardService:
         mission, timestamp, _ = self.player.published_video()
         return self.cameras.image(name, token, mission, timestamp)
 
+    def sensor_action_history(self):
+        if self.player is None:
+            return {'mission': None, 'history_version': 0, 'actions': []}
+        return exact_json(self.player.sensor_action_history())
+
     def execute(self, command, *, cameras=False, compact=False, visualization=False):
         if not isinstance(command, dict):
             raise ValueError('Expected a JSON command object')
@@ -124,7 +129,9 @@ class DashboardService:
         if not isinstance(action, str):
             raise ValueError('Expected an action string')
         allowed = {'start': {'action', 'mission', 'paused'}, 'restart': {'action', 'paused'},
-                   'set_speed': {'action', 'speed'}, 'assess': {'action', 'force'}}
+                   'set_speed': {'action', 'speed'}, 'assess': {'action', 'force'},
+                   'sensor_override': {'action', 'command_id', 'mission_id', 'clock_id',
+                                       'expected_revision', 'operation', 'sensors'}}
         simple = ('pause','resume','step','stop','poll','request_return','cancel_return')
         if action not in allowed and action not in simple:
             raise ValueError('Unknown action')
@@ -152,6 +159,12 @@ class DashboardService:
         if self.player is None:
             raise RuntimeError('Start a mission first')
         p = self.player
+        if action == 'sensor_override':
+            required = allowed[action] - {'sensors'}
+            if not required.issubset(command):
+                raise ValueError('Sensor override requires command ID, mission, clock, revision and operation')
+            arguments = {key: command[key] for key in required - {'action'}}
+            return self._reply(p.sensor_override(**arguments, sensors=command.get('sensors'), compact=compact), **options)
         if action == 'assess':
             force = command.get('force', False)
             report = p.assess(force=force)

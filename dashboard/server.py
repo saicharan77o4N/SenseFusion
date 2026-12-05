@@ -77,11 +77,11 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Referrer-Policy','no-referrer')
         if content_type == 'image/jpeg':
             self.send_header('Cross-Origin-Resource-Policy','same-origin')
-        self.end_headers()
         try:
+            self.end_headers()
             if self.command != 'HEAD':
                 self.wfile.write(data)
-        except (BrokenPipeError,ConnectionResetError):
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
             pass
 
     def _json(self,status,value):
@@ -109,6 +109,8 @@ class Handler(BaseHTTPRequestHandler):
         elif path == '/api/status':
             kwargs = self._presentation_options()
             self._json(200,self.server.mission_call(self.server.service.status,cameras=self._wants_cameras(), **kwargs))
+        elif path == '/api/sensor-actions':
+            self._json(200, self.server.mission_call(self.server.service.sensor_action_history))
         elif (recording := RECORDING_URL.fullmatch(self.path)) is not None:
             self._recording(recording[1])
         elif (camera := CAMERA_REQUEST.fullmatch(self.path)) is not None:

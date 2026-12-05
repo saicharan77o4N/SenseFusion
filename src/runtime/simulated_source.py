@@ -12,6 +12,7 @@ from src.simulation import FacilityEnvironment, SimulatedSensors
 from src.simulation.navigation import DENSE_LIDAR_BEAMS, DENSE_ODOMETRY, SimulatedNavigation
 from src.simulation.rescue_integration import SimulatedRescueIntegration
 from src.simulation.perception import ProxyResult
+from src.simulation.sensors import MODALITIES
 from .mission_runtime import MissionDefinition, MissionMode, MissionSample, validate_report_identity
 from .navigation_source import RecordedNavigationRuntime, _check_return_timestamps, _display_ray_space, _display_scan
 
@@ -42,6 +43,8 @@ class SimulatedMissionSource:
     Consume all intervening due times. Controls apply at the next LiDAR decision,
     not an intermediate IMU poll. No lookahead past the emitted decision.
     """
+    controllable_sensors = MODALITIES
+
     def __init__(self, mission, sampler, integration, *, display_cell_limit=512, max_polls_per_tick=4096,
                  display_scan_limit=0):
         if not isinstance(mission, MissionIdentity) or not mission.synthetic or integration.mission != mission:
@@ -57,6 +60,12 @@ class SimulatedMissionSource:
         self._last_poll = -1
         self._polls = 0
         self.pending_return_control = None
+
+    def set_operator_overrides(self, disabled):
+        self._sampler.set_operator_overrides(disabled)
+
+    def scheduled_failures(self, relative_ns):
+        return self._sampler.scheduled_failures(relative_ns)
 
     def next_decision_timestamp_ns(self):
         """Every scheduled LiDAR delivery, including outages, emits a decision."""

@@ -37,6 +37,23 @@ class NavigationFailureInjector:
         self.intervals=tuple(intervals)
         if any(not isinstance(x,NavigationFailureInterval) for x in self.intervals) or isinstance(density_fraction,bool) or not isinstance(density_fraction,(float,int)) or not 0<=density_fraction<=1: raise ValueError('Invalid navigation injector configuration')
         self.density_fraction=float(density_fraction); self._manual={}; self._manual_history=[]; self._last_time=None; self._previous=set(); self._gps=None
+        self._operator_disabled = frozenset()
+        self._gps_restored_ns = None
+
+    def set_operator_overrides(self, disabled, relative_ns):
+        if 'gps' in self._operator_disabled - disabled:
+            self._gps_restored_ns = relative_ns
+        if 'gps' in disabled:
+            self._gps = None
+        self._operator_disabled = disabled
+
+    def scheduled_failures(self, now):
+        result = {}
+        for interval in self.intervals:
+            if interval.start_ns <= now < interval.end_ns:
+                if result.get(interval.modality) != NavigationFailureMode.UNAVAILABLE.value:
+                    result[interval.modality] = interval.mode.value
+        return result
     def disable(self,modality,relative_ns):
         self._manual_time(modality,relative_ns); self._manual.setdefault(modality,relative_ns)
     def enable(self,modality,relative_ns):
@@ -50,10 +67,13 @@ class NavigationFailureInjector:
         if type(now) is not int or now<0 or (self._last_time is not None and now<self._last_time): raise ValueError('Failure injection times must be nondecreasing')
         self._last_time=now
         active={(x.modality,x.mode) for x in self.intervals if x.start_ns<=now<x.end_ns}
-        active.update((m,NavigationFailureMode.UNAVAILABLE) for m in self._manual)
+        active.update((m,NavigationFailureMode.UNAVAILABLE) for m in set(self._manual) | self._operator_disabled)
         modes={m:(NavigationFailureMode.UNAVAILABLE if (m,NavigationFailureMode.UNAVAILABLE) in active else next((x for mod,x in active if mod==m),None)) for m in ('gps','lidar','imu')}
         gps=obs.gps; lidar=obs.lidar; samples=obs.imu_readings; imu_state=obs.imu_availability
-        if modes['gps']==NavigationFailureMode.UNAVAILABLE: gps=GpsSelection(None,None,'unavailable',False)
+        if (modes['gps'] == NavigationFailureMode.UNAVAILABLE or
+            (self._gps_restored_ns is not None and gps is not None and gps.reading is not None
+             and gps.reading.timestamp_ns - (obs.timestamp_ns - now) < self._gps_restored_ns)):
+            gps = GpsSelection(None, None, 'unavailable', False)
         elif modes['gps']==NavigationFailureMode.STALE:
             gps=GpsSelection(self._gps,obs.timestamp_ns-self._gps.timestamp_ns,'stale',False) if self._gps is not None else GpsSelection(None,None,'unavailable',False)
         elif gps is not None and gps.reading is not None: self._gps=gps.reading

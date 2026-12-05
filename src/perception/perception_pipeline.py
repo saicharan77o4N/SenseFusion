@@ -48,6 +48,8 @@ class PerceptionPipeline:
         if any(isinstance(v,bool) or not isinstance(v,(int,float)) or not math.isfinite(v) or v<=0 for v in (self.speech_max_age,context)):
             raise ValueError('Invalid speech context or maximum age')
         self.mission = mission; self._closed = False; self._close_error = None; self._last_time = None
+        self._next_input = None
+        self._input_eof = False
         try:
             if health_monitor is None:
                 health_path = root / 'config/sensor_health.json'
@@ -168,12 +170,15 @@ class PerceptionPipeline:
             temperature=adjusted['temperature'][0],temperature_state=adjusted['temperature'][1],temperature_age_seconds=adjusted['temperature'][2])
         return view,adjusted
 
-    def read(self):
-        if self._closed: return None
-        try:
+    def peek_decision_seconds(self):
+        """Buffer one acquisition group without running perception or health."""
+        if self._closed or self._input_eof:
+            return None
+        if self._next_input is None:
             mission = self.mission.read()
             if mission is None:
-                self.close(); return None
+                self._input_eof = True
+                return None
             video = mission.environment.video
             frame_map = video.frames
             video_pipeline = getattr(getattr(self.mission, 'environment_pipeline', None), 'video_pipeline', None)
@@ -183,7 +188,19 @@ class PerceptionPipeline:
             now = max(times + ([] if self._last_time is None else [self._last_time]))
             if not math.isfinite(now):
                 raise ValueError('Mission decision timestamps must be finite')
+            self._next_input = mission, now, offset
+        return self._next_input[1]
+
+    def read(self):
+        if self._closed: return None
+        try:
+            if self.peek_decision_seconds() is None:
+                self.close(); return None
+            mission, now, offset = self._next_input
+            self._next_input = None
             self._last_time = now
+            video = mission.environment.video
+            frame_map = video.frames
             if self.failure_injector is not None:
                 mission, self.injection_state = self.failure_injector.apply_mission(mission, now, thermal_offset=offset)
                 generation = self.injection_state.audio_generation
@@ -324,6 +341,7 @@ class PerceptionPipeline:
                                measurement_id=self._future_identity, content_revision=self._future_revision)
 
     def close(self):
+        self._next_input = None
         if self._closed:
             if self._close_error is not None:
                 raise self._close_error

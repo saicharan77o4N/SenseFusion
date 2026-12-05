@@ -6,6 +6,7 @@ from threading import Lock
 from time import monotonic_ns
 
 from .mission_runtime import RuntimeState, validate_report_identity
+from .sensor_controls import SensorControls
 
 
 _RATIOS = {0.5: (1, 2), 1: (1, 1), 2: (2, 1), 4: (4, 1)}
@@ -57,6 +58,8 @@ class PlaybackController:
         self._reset()
 
     def _reset(self):
+        self._sensor_controls = SensorControls(self._runtime.controllable_sensors)
+        self._scheduled_failures = {}
         self._staged = None
         self._visible_video = self._staged_video = ()
         self._wall_anchor = self._source_anchor = self._release_wall = None
@@ -100,6 +103,14 @@ class PlaybackController:
         mission = self._visible["mission"]
         return None if mission is None else (mission["mission_id"], mission["clock_id"], self._visible["last_timestamp_ns"])
 
+    def _relative_time(self):
+        current = self._visible["current"]
+        if current is None:
+            return None
+        fallback = (self._visible["elapsed_ns"] if self._visible["time_basis"] == "recorded_epoch_ns"
+                    else self._visible["last_timestamp_ns"])
+        return current.get("relative_timestamp_ns", fallback)
+
     def _assessment_blocked_reason(self):
         if self._staged is not None:
             return "unpublished_decision_staged"
@@ -134,6 +145,8 @@ class PlaybackController:
             "assessment_blocked_reason": self._assessment_blocked_reason(),
             "assessment_revision": self._assessment_revision,
             "assessment_wall_ns": self._assessment_wall_ns,
+            "sensor_controls": (None if visible["mission"] is None else
+                                self._sensor_controls.status(dict(self._scheduled_failures))),
             "acknowledgement": None if action is None else {"action": action, "state": state},
         }
 
@@ -149,6 +162,9 @@ class PlaybackController:
         self._staged = None
         self._visible_video = self._staged_video = ()
         self._visible = snapshot
+        if snapshot["state"] in ("completed", "stopped", "failed"):
+            self._sensor_controls.finish()
+            self._scheduled_failures = {}
 
     def _open(self, operation, action, paused):
         previous_mission = self._visible["mission"]
@@ -218,6 +234,7 @@ class PlaybackController:
             if deadline is not None and self._now() < deadline:
                 return
             try:
+                self._sensor_controls.acquire(self._runtime.set_operator_overrides)
                 snapshot = self._runtime.step() if step else self._runtime.poll()
             except KeyboardInterrupt:
                 self._terminal(self._runtime.snapshot())
@@ -234,6 +251,9 @@ class PlaybackController:
         self._visible, self._staged = self._staged, None
         self._visible_video, self._staged_video = self._staged_video, ()
         self._visible["state"] = expected.value
+        relative_ns = self._relative_time()
+        self._sensor_controls.publish(self._visible["last_timestamp_ns"], relative_ns)
+        self._scheduled_failures = self._runtime.scheduled_sensor_failures(relative_ns)
         if self._source_anchor is None or step:
             self._reanchor(now)
         elif self._speed is not None:
@@ -253,8 +273,9 @@ class PlaybackController:
                           or monotonic_ns() - started >= 60_000_000):
                 break
             previous = self._visible["last_timestamp_ns"]
+            transition = self._sensor_controls.requested != self._sensor_controls.effective
             self._advance(step=False)
-            if (self._visible["state"] != "running" or self._staged is not None
+            if (transition or self._visible["state"] != "running" or self._staged is not None
                     or self._visible["last_timestamp_ns"] == previous):
                 break
         return self._status(compact=compact)
@@ -281,7 +302,7 @@ class PlaybackController:
             self._assessment_wall_ns += self._now() - started
             self._visible = self._runtime.snapshot()
             if self._visible["current"] is None:
-                self._visible_video = ()
+                self._terminal(self._visible)
         if report is not None:
             validate_report_identity(report, mission=self._runtime.mission, timestamp_ns=key[-1])
             self._assessment_key = key
@@ -315,6 +336,22 @@ class PlaybackController:
     @_serialized
     def cancel_return(self):
         return self._return_control("cancel_return")
+
+    @_serialized
+    def sensor_override(self, *, mission_id, clock_id, compact=False, **command):
+        identity = self._identity()
+        if (not isinstance(mission_id, str) or not isinstance(clock_id, str)
+                or identity is None or identity[:2] != (mission_id, clock_id)):
+            raise RuntimeError("Sensor command mission or clock is stale")
+        if self._runtime.state not in (RuntimeState.RUNNING, RuntimeState.PAUSED):
+            raise RuntimeError("Sensor overrides require a running or paused mission")
+        receipt = self._sensor_controls.queue(**command, timestamp_ns=identity[-1], relative_ns=self._relative_time())
+        return {**self._status("sensor_override", compact=compact), "sensor_action": receipt}
+
+    @_serialized
+    def sensor_action_history(self):
+        return {"mission": deepcopy(self._visible["mission"]), "history_version": self._sensor_controls.history_version,
+                "actions": self._sensor_controls.history()}
 
     @_serialized
     def status(self, *, compact=False):

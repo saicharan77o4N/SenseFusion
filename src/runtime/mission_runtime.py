@@ -330,6 +330,19 @@ class MissionRuntime:
                 return read(self._live)
         return ()
 
+    @property
+    def controllable_sensors(self):
+        return getattr(self._source, 'controllable_sensors', ())
+
+    def set_operator_overrides(self, disabled):
+        if self._state not in self._ACTIVE or not disabled.issubset(self.controllable_sensors):
+            raise RuntimeError('Operator overrides require supported sensors on an active mission')
+        self._source.set_operator_overrides(disabled)
+
+    def scheduled_sensor_failures(self, relative_ns):
+        schedule = getattr(self._source, 'scheduled_failures', None)
+        return {} if schedule is None else schedule(relative_ns)
+
     def next_decision_timestamp_ns(self):
         """Read an optional exact publication schedule without advancing the source."""
         if self._state in self._ACTIVE:

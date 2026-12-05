@@ -6,11 +6,15 @@ const speeds = [0.5, 1, 2, 4] as const;
 
 export type Speed = (typeof speeds)[number] | null;
 export type State = (typeof states)[number];
+export type SensorOperation = 'disable' | 'restore' | 'disable_all' | 'restore_all';
+export type SensorCommand = { action: 'sensor_override'; command_id: string; mission_id: string; clock_id: string;
+  expected_revision: number; operation: SensorOperation; sensors?: Modality[] };
 export type Command =
   | { action: 'start'; mission: string; paused?: boolean }
   | { action: 'restart'; paused?: boolean }
   | { action: 'set_speed'; speed: Speed }
   | { action: 'assess'; force?: boolean }
+  | SensorCommand
   | { action: 'pause' | 'resume' | 'step' | 'stop' | 'poll' | 'request_return' | 'cancel_return' };
 
 function invalid(field: string): never {
@@ -115,6 +119,8 @@ function parsePlayback(value: unknown) {
     last_release_lag_ns: nullableNanos(p.last_release_lag_ns, 'last_release_lag_ns'),
     assessment_due: bool(p.assessment_due, 'assessment_due'),
     assessment_revision: count(p.assessment_revision, 'assessment_revision'),
+    sensor_controls: p.sensor_controls == null ? null : parseSensorControls(p.sensor_controls),
+    sensor_action: p.sensor_action == null ? null : parseSensorAction(p.sensor_action),
   };
 }
 
@@ -218,6 +224,54 @@ export function cameraUrl(name: CameraName, feed: CameraFeed | null) {
 
 export const modalities = ['rgb', 'thermal', 'audio', 'gas', 'temperature', 'gps', 'lidar', 'imu'] as const;
 export type Modality = (typeof modalities)[number];
+const sensorOperations = ['disable', 'restore', 'disable_all', 'restore_all'] as const;
+const applicationStates = ['pending', 'applied', 'superseded', 'no_change', 'not_applied'] as const;
+
+function sensorList(value: unknown) {
+  const rows = bounded(value, modalities.length, 'control sensors', entry => choice(entry, modalities, 'control sensor'));
+  if (new Set(rows).size !== rows.length) invalid('duplicate control sensors');
+  return rows;
+}
+
+function parseSensorControls(value: unknown) {
+  const c = object(value, 'sensor controls');
+  const supported = sensorList(c.supported);
+  const requested = sensorList(c.requested);
+  const effective = sensorList(c.effective);
+  const scheduled: Partial<Record<Modality, string>> = {};
+  for (const [key, value] of Object.entries(object(c.scheduled, 'scheduled faults'))) {
+    const modality = choice(key, modalities, 'scheduled sensor');
+    scheduled[modality] = string(value, 'scheduled mode');
+  }
+  if ([...requested, ...effective].some(m => !supported.includes(m))) invalid('unsupported override');
+  return { supported, requested, effective, scheduled,
+    revision: count(c.revision, 'control revision'), history_version: count(c.history_version, 'history version') };
+}
+
+function parseSensorAction(value: unknown) {
+  const a = object(value, 'sensor action');
+  const status = choice(a.status, applicationStates, 'application status');
+  const effective = nullableNanos(a.effective_timestamp_ns, 'effective timestamp');
+  const accepted = nullableNanos(a.accepted_timestamp_ns, 'accepted timestamp');
+  const effectiveRelative = nullableNanos(a.effective_relative_ns, 'effective relative time');
+  const acceptedRelative = nullableNanos(a.accepted_relative_ns, 'accepted relative time');
+  if ((status === 'applied') !== (effective !== null) || (effective === null) !== (effectiveRelative === null) ||
+      (accepted === null) !== (acceptedRelative === null) ||
+      (accepted !== null && effective !== null && BigInt(effective) <= BigInt(accepted))) invalid('action timing');
+  return { command_id: string(a.command_id, 'command id'), revision: count(a.revision, 'action revision'),
+    operation: choice(a.operation, sensorOperations, 'operation'), sensors: sensorList(a.sensors),
+    changed_sensors: sensorList(a.changed_sensors), superseded_sensors: sensorList(a.superseded_sensors),
+    status, accepted_relative_ns: acceptedRelative, effective_relative_ns: effectiveRelative };
+}
+
+export type SensorAction = ReturnType<typeof parseSensorAction>;
+
+export function parseSensorHistory(value: unknown) {
+  const h = object(value, 'sensor action history');
+  return { mission: h.mission === null ? null : mission(h.mission),
+    history_version: count(h.history_version, 'history version'),
+    actions: bounded(h.actions, 32, 'sensor actions', parseSensorAction) };
+}
 const healthStates = ['healthy', 'degraded', 'stale', 'unavailable', 'invalid', 'failed', 'recovering', 'unknown'] as const;
 const kinds = ['observed', 'inferred', 'unknown'] as const;
 const finite = (value: unknown, field: string) =>
@@ -267,17 +321,25 @@ function parseIncidents(value: unknown, identity: ReturnType<typeof mission>, no
     if (first !== null && (last === null || BigInt(first) > BigInt(last))) invalid('incident freshness');
     const kind = choice(i.information_kind, kinds, 'information kind');
     if (location && kind !== 'observed') invalid('incident spatial evidence kind');
-    return { id: string(i.id, 'incident id'), track: i.track_id === null ? null : count(i.track_id, 'track id'),
+    const points = object(i.priority_components ?? {}, 'priority components');
+    return { id: string(i.id, 'incident id'), eventId: optionalText(i.event_id ?? null, 'event id'),
+      eventTime: sourceTime(i.event_timestamp_ns ?? null, now),
+      track: i.track_id === null ? null : count(i.track_id, 'track id'),
       kind: string(i.kind, 'event kind'), semantic: string(i.semantic, 'semantic'),
       severity: string(i.severity, 'severity'), state: choice(i.state, ['active', 'stale', 'resolved', 'unknown'] as const, 'track state'),
       information_kind: kind, evidence_status: string(i.evidence_status, 'evidence status'),
       last_seen_ns: last, first_seen_ns: first, reliability: optionalNumber(i.reliability, 'incident reliability'),
       priority: optionalNumber(i.priority, 'priority'), review: bool(i.review, 'operator review'), location,
+      priorityComponents: ['event_type', 'severity', 'freshness', 'reliability'].flatMap(key =>
+        points[key] === undefined ? [] : [[key, finite(points[key], 'priority component')] as const]),
+      evidenceWeight: optionalNumber(i.evidence_weight ?? null, 'evidence weight'),
       localization_reason: string(i.localization_reason, 'localization reason'),
       reasons: reasons(i.reasons), uncertainty: reasons(i.uncertainty),
       evidence: bounded(i.evidence, 6, 'incident evidence', entry => {
         const e = object(entry, 'evidence source');
         return { sensor_id: string(e.sensor_id, 'evidence sensor'), detector: string(e.detector, 'evidence detector'),
+          evidenceId: optionalText(e.evidence_id ?? null, 'evidence id'),
+          measurementId: optionalText(e.measurement_id ?? null, 'measurement id'),
           modality: string(e.modality, 'evidence modality'), timestamp: sourceTime(e.source_timestamp_ns, now),
           cached: bool(e.cached, 'cached'), confidence: optionalNumber(e.confidence, 'confidence'),
           provenance: provenance(e.provenance) };
@@ -441,4 +503,5 @@ export const api = {
   async status(cameras = false) { return parseSnapshot(await request('/api/status', undefined, cameras)); },
   async command(command: Command, cameras = false) { return parseSnapshot(await request('/api/command', command, cameras)); },
   async inspect() { return parseInspection(await request('/api/status', undefined, false, false)); },
+  async sensorHistory() { return parseSensorHistory(await request('/api/sensor-actions')); },
 };

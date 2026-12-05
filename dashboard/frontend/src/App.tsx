@@ -12,6 +12,7 @@ import { NativeVideoPair } from './NativeVideoPair';
 import { SensorPanels } from './SensorPanels';
 import { FusionPanel, IncidentPanel } from './IntelligencePanels';
 import { SpatialPanel } from './SpatialPanel';
+import { FaultPanel } from './FaultPanel';
 
 function Panel({ id, title, icon, action, children }: {
   id: string; title: string; icon: ReactNode; action?: ReactNode; children: ReactNode;
@@ -151,6 +152,15 @@ export default function App() {
               </div>}
         </div>}
       </div>
+      <Panel id="faults" title="Sensor fault injection" icon={<Radio />}>
+        <FaultPanel key={r?.mission?.clock_id ?? selection} playback={p} visual={view.visualization}
+          disabled={blocked || !isActive} feedback={view.sensorFeedback} onCommand={(operation, sensors) => {
+            if (!r?.mission || !p?.sensor_controls) return;
+            session.send({ action: 'sensor_override', command_id: crypto.randomUUID(),
+              mission_id: r.mission.mission_id, clock_id: r.mission.clock_id,
+              expected_revision: p.sensor_controls.revision, operation, ...(sensors && { sensors }) });
+          }} />
+      </Panel>
       <Panel id="spatial" title="Spatial intelligence" icon={<Map />} action={navigationMission ? assessAction : null}>
         {navigationMission && assessFeedback}
         <SpatialPanel key={r?.mission?.clock_id ?? selection}
@@ -163,7 +173,8 @@ export default function App() {
       <Panel id="incidents" title="Rescue incidents" icon={<ShieldAlert />}
         action={navigationMission ? null : assessAction}>
         {!navigationMission && assessFeedback}
-        <IncidentPanel report={view.incidentReport} current={view.incidentReport !== null && view.incidentReport === view.assessment}
+        <IncidentPanel key={r?.mission?.clock_id ?? selection} report={view.incidentReport}
+          current={view.incidentReport !== null && view.incidentReport === view.assessment}
           synthetic={source?.mode === 'synthetic'} />
       </Panel>
       <Panel id="sensors" title="Sensor intelligence" icon={<Radio />}>

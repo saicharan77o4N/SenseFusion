@@ -115,11 +115,25 @@ class RecordedNavigationSource:
         self._last_ns = None
         self._current = self._current_item = self._decision = None
         self.pending_return_control = None
+        self.controllable_sensors = ('lidar', 'imu', 'gps') if gps_configured else ('lidar', 'imu')
+        self._operator_overrides = None
+
+    def set_operator_overrides(self, disabled):
+        self._operator_overrides = disabled
+
+    def scheduled_failures(self, relative_ns):
+        injector = getattr(self._pipeline, 'injector', None)
+        return {} if injector is None else injector.scheduled_failures(relative_ns)
 
     def advance(self):
         self._current = self._current_item = self._decision = None
-        if self._pipeline is None or (item := self._pipeline.read()) is None:
+        if self._pipeline is None:
             return None
+        item = (self._pipeline.read() if self._operator_overrides is None else
+                self._pipeline.read(operator_overrides=self._operator_overrides))
+        if item is None:
+            return None
+        self._operator_overrides = None
         observation = item.observation
         now, relative = observation.timestamp_ns, observation.relative_timestamp_ns
         if (type(now) is not int or type(relative) is not int or not 0 <= relative <= now

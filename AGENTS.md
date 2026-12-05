@@ -8,3 +8,6 @@
 - Record completed milestones and verified measurements in the active step notes and progress log. Keep issue IDs and acceptance history. Commit or push only when requested.
 - The Step 40 checkpoint, comparison commands and evidence boundaries are in `docs/SPATIAL_INTELLIGENCE_40.md`. The dashboard demo uses the dense profile. Use `--simulation-navigation-profile baseline` to compare before changing estimator settings.
 - For paused assessment regressions, run `.conda-env\python.exe -B scripts\evaluate_spatial_dashboard_40.py --paused-assessment`. The simulator waits before acquisition using its exact delivery schedule. Never assess staged data as the published tick or carry clearance across a timestamp or revision change.
+
+- Step 41 fault controls are scoped to one mission clock and one operator revision. Keep requested policy, published policy, scheduled failure and sensor recovery distinct. Apply overrides before perception or navigation, preserve already acquired decisions and keep incident grouping in the dashboard.
+- Run `.conda-env\python.exe -B scripts\evaluate_interactive_failures_41.py` for the loopback fault scenarios and no-override comparison against `cbdca69`. The four deferred Step 40 manual navigation checks remain Step 44 work.

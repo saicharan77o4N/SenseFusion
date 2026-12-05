@@ -120,7 +120,23 @@ class SimulatedSensors:
         self._latest = {}
         self._last_good = {}
         self._modes = {}
+        self._operator_disabled = frozenset()
+        self._drop_pending = set()
         self._now = -1
+
+    def set_operator_overrides(self, disabled):
+        newly_disabled = disabled - self._operator_disabled
+        self._drop_pending.update(newly_disabled)
+        self._drop_pending.intersection_update(disabled)
+        for modality in newly_disabled:
+            self._last_good.pop(modality, None)
+        self._operator_disabled = disabled
+
+    def _scheduled_mode(self, modality, stamp):
+        return next((m for start, end, m in self._failures[modality] if start <= stamp < end), None)
+
+    def scheduled_failures(self, timestamp_ns):
+        return {m: mode.value for m in MODALITIES if (mode := self._scheduled_mode(m, timestamp_ns))}
 
     def _load(self, config):
         if type(config["schema_version"]) is not int or config["schema_version"] != 1 or set(config["sensors"]) != set(MODALITIES):
@@ -198,14 +214,23 @@ class SimulatedSensors:
         updated_modalities = set()
         while (stamp := self.next_sample_ns()) is not None and stamp <= timestamp_ns:
             truth = self._environment.advance_to(stamp)
+            lidar_due = bool(self._drop_pending) and self.next_lidar_sample_ns() == stamp
             for modality, sensor in self._sensors.items():
                 index = self._indexes[modality]
                 if sensor.timestamp(index) == stamp:
                     delivery = self._sample(modality, sensor, index, truth)
-                    updates.append(delivery)
-                    updated_modalities.add(modality)
-                    self._latest[modality] = delivery
                     self._indexes[modality] += 1
+                elif modality in self._drop_pending and (lidar_due or modality in ("gps", "imu")):
+                    # Invalidate held evidence immediately at the relevant bridge
+                    # boundary without moving the next physical sample time.
+                    self._modes[modality] = FailureMode.UNAVAILABLE
+                    delivery = SensorDelivery(modality, sensor.sensor_id, stamp, "unavailable", None, False)
+                else:
+                    continue
+                self._drop_pending.discard(modality)
+                updates.append(delivery)
+                updated_modalities.add(modality)
+                self._latest[modality] = delivery
         self._now = timestamp_ns
         latest = tuple(SensorDelivery(
             m, self._sensors[m].sensor_id, timestamp_ns, d.status, d.measurement,
@@ -215,7 +240,8 @@ class SimulatedSensors:
 
     def _sample(self, modality, sensor, index, truth):
         stamp = truth.timestamp_ns
-        mode = next((m for start, end, m in self._failures[modality] if start <= stamp < end), None)
+        mode = (FailureMode.UNAVAILABLE if modality in self._operator_disabled
+                else self._scheduled_mode(modality, stamp))
         restored = self._modes.get(modality) is not None and mode is None
         self._modes[modality] = mode
         if mode is FailureMode.UNAVAILABLE:
