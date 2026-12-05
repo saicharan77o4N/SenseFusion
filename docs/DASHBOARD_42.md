@@ -95,4 +95,10 @@ For the local FireWatch CUDA candidate overlay:
 ```
 
 **Step 42 status**: Complete within prototype scope.
-**Continuation checkpoint (Step 43)**: Uncommitted working tree over `0ced042`; ready for Step 43 with the four Step 40 manual navigation checks preserved for Step 44.
+**Continuation checkpoint (Step 43)**: Baseline `e222021`, with the subsequent playback dock refinement left uncommitted for review. The four Step 40 manual navigation checks remain reserved for Step 44.
+
+### Playback dock refinement
+
+The shared playback controls now appear in a persistent bottom dock, with a read-only progress indicator and elapsed and available duration. Expanded visualizations use the same controller and a matching toolbar; the covered dock is inert while a visualization is expanded. The map header and route assessment card both invoke the existing current-tick assessment. No seeking or backend behavior was added.
+
+On this refinement, 700 Python tests, 45 frontend tests, the TypeScript production build, pip check, the paused-assessment evaluator and the Step 41 fault evaluator passed. The latter wrote separate results to `outputs/step41-dock-review.json`. The local server started on port 8773. Browser access was unavailable in this session, so dock layout, fullscreen interaction and focus restoration require a fresh manual browser check; the earlier browser observations above refer to the preceding baseline. Existing performance limitations and the four Step 44 checks remain open.

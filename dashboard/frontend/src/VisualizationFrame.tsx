@@ -5,6 +5,7 @@ import { MissionToolbar } from './MissionToolbar';
 import { enterVisualization, exitVisualization } from './fullscreen.ts';
 
 const Expanded = createContext(false);
+export const FullscreenTracker = createContext<((delta: number) => void) | null>(null);
 const focusable = 'button:not(:disabled), select:not(:disabled), input:not(:disabled), a[href], summary, [tabindex="0"]';
 
 export function VisualizationFrame({ title, children, className = '', tools, expandedTools }: {
@@ -12,6 +13,7 @@ export function VisualizationFrame({ title, children, className = '', tools, exp
 }) {
   const id = useId();
   const insideFullscreen = useContext(Expanded);
+  const trackFullscreen = useContext(FullscreenTracker);
   const frame = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const previous = useRef<HTMLElement | null>(null);
@@ -37,6 +39,11 @@ export function VisualizationFrame({ title, children, className = '', tools, exp
     document.addEventListener('fullscreenchange', changed);
     return () => document.removeEventListener('fullscreenchange', changed);
   }, []);
+  useEffect(() => {
+    if (!expanded || !trackFullscreen) return;
+    trackFullscreen(1);
+    return () => trackFullscreen(-1);
+  }, [expanded, trackFullscreen]);
   useEffect(() => {
     if (!expanded) return;
     const element = frame.current!;
@@ -76,7 +83,7 @@ export function VisualizationFrame({ title, children, className = '', tools, exp
         </button>}
       </div>
     </div>
-    {expanded && <MissionToolbar />}
+    {expanded && <MissionToolbar variant="fullscreen" keyboard />}
     <Expanded.Provider value={expanded || insideFullscreen}>{children}</Expanded.Provider>
   </section>;
 }

@@ -588,3 +588,6 @@ All 634 regression tests, 14 integrated demonstration checks and 23 controlled r
 - `EVAL-02` · P1 · Open. Matched full Step 42 CUDA workload reached 0.958× unpaced and 0.782× paced. Preserve the verified schedule. Revisit sustained inference, workload isolation, and event-coverage validation for alternate rates in future performance work. Positive fire-class CUDA parity still needs a suitable labeled recording. [Step 42 measurements](DASHBOARD_42.md)
 - `DASH-ASSESS-01` · Resolved status preserved. The paused Step 40 replay still assesses the exact 36.300 s tick. Browser rescue assessment applied at the exact 7.400 s tick without moving the mission clock.
 - `SIM-06` · Preserve the four Step 44 manual checks for complete navigation outage, recovery and continuity segment transitions, original recorded navigation visualization and extended recorded navigation visualization.
+### Step 42 playback dock verification
+
+- `RUNTIME-03` remains open. The uncommitted dock refinement passed automated checks, but its layout, native and maximized fullscreen controls, Escape and focus restoration were not verified in a browser because the browser access host was unavailable. Earlier browser results apply to the committed baseline. The four Step 44 navigation checks remain deferred. [Step 42 notes](DASHBOARD_42.md)

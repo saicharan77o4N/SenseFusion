@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
 import { Activity, ArrowUpRight, AudioLines, Flame, Map as MapIcon, PanelLeftClose, PanelLeftOpen, Radio, ShieldAlert, TerminalSquare } from 'lucide-react';
 import { active, duration } from './api.ts';
@@ -12,7 +12,7 @@ import { SpatialPanel } from './SpatialPanel';
 import { ActionHistory, FaultPanel } from './FaultPanel';
 import { MissionContext, MissionToolbar } from './MissionToolbar';
 import { Presentation, usePresentation } from './presentation.ts';
-import { VisualizationFrame } from './VisualizationFrame';
+import { FullscreenTracker, VisualizationFrame } from './VisualizationFrame';
 import { consolidateIncidents, presentIncidents, allIncidents } from './incidents.ts';
 
 const pages = [
@@ -63,6 +63,8 @@ export default function App() {
   const [page, setPage] = useState<Page>(readPage);
   const [collapsed, setCollapsed] = useState(() => window.innerWidth < 1200);
   const [preferred, setPreferred] = useState<string | null>(null);
+  const [expandedCount, setExpandedCount] = useState(0);
+  const trackFullscreen = useCallback((delta: number) => setExpandedCount(count => Math.max(0, count + delta)), []);
   const preferences = useRef(new Map<string, unknown>());
   const frameTimings = useRef<number[]>([]);
   const p = view.playback;
@@ -75,6 +77,8 @@ export default function App() {
   const source = view.missions.find(mission => mission.id === selection);
   const automatic = ['poll', 'assess', 'refresh_cameras'].includes(view.pending ?? '');
   const blocked = !connected || Boolean(view.pending && (!automatic || view.queued));
+  const loading = view.pending === 'start' || view.pending === 'restart' ||
+    (view.pending === 'connect' && view.startup?.state === 'loading');
   const assessBusy = view.assessmentFeedback?.state === 'pending' || view.pending === 'assess';
   const assessAction = <button disabled={blocked || assessBusy || !r?.hasCurrent || !!r.pending_return_control}
     onClick={() => session.send({ action: 'assess', force: true })}>{assessBusy ? 'Assessing…' : 'Assess current tick'}</button>;
@@ -124,9 +128,10 @@ export default function App() {
     key={r?.mission?.clock_id ?? selection} current={view.assessment} history={view.mapHistory} scans={view.scanHistory}
     canControl={!blocked && !!source?.return_controls && !!r?.hasCurrent && !r.pending_return_control}
     pending={!!r?.pending_return_control} onReturn={request => session.send({ action: request ? 'request_return' : 'cancel_return' })}
-    compact={compact} assessmentControl={assessAction} />;
+    compact={compact} assessmentControl={assessAction} assessmentFeedback={view.assessmentFeedback} />;
 
   return <MissionContext.Provider value={{ view, selection, blocked }}>
+    <FullscreenTracker.Provider value={trackFullscreen}>
     <Presentation.Provider value={preferences.current}>
       <a className="skip-link" href="#workspace-content" onClick={event => {
         event.preventDefault();
@@ -148,15 +153,24 @@ export default function App() {
         <div className="app-main">
           <header className="shell-header">
             <div className="mission-source-row">
-              <label>Mission source <select value={selection} disabled={!connected || live || Boolean(view.pending)}
-                onChange={event => setPreferred(event.target.value)}>
-                {!view.missions.length && <option value="">Awaiting mission catalog</option>}
-                {view.missions.map(mission => <option value={mission.id} key={mission.id}>{mission.label}</option>)}
-              </select></label>
-              <span className={'connection ' + view.connection}><span aria-hidden="true" />
-                {connected ? 'Connected' : view.connection === 'connecting' ? 'Connecting' : 'Disconnected'}</span>
+              <div className="mission-source-group">
+                <label>Mission source <select value={selection} disabled={!connected || live || Boolean(view.pending)}
+                  onChange={event => setPreferred(event.target.value)}>
+                  {!view.missions.length && <option value="">Awaiting mission catalog</option>}
+                  {view.missions.map(mission => <option value={mission.id} key={mission.id}>{mission.label}</option>)}
+                </select></label>
+                {source && <span className="tag">{source.mode === 'synthetic' ? 'Simulation' : 'Recorded replay'}</span>}
+                {loading && <span className="header-startup" role="status">
+                  {view.startup?.stage ?? 'Contacting the mission owner'}
+                  {view.startup ? ` · ${Math.floor(view.startup.elapsed_ms / 1000)} s` : ''}
+                </span>}
+              </div>
+              <div className="header-status">
+                {view.connection === 'offline' && <button type="button" onClick={() => session.send({ action: 'connect' })}>Reconnect</button>}
+                <span className={'connection ' + view.connection}><span aria-hidden="true" />
+                  {connected ? 'Connected' : view.connection === 'connecting' ? 'Connecting' : 'Disconnected'}</span>
+              </div>
             </div>
-            <MissionToolbar keyboard />
           </header>
           <main id="workspace-content" className="workspace-content" tabIndex={-1}>
             <div className="page-heading"><div><h1>{pages.find(([id]) => id === page)?.[1]}</h1>
@@ -166,7 +180,6 @@ export default function App() {
               {view.message ?? (view.queued ? 'Operator command queued.' : '')}
               {view.suspended && running && connected && !view.pending &&
                 <button onClick={() => session.continuePolling()}>Continue processing</button>}
-              {view.connection === 'offline' && <button onClick={() => session.send({ action: 'connect' })}>Reconnect</button>}
             </div>
             {r?.errors.map((error, index) => <p className="error" role="alert" key={index}>{error.stage} · {error.message}</p>)}
             {page === 'overview' && <div className="page-stack">
@@ -258,8 +271,12 @@ export default function App() {
               </Card>
             </div>}
           </main>
+          <footer className="playback-dock" aria-label="Mission playback dock" inert={expandedCount > 0}>
+            <MissionToolbar variant="dock" keyboard={expandedCount === 0} />
+          </footer>
         </div>
       </div>
     </Presentation.Provider>
+    </FullscreenTracker.Provider>
   </MissionContext.Provider>;
 }

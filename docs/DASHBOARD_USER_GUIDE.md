@@ -18,7 +18,7 @@ Open `http://127.0.0.1:8765/`. The previous console is available at `/classic`. 
 .conda-env\python.exe -B scripts\run_firewatch_candidate.py --overlay outputs\firewatch-ort132\candidate_local dashboard --port 8766 --optimized-playback --opencv-threads 4
 ```
 
-- Select a mission and press **Play**. The toolbar shows the latest startup stage and elapsed initialization time. If transport drops, use **Reconnect** to read the owner’s status. If initialization fails, read the error and retry. A failed command and a lost connection are shown separately.
+- Select a mission and press **Play** in the bottom playback dock, which remains available across all six workspaces. The header shows the latest startup stage and elapsed initialization time. If transport drops, use **Reconnect** to read the owner’s status. If initialization fails, read the error and retry. A failed command and a lost connection are shown separately.
 - **Play**, **Pause**, **Resume**, and **Replay** share one button. **Single step** publishes one eligible decision from pause. **Restart** starts a fresh clock with fresh chart and map history, sensor overrides and assessments. **Stop** releases the active mission so you can select another. The progress bar displays elapsed mission progress. It has no seek action.
 - Press **Space** to play, pause or resume when focus is outside interactive controls. Use **Fullscreen** to expand a visualization. The shared toolbar stays available there. **Exit fullscreen** or **Escape** returns to the panel with its current view state. Browsers that deny native fullscreen use a maximized panel.
 
@@ -44,6 +44,7 @@ Reconstruction shows affected information, source ages, conditions, methods and 
 ### Maps, cameras and incidents
 
 - In 2D, drag to pan and scroll to zoom. In 3D, drag to orbit, use right drag to pan and scroll to zoom. **Fit view** frames current geometry. **Reset view** restores the initial view. The estimated map, sensor-local scan and synthetic facility reference use distinct views and provenance. Recent compatible points are historical display geometry. Return candidates still depend on the current route assessment.
+- Use **Assess current tick** in the map header or route assessment card to assess the published decision. Pausing first keeps the mission time fixed during assessment. Route results remain provisional and do not constitute flight clearance.
 - For recorded fire, **Native raw preview** uses the source videos and shows its lead over processed evidence. **Analyzed frames** show exact publication-bound imagery with source identity, time and optional compatible boxes. Earlier frames show their age. Either camera or the pair can expand. Fit and overlay controls are available where applicable. The simulator uses evidence proxies and supplies no recorded footage.
 - Rescue filters apply to type, severity, lifecycle and information kind. Expand categories and grouped reports to inspect raw IDs, provenance, location and known uncertainty. Unlocalized and earlier reports stay distinct from current localized evidence. Counts refer to report entries or unique tracks. The number of physical fires or people remains unverified. Additional pages, when available, read an exact saved assessment. With playback advancing it may be replaced. Pause to investigate one report.
 

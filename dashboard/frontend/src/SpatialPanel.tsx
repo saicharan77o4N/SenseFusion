@@ -8,6 +8,7 @@ import type { ScanHistory, SpatialHistory, Vec3 } from './spatial.ts';
 import type { SceneLine, SpatialScene, MapAppearance } from './spatialScene.ts';
 import { defaultMapAppearance } from './spatialScene.ts';
 import { usePresentation } from './presentation.ts';
+import { spatialVerdictBadge } from './missionControls.ts';
 import { VisualizationFrame } from './VisualizationFrame';
 
 const Map3D = lazy(() => import('./Map3D'));
@@ -29,12 +30,13 @@ class RenderBoundary extends Component<{ children: ReactNode; onFailure(): void 
 }
 
 export function SpatialPanel({ visual, report, current, history, scans, selected, canControl, onReturn, pending,
-  compact = false, assessmentControl }: {
+  compact = false, assessmentControl, assessmentFeedback }: {
   visual: Visualization | null; report: Assessment | null; current: Assessment | null; history: SpatialHistory | null;
   scans: ScanHistory | null;
   selected: string; canControl: boolean; onReturn(request: boolean): void; pending: boolean;
   compact?: boolean;
   assessmentControl?: ReactNode;
+  assessmentFeedback?: { state: 'pending' | 'error' | 'success'; message: string } | null;
 }) {
   const [preference, setView] = usePresentation<'2d' | '3d'>('map-mode', '2d');
   const [source, setSource] = usePresentation<'estimated' | 'local' | 'scenario'>('map-source', 'estimated');
@@ -132,6 +134,7 @@ export function SpatialPanel({ visual, report, current, history, scans, selected
 
   if (selected === 'fire') return <p className="spatial-empty">Recorded fire footage has no compatible navigation stream.</p>;
   const route = routePresentation(assessment, pending);
+  const verdict = spatialVerdictBadge(assessment, pending);
   const cloudReason = nav && displayedSource === 'estimated' && layers.cloud
     ? cloudWithheldReason(nav, cloud, eligibleCloud, !!assessment) : null;
   const incidentReason = nav && displayedSource === 'estimated' && layers.incidents && !currentMarkers.length
@@ -219,13 +222,21 @@ export function SpatialPanel({ visual, report, current, history, scans, selected
         <span>Return {nav?.returnRequested ? `requested · ${label(nav.returnTrigger ?? 'operator')}` : nav ? 'inactive' : 'awaiting evidence'}</span>
         <button disabled={!canControl || !nav} onClick={() => onReturn(!nav?.returnRequested)}>{nav?.returnRequested ? 'Cancel return request' : 'Request historical return'}</button>
       </div>
-      <div><strong>Route assessment</strong>
+      <div className="route-assessment-card">
+        <div className="route-assessment-header">
+          <strong>Route assessment</strong>
+          <span className={`tag route-verdict ${verdict.tone}`}>{verdict.label}</span>
+        </div>
         <span>{route.summary}</span>
         {assessment?.routes.map(route => <span key={route.name} style={{ color: routeColors[route.status as keyof typeof routeColors] }}>
           {label(route.name)} · {label(route.kind)} · {label(route.status)}{route.distance === null ? '' : ` · ${route.distance.toFixed(1)} m`}
           {route.truncated ? ' · map clipped' : ''}{route.reasons.length ? ` · ${label(route.reasons[0])}` : ''}</span>)}
         {route.alternative && <span>{route.alternative}{assessment?.alternative?.reasons.length
           ? ` · ${label(assessment.alternative.reasons[0])}` : ''}</span>}
+        <div className="route-assessment-actions">
+          {assessmentControl}
+          {assessmentFeedback && <span className={`route-assess-note ${assessmentFeedback.state}`}>{assessmentFeedback.message}</span>}
+        </div>
       </div>
     </div>
     <p className="intel-muted">Bright points show a published scan. Muted points show recent compatible returns for display. Solid cyan marks estimated tracks. Dashed cyan marks predicted links. Current route assessments use their own eligible evidence.</p>

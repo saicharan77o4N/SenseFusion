@@ -1,14 +1,18 @@
 import { createContext, useContext, useEffect, useRef } from 'react';
 import { Pause, Play, RotateCcw, SkipForward, Square } from 'lucide-react';
-import { active, duration } from './api.ts';
+import { active } from './api.ts';
 import type { Speed } from './api.ts';
-import { acceptsPlaybackShortcut, playbackAction } from './missionControls.ts';
+import { acceptsPlaybackShortcut, formatMissionClock, playbackAction, playbackProgress } from './missionControls.ts';
 import { playbackSession as session } from './playback.ts';
 import type { View } from './playback.ts';
 
 export const MissionContext = createContext<{ view: View; selection: string; blocked: boolean } | null>(null);
 
-export function MissionToolbar({ keyboard = false }: { keyboard?: boolean }) {
+const stateLabels: Record<string, string> = {
+  idle: 'Idle', running: 'Playing', paused: 'Paused', stopped: 'Stopped', completed: 'Ended', failed: 'Error',
+};
+
+export function MissionToolbar({ keyboard = false, variant = 'dock' }: { keyboard?: boolean; variant?: 'dock' | 'fullscreen' }) {
   const ctx = useContext(MissionContext);
   const p = ctx?.view.playback;
   const r = p?.runtime;
@@ -42,25 +46,50 @@ export function MissionToolbar({ keyboard = false }: { keyboard?: boolean }) {
   const showTime = !loading && ctx.selection === ctx.view.selected;
   const end = showTime ? r?.duration_ns : undefined;
   const elapsed = showTime ? r?.elapsed_ns : undefined;
-  return <div className="mission-toolbar" role="group" aria-label="Shared mission playback">
-    <button className="primary playback-main" disabled={disabled} onClick={press} aria-keyshortcuts="Space">
-      {action.action === 'pause' && !loading ? <Pause /> : <Play />}{loading ? 'Initializing…' : action.label}
-    </button>
-    <button disabled={blocked || !ctx.view.selected || r?.cleanup_uncertain} onClick={() => session.send({ action: 'restart', paused: state === 'paused' })}>
-      <RotateCcw /> Restart
-    </button>
-    <button disabled={blocked || state !== 'paused'} onClick={() => session.send({ action: 'step' })}><SkipForward /> Single step</button>
-    <button disabled={blocked || !active(p ?? null)} onClick={() => session.send({ action: 'stop' })}><Square /> Stop</button>
-    <label className="toolbar-speed">Speed <select value={speed} disabled={blocked || !p}
-      onChange={event => session.send({ action: 'set_speed', speed: event.target.value === 'unpaced' ? null : Number(event.target.value) as Speed })}>
-      <option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option>
-      <option value="4">4×</option><option value="unpaced">Unpaced</option>
-    </select></label>
-    <span className={'state ' + state}>{loading ? 'Loading' : state === 'completed' ? 'Ended' : state === 'running' ? 'Playing' : state === 'failed' ? 'Error' : state}</span>
-    <span className="toolbar-time" title={showTime && r?.last_timestamp_ns ? r.last_timestamp_ns + ' ns' : undefined}>{duration(elapsed)}</span>
-    {!!end && BigInt(end) > 0n && elapsed !== null && elapsed !== undefined &&
-      <progress aria-label="Mission progress" max={1} value={state === 'completed' ? 1 : Math.min(1, Number(BigInt(elapsed)) / Number(BigInt(end)))} />}
-    {loading && <p className="startup-stage" role="status">{startup?.stage ?? 'Contacting the mission owner'}
-      {startup && ' · ' + Math.floor(startup.elapsed_ms / 1000) + ' s elapsed'}</p>}
+  const progress = playbackProgress(elapsed, end, state);
+  const clock = formatMissionClock(elapsed, end, showTime);
+  const stateText = loading ? 'Loading' : stateLabels[state] ?? state;
+  return <div className={`mission-toolbar mission-toolbar-${variant}`} role="group" aria-label="Shared mission playback">
+    <div className="dock-progress-track" title={progress === null ? 'Mission duration unavailable' : 'Read-only mission progress'}>
+      {progress !== null && <progress className="dock-progress" aria-label="Mission progress" max={1} value={progress} />}
+    </div>
+    <div className="dock-bar">
+      <div className="dock-transport">
+        <button type="button" className="dock-icon-btn" aria-label="Restart" title="Restart mission (fresh clock)"
+          disabled={blocked || !ctx.view.selected || r?.cleanup_uncertain}
+          onClick={() => session.send({ action: 'restart', paused: state === 'paused' })}>
+          <RotateCcw aria-hidden="true" />
+        </button>
+        <button type="button" className="primary playback-main" disabled={disabled} onClick={press}
+          aria-keyshortcuts="Space" title={`${loading ? 'Initializing mission' : action.label} (Space)`}>
+          {action.action === 'pause' && !loading ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
+          <span>{loading ? 'Initializing…' : action.label}</span>
+        </button>
+        <button type="button" className="dock-icon-btn" aria-label="Single step" title="Single step (advance one decision while paused)"
+          disabled={blocked || state !== 'paused'} onClick={() => session.send({ action: 'step' })}>
+          <SkipForward aria-hidden="true" />
+        </button>
+        <button type="button" className="dock-icon-btn" aria-label="Stop" title="Stop mission"
+          disabled={blocked || !active(p ?? null)} onClick={() => session.send({ action: 'stop' })}>
+          <Square aria-hidden="true" />
+        </button>
+      </div>
+      <div className="dock-readout">
+        <span className={'state ' + state}>{stateText}</span>
+        <span className="toolbar-time" title={showTime && r?.last_timestamp_ns ? r.last_timestamp_ns + ' ns' : undefined}>
+          {clock.elapsed}{clock.total ? <span className="toolbar-duration"> / {clock.total}</span> : null}
+        </span>
+        {variant === 'fullscreen' && loading && <span className="startup-stage" role="status">
+          {startup?.stage ?? 'Contacting the mission owner'}{startup ? ` · ${Math.floor(startup.elapsed_ms / 1000)} s elapsed` : ''}
+        </span>}
+      </div>
+      <div className="dock-speed">
+        <label className="toolbar-speed">Speed <select value={speed} disabled={blocked || !p}
+          onChange={event => session.send({ action: 'set_speed', speed: event.target.value === 'unpaced' ? null : Number(event.target.value) as Speed })}>
+          <option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option>
+          <option value="4">4×</option><option value="unpaced">Unpaced</option>
+        </select></label>
+      </div>
+    </div>
   </div>;
 }

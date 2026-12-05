@@ -229,3 +229,6 @@ Full CUDA replay processed all 5,564 decisions in each comparison (reusing the r
 
 **Step 42 status**: Complete within prototype scope.
 **Continuation checkpoint (Step 43)**: Resume from this uncommitted Step 42 baseline (committed baseline `0ced042`), preserving the four deferred Step 40 manual navigation checks for Step 44. [Step 42 evidence and remaining checks](DASHBOARD_42.md)
+### Step 42 playback dock refinement
+
+The uncommitted refinement over `e222021` adds a shared bottom playback dock and current-tick assessment in the route card. The covered dock is inert during expanded visualization. Automated verification passed: 700 Python tests, 45 frontend tests, frontend production build, pip check and the paused-assessment evaluator. The dashboard started on port 8773; browser access was unavailable, so this refinement still needs manual dock and fullscreen verification. Existing Step 42 performance limitations and all four deferred Step 44 navigation checks remain open. See [Step 42 notes](DASHBOARD_42.md).

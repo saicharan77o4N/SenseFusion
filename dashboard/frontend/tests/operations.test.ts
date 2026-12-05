@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { playbackAction } from '../src/missionControls.ts';
+import { formatMissionClock, playbackAction, playbackProgress, spatialVerdictBadge } from '../src/missionControls.ts';
+import { parseSpatial } from '../src/spatial.ts';
 import { enterVisualization, exitVisualization } from '../src/fullscreen.ts';
 import { beginStartup, observeStartup } from '../src/startup.ts';
 import { evidenceState, estimateText, nodesFor, recoveryStages } from '../src/intelligence.ts';
@@ -75,4 +76,32 @@ test('reconstruction preserves zero and recovery requires the published gate', (
   const restored = recoveryStages({ ...sensor, recovery: 'restored', recovery_factor: 1 }, null);
   assert.equal(restored.at(-1)?.value, 'Eligible');
   assert.equal(restored[3].value, 'Unavailable for this run');
+});
+
+test('dock progress and clock omit fake duration when duration is unavailable', () => {
+  assert.equal(playbackProgress('5000000000', null, 'running'), null);
+  assert.equal(playbackProgress('5000000000', '0', 'running'), null);
+  assert.equal(playbackProgress(null, '10000000000', 'idle'), null);
+  assert.equal(playbackProgress('2500000000', '10000000000', 'running'), 0.25);
+  assert.equal(playbackProgress('9000000000', '10000000000', 'completed'), 1);
+  assert.deepEqual(formatMissionClock('2500000000', null, true), { elapsed: '2.500 s', total: null });
+  assert.deepEqual(formatMissionClock('2500000000', '10000000000', true), { elapsed: '2.500 s', total: '10.000 s' });
+  assert.deepEqual(formatMissionClock('2500000000', '10000000000', false), { elapsed: '—', total: null });
+});
+
+test('spatial verdict badge distinguishes awaiting, rejected, unknown, blocked and clear states', () => {
+  const ref = { frame: 'lidar_segment_0', origin: 'lidar_origin', segment: 0 };
+  const now = '1583836591182590977';
+  const base = { reference: ref, trajectory: [], coverage: null, zones: [], scenario: null, scan: null };
+  assert.equal(spatialVerdictBadge(null, true).label, 'Return pending');
+  assert.equal(spatialVerdictBadge(null, false).label, 'Awaiting');
+  assert.equal(spatialVerdictBadge(parseSpatial({ ...base, routes: [] }, now), false).label, 'Assessed');
+  assert.equal(spatialVerdictBadge(parseSpatial({ ...base, routes: [{ name: 'original', kind: 'rejected',
+    status: 'unknown', points: [], truncated: false, distance: null, reasons: ['current_uncertainty_unacceptable'] }] }, now), false).label, 'Rejected');
+  assert.equal(spatialVerdictBadge(parseSpatial({ ...base, routes: [{ name: 'original', kind: 'complete_candidate',
+    status: 'unknown', points: [[0, 0, 0]], truncated: false, distance: null, reasons: [] }] }, now), false).label, 'Unknown');
+  assert.equal(spatialVerdictBadge(parseSpatial({ ...base, routes: [{ name: 'original', kind: 'complete_candidate',
+    status: 'blocked', points: [[0, 0, 0]], truncated: false, distance: 4, reasons: [] }] }, now), false).label, 'Blocked');
+  assert.equal(spatialVerdictBadge(parseSpatial({ ...base, routes: [{ name: 'original', kind: 'complete_candidate',
+    status: 'provisionally_clear', points: [[0, 0, 0]], truncated: false, distance: 4, reasons: [] }] }, now), false).label, 'Provisionally clear');
 });

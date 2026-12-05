@@ -226,7 +226,8 @@ button:disabled, select:disabled { opacity: .46; }
 .visualization-tools { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
 .visualization-tools select, .visualization-tools button { width: auto; min-height: 34px; }
 .visualization-frame.expanded-visual { z-index: 50; padding: .8rem 1rem; height: 100%; width: 100%;
-  overflow: auto; overscroll-behavior: contain; background: #10191d; }
+  display: flex; flex-direction: column; gap: .62rem; overflow: auto; overscroll-behavior: contain; background: #10191d; }
+.visualization-frame.expanded-visual > .visualization-heading { flex: none; }
 .visualization-frame.maximized { position: fixed; inset: 0; height: 100dvh; border-radius: 0; }
 .expanded-visual > .mission-toolbar { position: sticky; top: 0; z-index: 2; padding: .4rem; background: #172124; border: 1px solid #36454b; border-radius: 7px; }
 .expanded-visual .spatial-viewport { height: 70dvh; min-height: 320px; }
@@ -354,7 +355,56 @@ html { scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: #36484f
 .spatial-hint { font-size: .78rem; line-height: 1.35; min-block-size: 1.1rem; }
 .spatial-viewport { min-width: 0; contain: layout paint; }
 .map-canvas { position: absolute; inset: 0; }
-.spatial-status > div { block-size: 9.5rem; overflow: auto; font-variant-numeric: tabular-nums; }
+/* Step 42 final UX polish: bottom playback dock, simplified header, route assessment discoverability. */
+.app-main { min-width: 0; display: flex; flex-direction: column; min-height: 100dvh; }
+.shell-header { position: sticky; top: 0; z-index: 5; background: #151e21; border-bottom: 1px solid #36464a; padding: .48rem clamp(.75rem, 2vw, 1.55rem); }
+.mission-source-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem .85rem; margin-bottom: 0; }
+.mission-source-group, .header-status { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem .7rem; }
+.header-status button { min-height: 32px; padding: .3rem .65rem; font-size: .78rem; }
+.header-startup { color: var(--amber); font-size: .79rem; }
+.workspace-content { width: min(100%, 1660px); flex: 1 0 auto; margin-inline: auto; padding: .85rem clamp(.75rem, 2vw, 1.55rem) 1.5rem; }
+.page-heading { margin-bottom: .55rem; }
+.page-heading h1 { margin-top: 0; font-size: clamp(1.38rem, 2vw, 1.85rem); }
+button, select { transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease; }
+.playback-dock { position: sticky; bottom: 0; z-index: 6; background: #121a1d; border-top: 1px solid #36464a; box-shadow: 0 -8px 24px #0006; }
+.mission-toolbar { display: grid; gap: 0; }
+.mission-toolbar-dock .dock-bar { width: min(100%, 1660px); margin-inline: auto; }
+.dock-progress-track { width: 100%; height: 4px; background: #263439; overflow: hidden; }
+.dock-progress { width: 100%; height: 100%; display: block; appearance: none; border: 0; background: transparent; }
+.dock-progress::-webkit-progress-bar { background: transparent; }
+.dock-progress::-webkit-progress-value { background: #82d8b9; }
+.dock-progress::-moz-progress-bar { background: #82d8b9; }
+.dock-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .48rem .85rem; padding: .48rem clamp(.75rem, 2vw, 1.55rem); }
+.dock-transport { display: flex; align-items: center; gap: .38rem; }
+.dock-icon-btn { min-width: 36px; min-height: 36px; padding: .42rem; border-radius: 8px; }
+.playback-main { min-height: 38px; min-width: 108px; padding: .45rem .95rem; border-radius: 999px; font-weight: 700; }
+.dock-readout { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.mission-toolbar .state { min-inline-size: 4.8rem; text-align: center; padding: .22rem .55rem; border-radius: 999px; font-size: .74rem; font-weight: 650; border: 1px solid #344449; background: #182226; }
+.mission-toolbar .state.running { border-color: #3a5b50; background: #1b2f28; }
+.mission-toolbar .state.paused { border-color: #614d33; background: #262119; }
+.mission-toolbar .state.failed { border-color: #6c3834; background: #291918; }
+.toolbar-time { font: 650 .84rem/1.2 ui-monospace, monospace; font-variant-numeric: tabular-nums; min-width: 5.3rem; }
+.toolbar-duration { color: var(--muted); font-weight: 500; }
+.dock-speed { display: flex; align-items: center; gap: .5rem; }
+.dock-speed select { min-height: 34px; padding-block: .3rem; }
+.visualization-frame.expanded-visual > .mission-toolbar-fullscreen { position: sticky; top: 0; z-index: 2; flex: none; padding: 0; background: #151e22; border: 1px solid #36464b; border-radius: 8px; box-shadow: 0 4px 12px #0004; }
+.mission-toolbar-fullscreen .dock-progress-track { border-radius: 7px 7px 0 0; }
+.mission-toolbar-fullscreen .dock-bar { padding: .42rem .75rem; }
+.spatial-status > div { block-size: 10.75rem; overflow: auto; font-variant-numeric: tabular-nums; }
+.route-assessment-header { display: flex; align-items: center; justify-content: space-between; gap: .4rem; }
+.route-assessment-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .55rem; margin-top: auto; padding-top: .2rem; }
+.route-assessment-actions button { min-height: 32px; padding: .3rem .6rem; font-size: .78rem; }
+.route-assess-note { font-size: .74rem; color: var(--muted); }
+.route-assess-note.error { color: #ffad9d; }
+.route-assess-note.success { color: var(--mint); }
+.route-assess-note.pending { color: var(--amber); }
+.route-verdict.observed { color: var(--mint); border-color: #3a5b50; }
+.route-verdict.failed { color: #ffad9d; border-color: #6c3834; }
+.route-verdict.inferred { color: var(--amber); border-color: #614d33; }
+@media (max-width: 640px) {
+  .dock-bar { padding-inline: .75rem; }
+  .dock-speed { margin-left: auto; }
+}
 .spatial-toolbar > span { flex: 1 1 12rem; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .overview-summary-grid > .work-card { block-size: 22rem; display: flex; flex-direction: column; min-width: 0; }
 .overview-summary-grid > .work-card > .intel-body { flex: 1; min-height: 0; overflow: auto; }
