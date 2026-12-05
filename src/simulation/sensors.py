@@ -97,7 +97,7 @@ def _center(box):
 class SimulatedSensors:
     """Own the truth clock and emit each configured sample at most once."""
 
-    def __init__(self, environment=None, config_path=_CONFIG, *, max_poll_updates=2048):
+    def __init__(self, environment=None, config_path=_CONFIG, *, max_poll_updates=2048, lidar_beams=None):
         self._environment = environment if environment is not None else FacilityEnvironment()
         self.duration_ns = self._environment.duration_ns
         if self._environment.snapshot().timestamp_ns != 0:
@@ -106,6 +106,9 @@ class SimulatedSensors:
         if path.stat().st_size > 128 * 1024:
             raise ValueError("Sensor configuration exceeds its byte budget")
         config = json.loads(path.read_text(encoding="utf-8"))
+        if lidar_beams is not None:
+            azimuth_count, elevations = lidar_beams
+            config["lidar"].update(azimuth_count=azimuth_count, elevation_deg=list(elevations))
         try:
             self._load(config)
         except (KeyError, TypeError, OverflowError) as exc:
@@ -174,6 +177,11 @@ class SimulatedSensors:
 
     def next_sample_ns(self):
         stamp = min(self._sensors[m].timestamp(self._indexes[m]) for m in MODALITIES)
+        return stamp if stamp <= self.duration_ns else None
+
+    def next_lidar_sample_ns(self):
+        """Read the next scheduled LiDAR delivery time, including dropouts."""
+        stamp = self._sensors['lidar'].timestamp(self._indexes['lidar'])
         return stamp if stamp <= self.duration_ns else None
 
     def poll(self, timestamp_ns):

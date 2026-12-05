@@ -246,6 +246,65 @@ test('inspection accepts only the paused published decision and clears on step',
   close();
 });
 
+test('return controls and a newer tick suppress earlier spatial assessment eligibility', async () => {
+  const next = String(BigInt(EPOCH) + 1n);
+  const latest = wire('paused', EPOCH);
+  const pending = wire('paused', EPOCH);
+  pending.playback.runtime.pending_return_control = 'request';
+  const assess = { ...report(), visual_spatial: { reference: null, scan: null, coverage: null,
+    routes: [], zones: [], trajectory: [], scenario: null } };
+  const { session } = fixture(async ({ action }) => {
+    if (action === 'assess') return parseSnapshot({ ...latest, assessment: assess });
+    if (action === 'request_return') return parseSnapshot(pending);
+    if (action === 'step') return parseSnapshot(wire('paused', next));
+    return parseSnapshot(latest);
+  });
+  const close = session.subscribe(() => {});
+  await setImmediate();
+  session.send({ action: 'start', mission: 'demo', paused: true });
+  await setImmediate();
+  session.send({ action: 'assess' });
+  await setImmediate();
+  assert.ok(session.snapshot().assessment?.spatial);
+  session.send({ action: 'request_return' });
+  await setImmediate();
+  assert.equal(session.snapshot().assessment, null);
+  session.send({ action: 'step' });
+  await setImmediate();
+  assert.equal(session.snapshot().assessment, null);
+  close();
+});
+
+test('manual assessment while paused reports progress, a returned failure and exact-decision success', async () => {
+  const paused = wire('paused', EPOCH);
+  let release!: (snapshot: Snapshot) => void;
+  const { session } = fixture(async ({ action }) => action === 'assess'
+    ? new Promise(resolve => { release = resolve; }) : parseSnapshot(paused));
+  const close = session.subscribe(() => {});
+  await setImmediate();
+  session.send({ action: 'start', mission: 'demo', paused: true });
+  await setImmediate();
+  session.send({ action: 'assess', force: true });
+  assert.equal(session.snapshot().assessmentFeedback?.state, 'pending');
+  release(parseSnapshot({ ...paused, assessment_error: 'A staged decision is present.' }));
+  await setImmediate();
+  assert.equal(session.snapshot().assessmentFeedback?.state, 'error');
+  assert.match(session.snapshot().assessmentFeedback!.message, /staged/);
+  assert.equal(session.snapshot().playback?.runtime.last_timestamp_ns, EPOCH);
+  session.send({ action: 'assess', force: true });
+  release(parseSnapshot({ ...paused, assessment: { ...report(), assessment_revision: 10 } }));
+  await setImmediate();
+  assert.equal(session.snapshot().assessmentFeedback?.state, 'error');
+  assert.equal(session.snapshot().assessment, null);
+  session.send({ action: 'assess', force: true });
+  release(parseSnapshot({ ...paused, assessment: report() }));
+  await setImmediate();
+  assert.equal(session.snapshot().assessmentFeedback?.state, 'success');
+  assert.equal(session.snapshot().assessment?.timestamp_ns, EPOCH);
+  assert.equal(session.snapshot().playback?.runtime.state, 'paused');
+  close();
+});
+
 test('remounts share one poll and a queued pause takes priority over an assessment', async () => {
   const operations: string[] = [];
   let release!: (snapshot: Snapshot) => void;

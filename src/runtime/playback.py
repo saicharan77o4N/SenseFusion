@@ -83,25 +83,34 @@ class PlaybackController:
         return (source_delta * denominator + numerator - 1) // numerator
 
     def _deadline(self):
-        if self._staged is None or self._speed is None or self._source_anchor is None:
+        if self._speed is None or self._source_anchor is None:
             return None
-        delta = self._staged["last_timestamp_ns"] - self._visible["last_timestamp_ns"]
+        timestamp = (self._staged["last_timestamp_ns"] if self._staged is not None
+                     else self._runtime.next_decision_timestamp_ns())
+        if timestamp is None:
+            return None
+        delta = timestamp - self._visible["last_timestamp_ns"]
         if self._bounded_catchup:
-            ideal = self._wall_anchor + self._scaled(self._staged["last_timestamp_ns"] - self._source_anchor)
+            ideal = self._wall_anchor + self._scaled(timestamp - self._source_anchor)
             earliest = self._release_wall + (4 * self._scaled(delta) + 4) // 5
             return max(ideal, earliest)
         return self._release_wall + self._scaled(delta)
 
     def _identity(self):
         mission = self._visible["mission"]
-        return None if mission is None else (mission["clock_id"], self._visible["last_timestamp_ns"])
+        return None if mission is None else (mission["mission_id"], mission["clock_id"], self._visible["last_timestamp_ns"])
 
-    def _assessment_ready(self):
-        return (self._staged is None and self._visible["current"] is not None
-                and not self._visible.get("pending_return_control"))
+    def _assessment_blocked_reason(self):
+        if self._staged is not None:
+            return "unpublished_decision_staged"
+        if self._visible.get("pending_return_control"):
+            return "return_control_pending"
+        if self._visible["current"] is None or self._visible["state"] not in ("paused", "running"):
+            return "no_live_decision"
+        return None
 
     def _assessment_due(self):
-        return self._assessment_ready() and (
+        return self._assessment_blocked_reason() is None and (
             self._assessment_invalidated or
             (self._visible["assessment_due"] and self._assessment_key != self._identity())
         )
@@ -122,6 +131,7 @@ class PlaybackController:
             "last_release_lag_ns": self._last_lateness_ns if self._speed is not None else None,
             "wait_ns": max(0, deadline - now) if deadline is not None else 0,
             "assessment_due": self._assessment_due(), "assessment_count": self._assessment_count,
+            "assessment_blocked_reason": self._assessment_blocked_reason(),
             "assessment_revision": self._assessment_revision,
             "assessment_wall_ns": self._assessment_wall_ns,
             "acknowledgement": None if action is None else {"action": action, "state": state},
@@ -202,6 +212,11 @@ class PlaybackController:
         if self._runtime.state is not expected:
             raise RuntimeError(f"Playback requires a {expected.value} mission")
         if self._staged is None:
+            # Scheduled replay can wait before acquisition, keeping the exact
+            # visible tick assessable. Unscheduled sources retain staging.
+            deadline = self._deadline() if not step else None
+            if deadline is not None and self._now() < deadline:
+                return
             try:
                 snapshot = self._runtime.step() if step else self._runtime.poll()
             except KeyboardInterrupt:
@@ -253,7 +268,7 @@ class PlaybackController:
     def assess(self, *, force=False):
         if type(force) is not bool:
             raise TypeError("force must be a boolean")
-        if not self._assessment_ready():
+        if self._assessment_blocked_reason() is not None:
             return None
         key = self._identity()
         if not force and not self._assessment_due():
@@ -268,7 +283,7 @@ class PlaybackController:
             if self._visible["current"] is None:
                 self._visible_video = ()
         if report is not None:
-            validate_report_identity(report, mission=self._runtime.mission, timestamp_ns=key[1])
+            validate_report_identity(report, mission=self._runtime.mission, timestamp_ns=key[-1])
             self._assessment_key = key
             self._assessment_invalidated = False
             report = {**report, "assessment_revision": self._assessment_revision}

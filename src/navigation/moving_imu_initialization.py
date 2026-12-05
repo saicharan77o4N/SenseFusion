@@ -38,11 +38,12 @@ class MovingImuInitializer:
     Poses fix the local gauge. Estimates assume constant sensor biases,
     constant gravity and synchronized calibrated rigid sensors.
     """
-    def __init__(self,extrinsic):
+    def __init__(self,extrinsic,*,imu_sensor_id='ouster_imu'):
         a=np.asarray(extrinsic.imu_from_lidar,dtype=float); b=np.asarray(extrinsic.lidar_from_imu,dtype=float)
         if not valid_transform(a) or not valid_transform(b) or not np.allclose(a@b,np.eye(4),atol=1e-6):
             raise ValueError('Invalid LiDAR–IMU calibration')
-        self.history=StationaryInitializer(extrinsic,overrides={'window_ns':4_000_000_000,'max_lidar_poses':50})
+        self.history=StationaryInitializer(extrinsic,overrides={'window_ns':4_000_000_000,'max_lidar_poses':50},
+                                           imu_sensor_id=imu_sensor_id)
         self.last_report=None
 
     def _report(self,now,segment,reasons,metrics,**values):

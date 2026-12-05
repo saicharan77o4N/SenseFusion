@@ -1,3 +1,5 @@
+import { parseNavigation, parseSpatial } from './spatial.ts';
+
 const states = ['idle', 'running', 'paused', 'stopped', 'completed', 'failed'] as const;
 const modes = ['synthetic', 'recorded_perception', 'recorded_navigation'] as const;
 const speeds = [0.5, 1, 2, 4] as const;
@@ -9,7 +11,7 @@ export type Command =
   | { action: 'restart'; paused?: boolean }
   | { action: 'set_speed'; speed: Speed }
   | { action: 'assess'; force?: boolean }
-  | { action: 'pause' | 'resume' | 'step' | 'stop' | 'poll' };
+  | { action: 'pause' | 'resume' | 'step' | 'stop' | 'poll' | 'request_return' | 'cancel_return' };
 
 function invalid(field: string): never {
   throw new Error(`Invalid dashboard payload (${field})`);
@@ -127,6 +129,7 @@ function parseAssessment(value: unknown) {
     timestamp_ns: timestamp,
     assessment_revision: count(a.assessment_revision, 'assessment revision'),
     incidents: a.visual_incidents == null ? null : parseIncidents(a.visual_incidents, identity, timestamp),
+    spatial: parseSpatial(a.visual_spatial, timestamp),
   };
 }
 
@@ -350,7 +353,8 @@ export function parseVisualization(value: unknown) {
       }) };
   });
   return { ...mission(v), decision_timestamp_ns: now, mode: choice(v.mode, modes, 'visualization mode'),
-    sensors, measurements, fusion, missing, recalibration: optionalText(v.recalibration ?? null, 'recalibration') };
+    sensors, measurements, fusion, missing, recalibration: optionalText(v.recalibration ?? null, 'recalibration'),
+    navigation: parseNavigation(v.navigation, now) };
 }
 
 export type Visualization = ReturnType<typeof parseVisualization>;
@@ -371,6 +375,7 @@ export function parseSnapshot(value: unknown) {
   return {
     selected, playback,
     assessment: s.assessment === undefined || s.assessment === null ? null : parseAssessment(s.assessment),
+    assessmentError: optionalText(s.assessment_error ?? null, 'assessment error'),
     cameras: compatible ? cameras : null,
     visualization: visualCompatible ? visual : null,
   };

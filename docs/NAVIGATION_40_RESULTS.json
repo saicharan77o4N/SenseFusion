@@ -1,0 +1,823 @@
+{
+  "recorded_unchanged_defaults": {
+    "newer_college_01": {
+      "ticks": 100,
+      "position": 100,
+      "orientation": 69,
+      "continuity_breaks": 1,
+      "healthy": 100,
+      "p95_ms": 57.572860000800574
+    },
+    "newer_college_extended_12_23": {
+      "ticks": 109,
+      "position": 109,
+      "orientation": 60,
+      "continuity_breaks": 1,
+      "unavailable_before_healthy": 109,
+      "p95_ms": 134.3112999980803
+    }
+  },
+  "original_seed": {
+    "baseline": {
+      "diagnostics": {
+        "gps_and_local_frames_not_aligned": 437,
+        "alignment:unverified_sensor_origins": 500,
+        "odometry:initialized:new_local_segment": 2,
+        "stationary:imu_or_lidar_unavailable_or_unreliable": 24,
+        "stationary_ready": 23,
+        "moving:insufficient_valid_history": 45,
+        "moving_ready": 0,
+        "translation_prediction": 0,
+        "odometry:accepted:": 478,
+        "stationary:insufficient_distinct_history": 14,
+        "stationary:lidar_motion_not_stationary": 408,
+        "stationary:lidar_velocity_inconsistent": 401,
+        "moving:insufficient_rotation_excitation": 455,
+        "stationary:lidar_rotation_not_stationary": 181,
+        "stationary:acceleration_not_stationary": 2,
+        "orientation_uncertainty_limit": 308,
+        "stationary:gyro_variation_not_stationary": 209,
+        "stationary:gyro_mean_not_stationary": 202,
+        "lost_with_return": 40,
+        "odometry:rejected:lidar_not_eligible": 21,
+        "total_outage_abstention": 20,
+        "alignment:insufficient_correspondences": 1,
+        "moving:incompatible_interval_or_health_timestamp": 1
+      },
+      "timing": {
+        "wall_seconds": 7.750112899993837,
+        "euclidean_residual_median": 0.07436880870225243,
+        "normal_residual_median": null,
+        "min_normal_geometry_ratio": null
+      },
+      "ticks": 501,
+      "position": {
+        "full": {
+          "n": 420,
+          "rmse": 6.5880288799906115,
+          "max": 9.28103502540975,
+          "last": 7.008322636597642
+        },
+        "shared": {
+          "n": 420,
+          "rmse": 6.5880288799906115,
+          "max": 9.28103502540975,
+          "last": 7.008322636597642
+        },
+        "availability": 480,
+        "within_heuristic_bound": 17
+      },
+      "orientation": {
+        "full": {
+          "n": 112,
+          "rmse": 0.060091499293652706,
+          "max": 0.0882346701149483,
+          "last": 0.0882346701149483
+        },
+        "shared": {
+          "n": 102,
+          "rmse": 0.057077500516642794,
+          "max": 0.08117573866784829,
+          "last": 0.08117573866784829
+        },
+        "availability": 172,
+        "within_heuristic_bound": 112
+      },
+      "person": {
+        "full": {
+          "n": 30,
+          "rmse": 0.3466575471056871,
+          "max": 0.7998866574918716,
+          "last": 0.7998866574918716
+        },
+        "shared": {
+          "n": 30,
+          "rmse": 0.3466575471056871,
+          "max": 0.7998866574918716,
+          "last": 0.07067862582463444
+        }
+      },
+      "fire": {
+        "full": {
+          "n": 30,
+          "rmse": 0.3513144995518279,
+          "max": 0.8177490373248465,
+          "last": 0.8177490373248465
+        },
+        "shared": {
+          "n": 30,
+          "rmse": 0.3513144995518279,
+          "max": 0.8177490373248465,
+          "last": 0.16765409536591835
+        }
+      }
+    },
+    "candidate": {
+      "diagnostics": {
+        "gps_and_local_frames_not_aligned": 437,
+        "alignment:unverified_sensor_origins": 500,
+        "odometry:initialized:new_local_segment": 2,
+        "stationary:imu_or_lidar_unavailable_or_unreliable": 24,
+        "stationary_ready": 5,
+        "moving:insufficient_valid_history": 45,
+        "moving_ready": 0,
+        "translation_prediction": 0,
+        "odometry:accepted:": 478,
+        "stationary:insufficient_distinct_history": 14,
+        "stationary:lidar_motion_not_stationary": 419,
+        "stationary:lidar_velocity_inconsistent": 431,
+        "moving:insufficient_rotation_excitation": 275,
+        "stationary:lidar_rotation_not_stationary": 345,
+        "stationary:acceleration_not_stationary": 2,
+        "stationary:gyro_variation_not_stationary": 209,
+        "stationary:gyro_mean_not_stationary": 202,
+        "moving:translation_unobservable_or_ill_conditioned": 180,
+        "orientation_uncertainty_limit": 217,
+        "lost_with_return": 40,
+        "odometry:rejected:lidar_not_eligible": 21,
+        "total_outage_abstention": 20,
+        "alignment:insufficient_correspondences": 1,
+        "moving:incompatible_interval_or_health_timestamp": 1
+      },
+      "timing": {
+        "wall_seconds": 30.93480450000061,
+        "euclidean_residual_median": 0.09384094076380155,
+        "normal_residual_median": 0.020240954242633558,
+        "min_normal_geometry_ratio": 0.10210971385419088
+      },
+      "ticks": 501,
+      "position": {
+        "full": {
+          "n": 420,
+          "rmse": 0.8047286190974063,
+          "max": 1.3076026638178941,
+          "last": 1.3076026638178941
+        },
+        "shared": {
+          "n": 420,
+          "rmse": 0.8047286190974063,
+          "max": 1.3076026638178941,
+          "last": 1.3076026638178941
+        },
+        "availability": 480,
+        "within_heuristic_bound": 420
+      },
+      "orientation": {
+        "full": {
+          "n": 203,
+          "rmse": 0.10128802087614365,
+          "max": 0.13630498285142567,
+          "last": 0.13630498285142567
+        },
+        "shared": {
+          "n": 102,
+          "rmse": 0.07145062322844249,
+          "max": 0.09767168167148682,
+          "last": 0.09767168167148682
+        },
+        "availability": 263,
+        "within_heuristic_bound": 203
+      },
+      "person": {
+        "full": {
+          "n": 38,
+          "rmse": 0.4314996332492685,
+          "max": 0.9569060151622825,
+          "last": 0.9569060151622825
+        },
+        "shared": {
+          "n": 30,
+          "rmse": 0.024916047770753805,
+          "max": 0.044207250091711406,
+          "last": 0.02360400836857542
+        }
+      },
+      "fire": {
+        "full": {
+          "n": 44,
+          "rmse": 0.6269520516301431,
+          "max": 1.2274052626587681,
+          "last": 0.7759594618979221
+        },
+        "shared": {
+          "n": 30,
+          "rmse": 0.02509360584347577,
+          "max": 0.04669392846286462,
+          "last": 0.03325876084975719
+        }
+      }
+    },
+    "sparse_gyro": {
+      "diagnostics": {
+        "gps_and_local_frames_not_aligned": 437,
+        "alignment:unverified_sensor_origins": 500,
+        "odometry:initialized:new_local_segment": 2,
+        "stationary:imu_or_lidar_unavailable_or_unreliable": 24,
+        "stationary_ready": 23,
+        "moving:insufficient_valid_history": 45,
+        "moving_ready": 0,
+        "translation_prediction": 0,
+        "odometry:accepted:": 478,
+        "stationary:insufficient_distinct_history": 14,
+        "stationary:lidar_motion_not_stationary": 408,
+        "stationary:lidar_velocity_inconsistent": 401,
+        "moving:insufficient_rotation_excitation": 455,
+        "stationary:lidar_rotation_not_stationary": 191,
+        "stationary:acceleration_not_stationary": 2,
+        "orientation_uncertainty_limit": 308,
+        "stationary:gyro_variation_not_stationary": 209,
+        "stationary:gyro_mean_not_stationary": 202,
+        "lost_with_return": 40,
+        "odometry:rejected:lidar_not_eligible": 21,
+        "total_outage_abstention": 20,
+        "alignment:insufficient_correspondences": 1,
+        "moving:incompatible_interval_or_health_timestamp": 1
+      },
+      "timing": {
+        "wall_seconds": 5.7901408999969135,
+        "euclidean_residual_median": 0.07436880870225254,
+        "normal_residual_median": null,
+        "min_normal_geometry_ratio": null
+      },
+      "ticks": 501,
+      "position": {
+        "full": {
+          "n": 420,
+          "rmse": 6.600554012749532,
+          "max": 9.299549504682929,
+          "last": 7.007167930988808
+        },
+        "shared": {
+          "n": 420,
+          "rmse": 6.600554012749532,
+          "max": 9.299549504682929,
+          "last": 7.007167930988808
+        },
+        "availability": 480,
+        "within_heuristic_bound": 17
+      },
+      "orientation": {
+        "full": {
+          "n": 112,
+          "rmse": 0.06009149929362665,
+          "max": 0.08823467011491806,
+          "last": 0.08823467011491806
+        },
+        "shared": {
+          "n": 102,
+          "rmse": 0.05707750051661943,
+          "max": 0.08117573866777983,
+          "last": 0.08117573866777983
+        },
+        "availability": 172,
+        "within_heuristic_bound": 112
+      },
+      "person": {
+        "full": {
+          "n": 30,
+          "rmse": 0.3466575471056821,
+          "max": 0.7998866574918653,
+          "last": 0.7998866574918653
+        },
+        "shared": {
+          "n": 30,
+          "rmse": 0.34665754710568203,
+          "max": 0.7998866574918653,
+          "last": 0.07067862582462878
+        }
+      },
+      "fire": {
+        "full": {
+          "n": 30,
+          "rmse": 0.3513144995518235,
+          "max": 0.8177490373248415,
+          "last": 0.8177490373248415
+        },
+        "shared": {
+          "n": 30,
+          "rmse": 0.3513144995518234,
+          "max": 0.8177490373248415,
+          "last": 0.16765409536591241
+        }
+      }
+    },
+    "dense_identity": {
+      "diagnostics": {
+        "gps_and_local_frames_not_aligned": 437,
+        "alignment:unverified_sensor_origins": 500,
+        "odometry:initialized:new_local_segment": 2,
+        "stationary:imu_or_lidar_unavailable_or_unreliable": 24,
+        "stationary_ready": 17,
+        "moving:insufficient_valid_history": 45,
+        "moving_ready": 0,
+        "translation_prediction": 0,
+        "odometry:accepted:": 478,
+        "stationary:insufficient_distinct_history": 14,
+        "stationary:lidar_motion_not_stationary": 426,
+        "stationary:lidar_velocity_inconsistent": 443,
+        "moving:insufficient_rotation_excitation": 412,
+        "stationary:lidar_rotation_not_stationary": 291,
+        "stationary:acceleration_not_stationary": 2,
+        "orientation_uncertainty_limit": 333,
+        "stationary:gyro_variation_not_stationary": 209,
+        "stationary:gyro_mean_not_stationary": 202,
+        "lost_with_return": 40,
+        "moving:gyro_residual_or_bias_limit": 43,
+        "odometry:rejected:lidar_not_eligible": 21,
+        "total_outage_abstention": 20,
+        "alignment:insufficient_correspondences": 1,
+        "moving:incompatible_interval_or_health_timestamp": 1
+      },
+      "timing": {
+        "wall_seconds": 14.662735800004157,
+        "euclidean_residual_median": 0.08865509347212672,
+        "normal_residual_median": null,
+        "min_normal_geometry_ratio": null
+      },
+      "ticks": 501,
+      "position": {
+        "full": {
+          "n": 420,
+          "rmse": 4.685642692142712,
+          "max": 7.182189914884341,
+          "last": 4.31836219882323
+        },
+        "shared": {
+          "n": 420,
+          "rmse": 4.685642692142712,
+          "max": 7.182189914884341,
+          "last": 4.31836219882323
+        },
+        "availability": 480,
+        "within_heuristic_bound": 19
+      },
+      "orientation": {
+        "full": {
+          "n": 102,
+          "rmse": 0.12109107429131614,
+          "max": 0.1730174917143029,
+          "last": 0.1730174917143029
+        },
+        "shared": {
+          "n": 102,
+          "rmse": 0.12109107429131614,
+          "max": 0.1730174917143029,
+          "last": 0.1730174917143029
+        },
+        "availability": 147,
+        "within_heuristic_bound": 102
+      },
+      "person": {
+        "full": {
+          "n": 30,
+          "rmse": 0.2829054279871718,
+          "max": 0.6173989123318717,
+          "last": 0.6173989123318717
+        },
+        "shared": {
+          "n": 30,
+          "rmse": 0.2829054279871718,
+          "max": 0.6173989123318717,
+          "last": 0.0664190341009151
+        }
+      },
+      "fire": {
+        "full": {
+          "n": 30,
+          "rmse": 0.26715081682627234,
+          "max": 0.586318474014514,
+          "last": 0.586318474014514
+        },
+        "shared": {
+          "n": 30,
+          "rmse": 0.26715081682627234,
+          "max": 0.586318474014514,
+          "last": 0.14517224781627833
+        }
+      }
+    },
+    "candidate_gyro": {
+      "diagnostics": {
+        "gps_and_local_frames_not_aligned": 437,
+        "alignment:unverified_sensor_origins": 500,
+        "odometry:initialized:new_local_segment": 2,
+        "stationary:imu_or_lidar_unavailable_or_unreliable": 24,
+        "stationary_ready": 5,
+        "moving:insufficient_valid_history": 45,
+        "moving_ready": 0,
+        "translation_prediction": 0,
+        "odometry:accepted:": 478,
+        "stationary:insufficient_distinct_history": 14,
+        "stationary:lidar_motion_not_stationary": 419,
+        "stationary:lidar_velocity_inconsistent": 431,
+        "moving:insufficient_rotation_excitation": 275,
+        "stationary:lidar_rotation_not_stationary": 345,
+        "stationary:acceleration_not_stationary": 2,
+        "stationary:gyro_variation_not_stationary": 209,
+        "stationary:gyro_mean_not_stationary": 202,
+        "moving:translation_unobservable_or_ill_conditioned": 180,
+        "orientation_uncertainty_limit": 217,
+        "lost_with_return": 40,
+        "odometry:rejected:lidar_not_eligible": 21,
+        "total_outage_abstention": 20,
+        "alignment:insufficient_correspondences": 1,
+        "moving:incompatible_interval_or_health_timestamp": 1
+      },
+      "timing": {
+        "wall_seconds": 24.696005999998306,
+        "euclidean_residual_median": 0.09384094080470017,
+        "normal_residual_median": 0.02024095424263382,
+        "min_normal_geometry_ratio": 0.10210971385419083
+      },
+      "ticks": 501,
+      "position": {
+        "full": {
+          "n": 420,
+          "rmse": 0.8047104513711283,
+          "max": 1.3076038403382695,
+          "last": 1.3076038403382695
+        },
+        "shared": {
+          "n": 420,
+          "rmse": 0.8047104513711283,
+          "max": 1.3076038403382695,
+          "last": 1.3076038403382695
+        },
+        "availability": 480,
+        "within_heuristic_bound": 420
+      },
+      "orientation": {
+        "full": {
+          "n": 203,
+          "rmse": 0.10128798277681818,
+          "max": 0.13630493909928154,
+          "last": 0.13630493909928154
+        },
+        "shared": {
+          "n": 102,
+          "rmse": 0.07145058983823867,
+          "max": 0.09767164274043774,
+          "last": 0.09767164274043774
+        },
+        "availability": 263,
+        "within_heuristic_bound": 203
+      },
+      "person": {
+        "full": {
+          "n": 38,
+          "rmse": 0.4314993186254932,
+          "max": 0.9569052632440922,
+          "last": 0.9569052632440922
+        },
+        "shared": {
+          "n": 30,
+          "rmse": 0.024916227647531992,
+          "max": 0.044207814723605625,
+          "last": 0.02360400708562155
+        }
+      },
+      "fire": {
+        "full": {
+          "n": 44,
+          "rmse": 0.6269515690866508,
+          "max": 1.2274043925442915,
+          "last": 0.7759586128695116
+        },
+        "shared": {
+          "n": 30,
+          "rmse": 0.025093584922605657,
+          "max": 0.04669380924573856,
+          "last": 0.03325867493005159
+        }
+      }
+    },
+    "candidate_gps": {
+      "diagnostics": {
+        "gps_and_local_frames_not_aligned": 437,
+        "alignment:insufficient_correspondences": 21,
+        "odometry:initialized:new_local_segment": 2,
+        "stationary:imu_or_lidar_unavailable_or_unreliable": 24,
+        "stationary_ready": 5,
+        "moving:insufficient_valid_history": 45,
+        "moving_ready": 0,
+        "translation_prediction": 0,
+        "odometry:accepted:": 478,
+        "stationary:insufficient_distinct_history": 14,
+        "stationary:lidar_motion_not_stationary": 419,
+        "stationary:lidar_velocity_inconsistent": 431,
+        "alignment:insufficient_motion_or_geometry": 329,
+        "moving:insufficient_rotation_excitation": 275,
+        "stationary:lidar_rotation_not_stationary": 345,
+        "stationary:acceleration_not_stationary": 2,
+        "stationary:gyro_variation_not_stationary": 209,
+        "stationary:gyro_mean_not_stationary": 202,
+        "moving:translation_unobservable_or_ill_conditioned": 180,
+        "orientation_uncertainty_limit": 217,
+        "alignment:alignment_residual_too_large": 151,
+        "lost_with_return": 40,
+        "odometry:rejected:lidar_not_eligible": 21,
+        "total_outage_abstention": 20,
+        "moving:incompatible_interval_or_health_timestamp": 1
+      },
+      "timing": {
+        "wall_seconds": 29.59883520000585,
+        "euclidean_residual_median": 0.09384094076380153,
+        "normal_residual_median": 0.020240954242633558,
+        "min_normal_geometry_ratio": 0.10210971385419088
+      },
+      "ticks": 501,
+      "position": {
+        "full": {
+          "n": 420,
+          "rmse": 0.8047286190974052,
+          "max": 1.3076026638178921,
+          "last": 1.3076026638178921
+        },
+        "shared": {
+          "n": 420,
+          "rmse": 0.8047286190974052,
+          "max": 1.3076026638178921,
+          "last": 1.3076026638178921
+        },
+        "availability": 480,
+        "within_heuristic_bound": 420
+      },
+      "orientation": {
+        "full": {
+          "n": 203,
+          "rmse": 0.10128802087614365,
+          "max": 0.13630498285142567,
+          "last": 0.13630498285142567
+        },
+        "shared": {
+          "n": 102,
+          "rmse": 0.07145062322844249,
+          "max": 0.09767168167148682,
+          "last": 0.09767168167148682
+        },
+        "availability": 263,
+        "within_heuristic_bound": 203
+      },
+      "person": {
+        "full": {
+          "n": 38,
+          "rmse": 0.43149963324926865,
+          "max": 0.9569060151622824,
+          "last": 0.9569060151622824
+        },
+        "shared": {
+          "n": 30,
+          "rmse": 0.02491604777075383,
+          "max": 0.044207250091711336,
+          "last": 0.02360400836857542
+        }
+      },
+      "fire": {
+        "full": {
+          "n": 44,
+          "rmse": 0.6269520516301422,
+          "max": 1.2274052626587661,
+          "last": 0.7759594618979194
+        },
+        "shared": {
+          "n": 30,
+          "rmse": 0.025093605843475725,
+          "max": 0.04669392846286445,
+          "last": 0.03325876084975718
+        }
+      }
+    }
+  },
+  "2027": {
+    "baseline": {
+      "diagnostics": {
+        "gps_and_local_frames_not_aligned": 437,
+        "alignment:unverified_sensor_origins": 500,
+        "odometry:initialized:new_local_segment": 2,
+        "stationary:imu_or_lidar_unavailable_or_unreliable": 24,
+        "stationary_ready": 24,
+        "moving:insufficient_valid_history": 45,
+        "moving_ready": 0,
+        "translation_prediction": 0,
+        "odometry:accepted:": 478,
+        "stationary:insufficient_distinct_history": 14,
+        "stationary:lidar_motion_not_stationary": 407,
+        "stationary:lidar_velocity_inconsistent": 400,
+        "moving:insufficient_rotation_excitation": 455,
+        "stationary:lidar_rotation_not_stationary": 180,
+        "stationary:acceleration_not_stationary": 2,
+        "orientation_uncertainty_limit": 308,
+        "stationary:gyro_variation_not_stationary": 209,
+        "stationary:gyro_mean_not_stationary": 203,
+        "lost_with_return": 40,
+        "odometry:rejected:lidar_not_eligible": 21,
+        "total_outage_abstention": 20,
+        "alignment:insufficient_correspondences": 1,
+        "moving:incompatible_interval_or_health_timestamp": 1
+      },
+      "timing": {
+        "wall_seconds": 7.218782199997804,
+        "euclidean_residual_median": 0.07392728639604221,
+        "normal_residual_median": null,
+        "min_normal_geometry_ratio": null
+      },
+      "ticks": 501,
+      "position": {
+        "full": {
+          "n": 420,
+          "rmse": 6.584914135346687,
+          "max": 9.275375196938038,
+          "last": 6.994729082692813
+        },
+        "shared": {
+          "n": 420,
+          "rmse": 6.584914135346687,
+          "max": 9.275375196938038,
+          "last": 6.994729082692813
+        },
+        "availability": 480,
+        "within_heuristic_bound": 17
+      },
+      "orientation": {
+        "full": {
+          "n": 112,
+          "rmse": 0.06008261602764773,
+          "max": 0.0882109454274259,
+          "last": 0.0882109454274259
+        },
+        "shared": {
+          "n": 112,
+          "rmse": 0.06008261602764773,
+          "max": 0.0882109454274259,
+          "last": 0.0882109454274259
+        },
+        "availability": 172,
+        "within_heuristic_bound": 112
+      },
+      "person": {
+        "full": {
+          "n": 30,
+          "rmse": 0.3417320204311054,
+          "max": 0.8122329893236804,
+          "last": 0.8122329893236804
+        },
+        "shared": {
+          "n": 30,
+          "rmse": 0.3417320204311054,
+          "max": 0.8122329893236804,
+          "last": 0.07176671037122843
+        }
+      },
+      "fire": {
+        "full": {
+          "n": 30,
+          "rmse": 0.35405907789933555,
+          "max": 0.8444330367320461,
+          "last": 0.8444330367320461
+        },
+        "shared": {
+          "n": 30,
+          "rmse": 0.35405907789933555,
+          "max": 0.8444330367320461,
+          "last": 0.156567631729367
+        }
+      }
+    },
+    "candidate": {
+      "diagnostics": {
+        "gps_and_local_frames_not_aligned": 437,
+        "alignment:unverified_sensor_origins": 500,
+        "odometry:initialized:new_local_segment": 2,
+        "stationary:imu_or_lidar_unavailable_or_unreliable": 24,
+        "stationary_ready": 9,
+        "moving:insufficient_valid_history": 45,
+        "moving_ready": 0,
+        "translation_prediction": 0,
+        "odometry:accepted:": 478,
+        "stationary:insufficient_distinct_history": 14,
+        "stationary:lidar_motion_not_stationary": 418,
+        "stationary:lidar_velocity_inconsistent": 430,
+        "moving:insufficient_rotation_excitation": 275,
+        "stationary:lidar_rotation_not_stationary": 331,
+        "stationary:acceleration_not_stationary": 2,
+        "stationary:gyro_variation_not_stationary": 209,
+        "stationary:gyro_mean_not_stationary": 203,
+        "moving:translation_unobservable_or_ill_conditioned": 180,
+        "orientation_uncertainty_limit": 217,
+        "lost_with_return": 40,
+        "odometry:rejected:lidar_not_eligible": 21,
+        "total_outage_abstention": 20,
+        "alignment:insufficient_correspondences": 1,
+        "moving:incompatible_interval_or_health_timestamp": 1
+      },
+      "timing": {
+        "wall_seconds": 27.73542340000131,
+        "euclidean_residual_median": 0.09290699829996873,
+        "normal_residual_median": 0.02041763928137872,
+        "min_normal_geometry_ratio": 0.07716246682801363
+      },
+      "ticks": 501,
+      "position": {
+        "full": {
+          "n": 420,
+          "rmse": 0.8134754296017324,
+          "max": 1.329259639603175,
+          "last": 1.329259639603175
+        },
+        "shared": {
+          "n": 420,
+          "rmse": 0.8134754296017324,
+          "max": 1.329259639603175,
+          "last": 1.329259639603175
+        },
+        "availability": 480,
+        "within_heuristic_bound": 420
+      },
+      "orientation": {
+        "full": {
+          "n": 203,
+          "rmse": 0.10256416180989673,
+          "max": 0.138461978501945,
+          "last": 0.138461978501945
+        },
+        "shared": {
+          "n": 112,
+          "rmse": 0.07530519397768495,
+          "max": 0.103769770086547,
+          "last": 0.103769770086547
+        },
+        "availability": 263,
+        "within_heuristic_bound": 203
+      },
+      "person": {
+        "full": {
+          "n": 38,
+          "rmse": 0.44208820830975176,
+          "max": 0.996066821522689,
+          "last": 0.996066821522689
+        },
+        "shared": {
+          "n": 30,
+          "rmse": 0.02647391419727549,
+          "max": 0.04405209822986096,
+          "last": 0.015152485425339994
+        }
+      },
+      "fire": {
+        "full": {
+          "n": 44,
+          "rmse": 0.6433450746613429,
+          "max": 1.2775665158688099,
+          "last": 0.8067921039937516
+        },
+        "shared": {
+          "n": 30,
+          "rmse": 0.024856469338056564,
+          "max": 0.05443516888971126,
+          "last": 0.021188190753262517
+        }
+      }
+    }
+  },
+  "imu_holdout": {
+    "anchor_ns": 8600000000,
+    "predictions": [
+      {
+        "horizon_ms": 100.0,
+        "status": "translation",
+        "error_m": 0.2412851522683993,
+        "error_rad": 0.09406457123026736
+      },
+      {
+        "horizon_ms": 200.0,
+        "status": "translation",
+        "error_m": 0.24572587720839378,
+        "error_rad": 0.09384453038112846
+      },
+      {
+        "horizon_ms": 300.0,
+        "status": "translation",
+        "error_m": 0.2504503109643784,
+        "error_rad": 0.09444105497518461
+      },
+      {
+        "horizon_ms": 400.0,
+        "status": "translation",
+        "error_m": 0.2554682108902146,
+        "error_rad": 0.09463212303084118
+      },
+      {
+        "horizon_ms": 500.0,
+        "status": "translation",
+        "error_m": 0.2608095455581924,
+        "error_rad": 0.09458607124809043
+      },
+      {
+        "horizon_ms": 600.0,
+        "status": "expired",
+        "error_m": null,
+        "error_rad": null
+      }
+    ]
+  }
+}

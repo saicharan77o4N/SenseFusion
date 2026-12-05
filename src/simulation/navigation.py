@@ -25,6 +25,9 @@ TYPES = {'gps': GpsReading, 'lidar': LidarScan, 'imu': ImuReading}
 SOURCE = 'deterministic_simulated_measurement'
 PROVENANCE = {'source': SOURCE, 'calibration': 'simulated co-located body, LiDAR, IMU and GPS origins',
               'clock': 'mission_relative_ns', 'health': 'delivery gates and shared navigation health checks'}
+DENSE_LIDAR_BEAMS = (96, (-35, -25, -15, -5, 0, 5, 15, 25, 35))
+DENSE_ODOMETRY = {'method': 'point_to_plane', 'voxel_size_m': .15, 'normal_radius_m': .65,
+                  'min_point_to_plane_geometry_ratio': .03}
 
 
 @dataclass(frozen=True)
@@ -43,7 +46,7 @@ class SimulatedNavigation:
     interrupted IMU batch. A missing LiDAR delivery is still a decision tick.
     """
     def __init__(self, *, monitor=None, engine=None, enable_gps_alignment=False,
-                 max_imu_samples=2048):
+                 max_imu_samples=2048, imu_assisted_icp=False, odometry_overrides=None):
         if type(max_imu_samples) is not int or not 1 <= max_imu_samples <= 16384:
             raise ValueError('Invalid IMU buffer limit')
         if type(enable_gps_alignment) is not bool:
@@ -55,9 +58,9 @@ class SimulatedNavigation:
             # same axes. Do not load the unrelated recorded Ouster calibration.
             extrinsic = LidarImuExtrinsic(np.eye(4), np.eye(4), 'simulated colocated sensor axes')
             engine = AdaptiveNavigationEngine(
-                odometry=LidarOdometry(overrides={'min_points': 30}), extrinsic=extrinsic,
+                odometry=LidarOdometry(overrides={'min_points': 30, **(odometry_overrides or {})}), extrinsic=extrinsic,
                 imu=ImuMotionEstimator(anchor_sensor_id=self.monitor.config['sensor_ids']['imu']),
-                gps_lidar_origins_compatible=enable_gps_alignment)
+                gps_lidar_origins_compatible=enable_gps_alignment, imu_assisted_icp=imu_assisted_icp)
         self.engine = engine
         self._ids = dict(self.monitor.config['sensor_ids'])
         self._limit = max_imu_samples

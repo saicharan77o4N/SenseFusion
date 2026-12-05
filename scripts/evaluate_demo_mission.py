@@ -1,5 +1,6 @@
 """Step 37D: complete demo runtime. Truth is read only by this evaluator."""
 from collections import Counter
+import argparse
 import json
 import math
 from pathlib import Path
@@ -17,13 +18,14 @@ ENV = ROOT / 'config/simulation/industrial_fire_demo_37d.json'
 SENSORS = ROOT / 'config/simulation/sensors_demo_37d.json'
 
 
-def evaluate():
+def evaluate(navigation_profile='baseline'):
     # Separate evaluator-only instance, not passed to the runtime or estimator.
     truth = FacilityEnvironment(ENV)
     initial = truth.snapshot().drone
     origin = np.asarray(initial.position_m)
     axes = np.asarray(initial.rotation_world_from_body)
-    player = PlaybackController(create_simulated_runtime(ENV, sensor_config_path=SENSORS), speed=None)
+    player = PlaybackController(create_simulated_runtime(ENV, sensor_config_path=SENSORS,
+                                                        navigation_profile=navigation_profile), speed=None)
     counts, kinds, localized, impacts, phases, modes = (Counter() for _ in range(6))
     timings, assessment_ms, errors = [], [], []
     max_tick = max_report = 0
@@ -125,9 +127,14 @@ def evaluate():
 
 
 if __name__ == '__main__':
-    result = evaluate()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--navigation-profile', choices=('baseline', 'dense_plane'), default='baseline')
+    args = parser.parse_args()
+    result = evaluate(args.navigation_profile)
     print(json.dumps(result, indent=2, allow_nan=False))
-    path = ROOT/'outputs/demo_mission_37d.json'; path.parent.mkdir(exist_ok=True)
+    name = 'demo_mission_37d' if args.navigation_profile == 'baseline' else 'demo_mission_40_dense_plane'
+    path = ROOT / 'outputs' / f'{name}.json'
+    path.parent.mkdir(exist_ok=True)
     path.write_text(json.dumps(result,indent=2,allow_nan=False)+'\n',encoding='utf-8')
     print('Wrote',path)
     if not all(result['checks'].values()): raise SystemExit('Demo checks failed; inspect result')

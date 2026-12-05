@@ -59,6 +59,8 @@ class RegistrationResult:
     source_provenance: dict | None = None
     target_provenance: dict | None = None
     initial_guess_source: str = 'identity'
+    normal_rmse_m: float | None = None
+    normal_geometry_ratio: float | None = None
 
 
 @dataclass(frozen=True)
@@ -84,6 +86,24 @@ def valid_transform(t):
     return bool(np.allclose(t[3],(0,0,0,1),atol=1e-6) and np.allclose(r.T@r,np.eye(3),atol=1e-4) and abs(np.linalg.det(r)-1)<1e-4)
 
 
+def point_to_plane_diagnostics(source_points, target_points, normals, correspondences, transform):
+    """Residual along target normals and conditioning of the local 6-DoF Jacobian."""
+    source, target = np.asarray(correspondences).T
+    predicted = np.asarray(source_points)[source] @ transform[:3, :3].T + transform[:3, 3]
+    matched = np.asarray(target_points)[target]
+    directions = np.asarray(normals)[target]
+    center = predicted.mean(axis=0)
+    lever = predicted - center
+    scale = np.sqrt(np.mean(np.sum(lever ** 2, axis=1)))
+    if not np.isfinite(scale) or scale <= 1e-9:
+        return None, 0.
+    jacobian = np.column_stack((np.cross(lever / scale, directions), directions))
+    spectrum = np.linalg.svd(jacobian, compute_uv=False)
+    residual = np.sum((predicted - matched) * directions, axis=1)
+    ratio = float(spectrum[-1] / spectrum[0]) if len(spectrum) == 6 and spectrum[0] > 0 else 0.
+    return float(np.sqrt(np.mean(residual ** 2))), ratio
+
+
 class LidarOdometry:
     def __init__(self,config_path=None,*,overrides=None):
         path=Path(config_path) if config_path else Path(__file__).resolve().parents[2]/'config/lidar_odometry.json'
@@ -92,6 +112,10 @@ class LidarOdometry:
         for k in ('voxel_size_m','max_correspondence_m','min_geometry_variance_m2','normal_radius_m','max_rmse_m','max_translation_m','max_rotation_rad'):
             if isinstance(c[k],bool) or not isinstance(c[k],(int,float)) or not math.isfinite(c[k]) or c[k]<=0: raise ValueError('Invalid ICP threshold')
         if not isinstance(c['min_fitness'],(int,float)) or isinstance(c['min_fitness'],bool) or not 0<=c['min_fitness']<=1: raise ValueError('Invalid fitness threshold')
+        normal_gate = c.get('min_point_to_plane_geometry_ratio')
+        if normal_gate is not None and (c['method'] != 'point_to_plane' or type(normal_gate) not in (int, float)
+                                        or not 0 < normal_gate < 1):
+            raise ValueError('Invalid point-to-plane observability threshold')
         for k in ('min_points','normal_max_neighbors','max_iterations','max_interval_ns'):
             if type(c[k]) is not int or c[k]<=0: raise ValueError('Invalid ICP integer threshold')
         self._previous=None; self._pose=None; self._segment=-1; self._last_time=None; self._identity=None; self._last_digest=None
@@ -125,7 +149,13 @@ class LidarOdometry:
             trans=float(np.linalg.norm(t[:3,3])) if valid else None
             angle=float(math.acos(np.clip((np.trace(t[:3,:3])-1)/2,-1,1))) if valid else None
             reason=('invalid_transform' if not valid else 'insufficient_overlap' if count<c['min_points'] or fitness<c['min_fitness'] else 'excessive_rmse' if rmse>c['max_rmse_m'] else 'implausible_motion' if trans>c['max_translation_m'] or angle>c['max_rotation_rad'] else '')
-            return RegistrationResult(source.timestamp_ns,target.timestamp_ns,source.frame,target.frame,c['method'],t if valid else None,fitness,rmse,count,trans,angle,(time.perf_counter_ns()-start)/1e6,'rejected' if reason else 'accepted',reason,source.sensor_id,target.sensor_id,source.scan_id,target.scan_id,source.provenance,target.provenance,initial_guess_source)
+            normal_rmse = normal_ratio = None
+            if not reason and (gate := c.get('min_point_to_plane_geometry_ratio')) is not None:
+                normal_rmse, normal_ratio = point_to_plane_diagnostics(
+                    source.cloud.points, target.cloud.points, target.cloud.normals, result.correspondence_set, t)
+                if normal_rmse is None or not math.isfinite(normal_rmse) or not normal_ratio >= gate:
+                    reason = 'ill_conditioned_point_to_plane_geometry'
+            return RegistrationResult(source.timestamp_ns,target.timestamp_ns,source.frame,target.frame,c['method'],t if valid else None,fitness,rmse,count,trans,angle,(time.perf_counter_ns()-start)/1e6,'rejected' if reason else 'accepted',reason,source.sensor_id,target.sensor_id,source.scan_id,target.scan_id,source.provenance,target.provenance,initial_guess_source,normal_rmse,normal_ratio)
         except Exception as exc:
             return RegistrationResult(source.timestamp_ns,target.timestamp_ns,source.frame,target.frame,c['method'],None,None,None,0,None,None,(time.perf_counter_ns()-start)/1e6,'rejected','registration_error:'+type(exc).__name__,source.sensor_id,target.sensor_id,source.scan_id,target.scan_id,source.provenance,target.provenance,initial_guess_source)
 

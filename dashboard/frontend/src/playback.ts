@@ -1,5 +1,7 @@
 import { active, api, currentAssessment, pollDelay, RejectedCommand } from './api.ts';
 import type { Command, Mission, Snapshot } from './api.ts';
+import { appendPose, mayKeepScan, sameFrame } from './spatial.ts';
+import type { SpatialHistory } from './spatial.ts';
 
 type Job = Command | { action: 'connect' } | { action: 'refresh_cameras' } | { action: 'inspect' };
 type View = Snapshot & {
@@ -12,6 +14,9 @@ type View = Snapshot & {
   message: string | null;
   incidentReport: Snapshot['assessment'];
   inspection: Awaited<ReturnType<typeof api.inspect>>;
+  mapReport: Snapshot['assessment'];
+  mapHistory: SpatialHistory | null;
+  assessmentFeedback: { state: 'pending' | 'error' | 'success'; message: string } | null;
 };
 
 const browserTimers = {
@@ -21,13 +26,15 @@ const browserTimers = {
 
 function assessmentKey(snapshot: Snapshot) {
   const p = snapshot.playback;
-  return JSON.stringify([p?.runtime.mission?.clock_id, p?.runtime.last_timestamp_ns, p?.assessment_revision]);
+  return JSON.stringify([p?.runtime.mission?.mission_id, p?.runtime.mission?.clock_id,
+    p?.runtime.last_timestamp_ns, p?.assessment_revision]);
 }
 
 export class PlaybackSession {
-  private view: View = { selected: null, playback: null, assessment: null, cameras: null, visualization: null, missions: [],
+  private view: View = { selected: null, playback: null, assessment: null, assessmentError: null,
+    cameras: null, visualization: null, missions: [],
     connection: 'connecting', pending: null, queued: false, suspended: false, evidenceVideo: false, message: null,
-    incidentReport: null, inspection: null };
+    incidentReport: null, inspection: null, mapReport: null, mapHistory: null, assessmentFeedback: null };
   private readonly listeners = new Set<() => void>();
   private timer: number | undefined;
   private next: Job | null = null;
@@ -56,7 +63,8 @@ export class PlaybackSession {
     if (this.view.pending) {
       if (!this.next && job.action !== 'connect' && ['poll', 'assess', 'refresh_cameras'].includes(this.view.pending)) {
         this.next = job;
-        this.update({ queued: true });
+        this.update({ queued: true, ...(job.action === 'assess' && job.force
+          ? { assessmentFeedback: { state: 'pending', message: 'Assessment queued…' } } : {}) });
       }
       return;
     }
@@ -93,15 +101,35 @@ export class PlaybackSession {
     const report = currentAssessment(candidate, snapshot.playback);
     const live = active(snapshot.playback) && snapshot.playback?.runtime.hasCurrent;
     const inspection = this.view.inspection;
+    const visual = snapshot.visualization;
+    const nav = visual?.navigation;
+    const sample = visual?.decision_timestamp_ns;
+    const lastMap = this.view.mapReport;
+    const oldMap = lastMap?.spatial;
+    const newTick = this.view.visualization?.decision_timestamp_ns !== sample;
+    const mapHistory = live && visual ? appendPose(this.view.mapHistory,
+      JSON.stringify([visual.mission_id, visual.clock_id]), visual.decision_timestamp_ns, nav ?? null) : null;
+    const keepMap = !changed && live && oldMap && nav && sample && lastMap &&
+      (!newTick || nav.continuity || oldMap.cloud?.local) &&
+      ((oldMap.cloud && mayKeepScan(lastMap.timestamp_ns, sample, nav, oldMap.cloud.reference, oldMap.cloud.local)) ||
+        (sameFrame(oldMap.reference, nav.reference) && BigInt(sample) - BigInt(lastMap.timestamp_ns) <= 1_200_000_000n));
+    const scenarioOnly = !changed && live && lastMap && oldMap?.scenario ? { ...lastMap, spatial: {
+      ...oldMap, reference: null, cloud: null, coverage: null, routes: [], trajectory: [], zones: [], alternative: null } } : null;
     this.update({ ...snapshot, cameras: this.view.evidenceVideo ? snapshot.cameras : null,
       assessment: report,
+      assessmentFeedback: changed || !live || (newTick && this.view.assessmentFeedback?.state !== 'pending')
+        ? null : this.view.assessmentFeedback,
       incidentReport: live ? (report?.incidents ? report : changed ? null : this.view.incidentReport) : null,
+      mapReport: live ? report?.spatial ? report : keepMap ? lastMap : scenarioOnly : null,
+      mapHistory,
       inspection: live && !changed && inspection?.timestamp === snapshot.playback?.runtime.last_timestamp_ns
         ? inspection : null });
   }
 
   private async run(job: Job) {
-    this.update({ pending: job.action, message: null });
+    const manualAssessment = job.action === 'assess' && job.force === true;
+    this.update({ pending: job.action, message: null, ...(manualAssessment
+      ? { assessmentFeedback: { state: 'pending', message: 'Assessing the published decision…' } } : {}) });
     try {
       if (job.action === 'connect') {
         const missions = await this.transport.catalog();
@@ -122,7 +150,14 @@ export class PlaybackSession {
         }
       } else {
         if (job.action === 'assess') this.attemptedAssessment = assessmentKey(this.view);
-        this.accept(await this.transport.command(job, this.view.evidenceVideo), job.action === 'assess');
+        const requestedKey = assessmentKey(this.view);
+        const snapshot = await this.transport.command(job, this.view.evidenceVideo);
+        const matching = currentAssessment(snapshot.assessment, snapshot.playback);
+        const report = manualAssessment && requestedKey !== assessmentKey(snapshot) ? null : matching;
+        this.accept(job.action === 'assess' ? { ...snapshot, assessment: report } : snapshot, false);
+        if (manualAssessment) this.update({ assessmentFeedback: report
+          ? { state: 'success', message: 'Assessment updated for this decision.' }
+          : { state: 'error', message: snapshot.assessmentError ?? 'The assessment did not match the requested mission decision.' } });
         if (['start', 'resume', 'restart'].includes(job.action)) this.update({ suspended: false });
       }
     } catch (error) {
@@ -131,14 +166,14 @@ export class PlaybackSession {
       const detail = error instanceof Error ? error.message : 'Request failed.';
       if (job.action === 'connect') {
         this.update({ connection: 'offline', selected: null, playback: null, assessment: null, cameras: null, visualization: null,
-          incidentReport: null, inspection: null,
+          incidentReport: null, inspection: null, mapReport: null, mapHistory: null, assessmentFeedback: null,
           suspended: true, message: detail });
       } else {
         const outcome = job.action === 'refresh_cameras' ? 'Camera refresh failed.' : job.action === 'inspect' ? 'Evidence read failed.'
           : error instanceof RejectedCommand ? 'Command rejected.' : 'Command outcome uncertain.';
         const message = `${outcome} ${detail}`;
         this.update({ connection: 'connecting', selected: null, playback: null, assessment: null, cameras: null, visualization: null,
-          incidentReport: null, inspection: null,
+          incidentReport: null, inspection: null, mapReport: null, mapHistory: null,
           suspended: true, message });
         try {
           this.accept(await this.transport.status(this.view.evidenceVideo), true);
@@ -146,6 +181,7 @@ export class PlaybackSession {
         } catch {
           this.update({ connection: 'offline', message: `${message} Reconnect to check mission state.` });
         }
+        if (manualAssessment) this.update({ assessmentFeedback: { state: 'error', message: detail } });
       }
     } finally {
       const next = this.next;

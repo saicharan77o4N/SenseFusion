@@ -121,8 +121,13 @@ class AdaptiveNavigationEngine:
                 distance=float(np.linalg.norm(delta[:3,3])); angle=math.acos(float(np.clip((np.trace(delta[:3,:3])-1)/2,-1,1)))
                 reg=getattr(odom,'registration',None); rmse=getattr(reg,'inlier_rmse_m',None)
                 quality=rmse if isinstance(rmse,(int,float)) and math.isfinite(rmse) and rmse>=0 else self.config['lidar_position_anchor_m']
+                normal_rmse=getattr(reg,'normal_rmse_m',None)
+                # A gated point-to-plane fit measures residual along the
+                # observed normals. Tangential beam resampling is retained in
+                # the position term and the registration rejection gates.
+                angular_quality=normal_rmse if isinstance(normal_rmse,(int,float)) and math.isfinite(normal_rmse) and normal_rmse>=0 else quality
                 pu=max(floor_p,prior['position']+self.config['lidar_position_growth_m_s']*dt+self.config['lidar_position_growth_per_m']*distance+self.config['lidar_position_registration_rmse_factor']*quality)
-                ou=max(floor_o,prior['orientation']+self.config['lidar_orientation_growth_rad_s']*dt+self.config['lidar_orientation_growth_per_rad']*angle+self.config['lidar_orientation_registration_rmse_rad_per_m']*quality)
+                ou=max(floor_o,prior['orientation']+self.config['lidar_orientation_growth_rad_s']*dt+self.config['lidar_orientation_growth_per_rad']*angle+self.config['lidar_orientation_registration_rmse_rad_per_m']*angular_quality)
             else: pu=floor_p;ou=floor_o
             self.lidar_anchor={'segment':segment,'time':now,'pose':np.array(odom.local_pose,copy=True),'position':pu,'orientation':ou}
             self.last_segment=segment

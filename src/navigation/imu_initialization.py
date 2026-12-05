@@ -41,7 +41,10 @@ def velocity_from_poses(poses):
 
 class StationaryInitializer:
     """Window-only gates; no reference poses, GPS, future samples, or hidden labels."""
-    def __init__(self,extrinsic,config_path=None,*,overrides=None):
+    def __init__(self,extrinsic,config_path=None,*,overrides=None,imu_sensor_id='ouster_imu'):
+        if not isinstance(imu_sensor_id, str) or not imu_sensor_id.strip():
+            raise ValueError('Invalid initialization IMU identity')
+        self.imu_sensor_id = imu_sensor_id
         path=Path(config_path) if config_path else Path(__file__).resolve().parents[2]/'config/imu_initialization.json'
         self.config=json.loads(path.read_text(encoding='utf-8')); self.config.update(overrides or {}); c=self.config
         if c.get('schema_version')!=1: raise ValueError('Invalid initialization config')
@@ -92,7 +95,7 @@ class StationaryInitializer:
             self.imu.clear(); self.poses.clear(); self.last_sample=None
             return self._emit(InitializationReport(now,False,('imu_gap_from_interval_start',),{},None,None,None,None,None,self.segment,('no_reference_or_gps',)))
         for s in obs.imu_readings:
-            if (type(obs.previous_scan_timestamp_ns) is not int or type(s.timestamp_ns) is not int or not obs.previous_scan_timestamp_ns<s.timestamp_ns<=now or s.sensor_id!=imus[0].sensor_id or s.sensor_id!='ouster_imu' or type(s.relative_timestamp_ns) is not int or s.relative_timestamp_ns!=s.timestamp_ns-(now-obs.relative_timestamp_ns) or
+            if (type(obs.previous_scan_timestamp_ns) is not int or type(s.timestamp_ns) is not int or not obs.previous_scan_timestamp_ns<s.timestamp_ns<=now or s.sensor_id!=imus[0].sensor_id or s.sensor_id!=self.imu_sensor_id or type(s.relative_timestamp_ns) is not int or s.relative_timestamp_ns!=s.timestamp_ns-(now-obs.relative_timestamp_ns) or
                 (self.last_sample is not None and (s.timestamp_ns<=self.last_sample or s.timestamp_ns-self.last_sample>c['max_imu_gap_ns']))):
                 self.imu.clear(); self.poses.clear(); self.last_sample=None
                 return self._emit(InitializationReport(now,False,('imu_order_or_gap',),{},None,None,None,None,None,self.segment,('no_reference_or_gps',)))

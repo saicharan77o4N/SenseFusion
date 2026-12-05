@@ -63,6 +63,20 @@ class ServiceTests(unittest.TestCase):
         self.assertIsNone(self.run_action('step')['assessment'])
         self.assertIsNone(self.run_action('stop')['assessment'])
 
+    def test_explicit_failure_explains_why_staged_decision_cannot_be_assessed(self):
+        self.start()
+        p = self.service.player
+        with patch.object(p, '_clock', return_value=p._last_clock):
+            self.run_action('set_speed', speed=1)
+            self.run_action('poll')
+            self.run_action('poll')
+            self.run_action('pause')
+            result = self.service.execute({'action': 'assess', 'force': True}, compact=True)
+            self.assertIsNone(result['assessment'])
+            self.assertIn('staged decision', result['assessment_error'])
+            self.assertEqual(result['playback']['runtime']['last_timestamp_ns'], str(EPOCH))
+            self.assertEqual(self.sources[0].assessed, 0)
+
     def test_stale_report_rejected(self):
         self.start(paused=True);self.run_action('step')
         p=self.service.player; real=p.assess

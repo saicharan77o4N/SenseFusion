@@ -230,6 +230,7 @@ def main(argv=None):
     parser.add_argument('--camera-fps',type=int,default=5)
     parser.add_argument('--firewatch-backend', choices=('opencv_cpu','ort_cpu','ort_cuda'), default='opencv_cpu')
     parser.add_argument('--optimized-playback', action='store_true')
+    parser.add_argument('--simulation-navigation-profile', choices=('baseline', 'dense_plane'), default='dense_plane')
     parser.add_argument('--opencv-threads', type=int)
     args=parser.parse_args(argv)
     try:
@@ -241,7 +242,8 @@ def main(argv=None):
             parser.error('--opencv-threads must be positive')
         import cv2
         cv2.setNumThreads(args.opencv_threads)
-    factory = partial(open_player, firewatch_backend=args.firewatch_backend, optimized_playback=args.optimized_playback)
+    factory = partial(open_player, firewatch_backend=args.firewatch_backend, optimized_playback=args.optimized_playback,
+                      simulation_navigation_profile=args.simulation_navigation_profile)
     server=DashboardHTTPServer(args.port, DashboardService(factory, camera_settings=settings))
     print(f'SenseFusion dashboard: http://{server.authority}',flush=True)
     print('Local prototype only. Press Ctrl+C to stop.',flush=True)

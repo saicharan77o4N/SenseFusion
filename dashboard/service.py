@@ -4,9 +4,11 @@ from pathlib import Path
 from .cameras import CameraCache, CameraSettings
 from .overlays import frame_overlays
 from .visualization import project_incidents, project_tick
+from .spatial import project_spatial_report, scenario_reference
 
 ROOT = Path(__file__).resolve().parents[1]
 FIRE_CONFIG = ROOT/'config/missions/fire_scene_01.json'
+DEMO_CONFIG = ROOT/'config/simulation/industrial_fire_demo_37d.json'
 MISSIONS = {
     'demo': ('Industrial disaster demo', 'synthetic', True),
     'fire': ('Recorded fire perception', 'recorded_perception', False),
@@ -15,20 +17,21 @@ MISSIONS = {
 }
 
 
-def open_player(key, *, firewatch_backend="opencv_cpu", optimized_playback=False):
+def open_player(key, *, firewatch_backend="opencv_cpu", optimized_playback=False,
+                simulation_navigation_profile='dense_plane'):
     from src.runtime import (PlaybackController, create_simulated_runtime,
                              create_recorded_fire_runtime, create_recorded_navigation_runtime)
     if key == 'demo':
         runtime = create_simulated_runtime(
-            ROOT/'config/simulation/industrial_fire_demo_37d.json',
-            sensor_config_path=ROOT/'config/simulation/sensors_demo_37d.json')
+            DEMO_CONFIG, sensor_config_path=ROOT/'config/simulation/sensors_demo_37d.json',
+            navigation_profile=simulation_navigation_profile, display_scan_limit=1024)
     elif key == 'fire':
         runtime = create_recorded_fire_runtime(FIRE_CONFIG, include_video=True, firewatch_backend=firewatch_backend,
                                                cache_tick_json=optimized_playback)
     else:
         name = {'navigation': 'newer_college_01',
                 'navigation_extended': 'newer_college_extended_12_23'}[key]
-        runtime = create_recorded_navigation_runtime(ROOT/f'config/missions/{name}.json')
+        runtime = create_recorded_navigation_runtime(ROOT/f'config/missions/{name}.json', display_scan_limit=1024)
     return PlaybackController(runtime, bounded_catchup=optimized_playback and key == 'fire')
 
 
@@ -46,6 +49,7 @@ class DashboardService:
         self.selected = None
         self.cameras = CameraCache(camera_settings)
         self._visual_key = self._visual = None
+        self._scenario = None
 
     def catalog(self):
         return [{'id': k, 'label': v[0], 'mode': v[1], 'return_controls': v[2]}
@@ -88,13 +92,23 @@ class DashboardService:
             result['cameras'] = exact_json(metadata)
         return result
 
-    def _reply(self, status, assessment=None, *, cameras=False, compact=False, visualization=False):
+    def _reply(self, status, assessment=None, *, cameras=False, compact=False, visualization=False,
+               assessment_error=None):
         if compact and status['runtime']['current'] is not None:
             status = {**status, 'runtime': {**status['runtime'], 'current': {}}}
         if compact and assessment is not None:
-            incidents = {'visual_incidents': project_incidents(assessment['data'], assessment['timestamp_ns'])} if visualization else {}
-            assessment = {**assessment, 'data': {}, **incidents}
+            views = {}
+            if visualization:
+                data, now = assessment['data'], assessment['timestamp_ns']
+                if self.selected == 'demo' and self._scenario is None:
+                    self._scenario = scenario_reference(DEMO_CONFIG)
+                views['visual_incidents'] = project_incidents(data, now)
+                views['visual_spatial'] = project_spatial_report(data, now, assessment['mission'],
+                                                                self._scenario if self.selected == 'demo' else None)
+            assessment = {**assessment, 'data': {}, **views}
         result = {'selected': self.selected, 'playback': exact_json(status), 'assessment': exact_json(assessment)}
+        if assessment_error is not None:
+            result['assessment_error'] = assessment_error
         return self._with_cameras(self._with_visual(result, status, compact and visualization), cameras)
 
     def camera_image(self, name, token):
@@ -139,7 +153,8 @@ class DashboardService:
             raise RuntimeError('Start a mission first')
         p = self.player
         if action == 'assess':
-            report = p.assess(force=command.get('force',False))
+            force = command.get('force', False)
+            report = p.assess(force=force)
             status = p.status(compact=True) if compact else p.status()
             # No assessment cache; fail closed if the current envelope changed.
             if report is not None:
@@ -149,7 +164,17 @@ class DashboardService:
                     report.get('timestamp_ns') != live['last_timestamp_ns'] or
                     report.get('assessment_revision') != status['assessment_revision']):
                     raise ValueError('Assessment no longer matches the current decision')
-            return self._reply(status, report, **options)
+            error = None
+            if force and report is None:
+                errors = status['runtime']['errors']
+                error = next((entry['message'] for entry in reversed(errors) if entry['stage'] == 'assess'), None)
+                if error is None:
+                    error = {
+                        'unpublished_decision_staged': 'The source has a staged decision. Single step or resume to publish it, then assess again.',
+                        'return_control_pending': 'Apply the queued return control by single stepping or resuming first.',
+                        'no_live_decision': 'There is no live published decision to assess.',
+                    }.get(status.get('assessment_blocked_reason'), 'The runtime did not produce an assessment.')
+            return self._reply(status, report, assessment_error=error, **options)
         if action == 'restart':
             return self._reply(p.restart(paused=command.get('paused',False)), **options)
         if action == 'set_speed':

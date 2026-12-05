@@ -1,5 +1,6 @@
 """Bounded dashboard views of published runtime evidence."""
 from math import isfinite
+from .spatial import project_navigation
 
 MODALITIES = ("rgb", "thermal", "audio", "gas", "temperature", "gps", "lidar", "imu")
 ENVIRONMENT = {"co_ppm": "gas", "h2s_ppm": "gas", "oxygen_percent": "gas", "temperature_c": "temperature"}
@@ -152,7 +153,7 @@ def project_tick(current, now, mode):
                                provenance=row["provenance"])
     return dict(schema_version=1, mode=mode, sensors=sensors, measurements=list(by_key.values()),
                 fusion=_fusion(latest.get("fusion") or {}, now), missing=missing,
-                recalibration=None)
+                recalibration=None, navigation=project_navigation(current, now))
 
 
 def _fusion(report, now):

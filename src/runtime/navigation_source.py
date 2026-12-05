@@ -2,6 +2,7 @@
 
 from dataclasses import asdict
 from pathlib import Path
+import numpy as np
 
 from src.acquisition.mission_config import load_config
 from src.acquisition.mission_loader import build_pipeline
@@ -9,6 +10,7 @@ from src.navigation import AdaptiveNavigationEngine, NavigationFailureInjector, 
 from src.navigation.route_validator import LidarEvidence, LocalizedSensorPose, _published_lidar_pose
 from src.rescue import MissionIdentity, SpatialReference
 from src.rescue.mission_navigation import MissionNavigation
+from src.sensor_health import Eligibility
 
 from .mission_runtime import MissionDefinition, MissionMode, MissionRuntime, MissionSample, validate_report_identity
 
@@ -48,6 +50,38 @@ def _display_ray_space(ray_space, mission, limit):
     return result
 
 
+def _display_scan(item, decision, limit):
+    """Sample a current eligible cloud for presentation only."""
+    if not limit:
+        return None
+    scan = item.observation.lidar
+    state = decision.state
+    if scan is None or scan.timestamp_ns != state.timestamp_ns or item.health.timestamp_ns != state.timestamp_ns:
+        return None
+    rows = [row for row in item.health.sensors if row.modality == 'lidar'
+            and row.sensor_id == scan.sensor_id and row.decision_timestamp_ns == scan.timestamp_ns
+            and row.measurement_timestamp_ns == scan.timestamp_ns]
+    if (len(rows) != 1 or rows[0].reliability.eligibility != Eligibility.ELIGIBLE
+            or not rows[0].reliability.effective_score):
+        return None
+    points = scan.xyz
+    eligible = np.flatnonzero(np.isfinite(points).all(axis=1) & np.any(points != 0., axis=1))
+    count = min(len(eligible), limit)
+    if not count:
+        return None
+    sample = points[eligible[np.arange(count) * len(eligible) // count]]
+    identity = state.position_frame, state.position_origin, state.segment
+    pose = _published_lidar_pose(decision, state.timestamp_ns, identity)
+    if pose is None:
+        reference = dict(frame=scan.coordinate_frame, origin='lidar_origin', segment=None)
+    else:
+        sample = sample @ pose[:3, :3].T + pose[:3, 3]
+        reference = dict(frame=identity[0], origin=identity[1], segment=identity[2])
+    return dict(reference=reference, sensor_local=pose is None, timestamp_ns=scan.timestamp_ns,
+                sensor_id=scan.sensor_id, scan_id=scan.scan_id, total=len(points),
+                points=np.round(sample, 3).tolist())
+
+
 def _check_return_timestamps(report, now):
     alternative = report["alternative"] or {}
     for route in (report["original_route"], alternative.get("candidate")):
@@ -64,7 +98,7 @@ class RecordedNavigationSource:
     """Own one monitored navigation stream, engine and controller per run."""
 
     def __init__(self, mission, pipeline, engine, controller, *, gps_configured, provenance,
-                 display_cell_limit=512):
+                 display_cell_limit=512, display_scan_limit=0):
         if not isinstance(mission, MissionIdentity) or mission.synthetic or controller.mission != mission:
             raise ValueError("Recorded navigation source requires a matching recorded mission identity")
         if type(gps_configured) is not bool or type(display_cell_limit) is not int or display_cell_limit <= 0:
@@ -76,6 +110,7 @@ class RecordedNavigationSource:
         self._gps_configured = gps_configured
         self._provenance = provenance
         self._display_cell_limit = display_cell_limit
+        self._display_scan_limit = display_scan_limit
         self._origin_ns = None
         self._last_ns = None
         self._current = self._current_item = self._decision = None
@@ -158,6 +193,8 @@ class RecordedNavigationSource:
             "gps_configured": self._gps_configured, "mission_provenance": self._provenance,
             "ray_space": _display_ray_space(ray_space, sample.mission, self._display_cell_limit),
         }
+        if self._display_scan_limit:
+            payload['display_scan'] = _display_scan(self._current_item, self._decision, self._display_scan_limit)
         return MissionSample(sample.mission, sample.timestamp_ns, payload)
 
     def close(self):
@@ -201,7 +238,7 @@ class RecordedNavigationRuntime(MissionRuntime):
 
 
 def create_recorded_navigation_runtime(config_path=_NAVIGATION_CONFIG, *, failure_intervals=(),
-                                       display_cell_limit=512, **runtime_options):
+                                       display_cell_limit=512, display_scan_limit=0, **runtime_options):
     """Configure a recorded navigation run without changing estimator defaults."""
     path = Path(config_path).resolve()
     config = load_config(path)
@@ -209,6 +246,8 @@ def create_recorded_navigation_runtime(config_path=_NAVIGATION_CONFIG, *, failur
         raise ValueError("Recorded navigation runtime requires a navigation mission configuration")
     if type(display_cell_limit) is not int or display_cell_limit <= 0:
         raise ValueError("Display cell limit must be a positive integer")
+    if type(display_scan_limit) is not int or not 0 <= display_scan_limit <= 2048:
+        raise ValueError("Invalid display scan limit")
     definition = MissionDefinition(config["mission_id"], MissionMode.RECORDED_NAVIGATION)
     intervals = tuple(failure_intervals)
 
@@ -223,6 +262,7 @@ def create_recorded_navigation_runtime(config_path=_NAVIGATION_CONFIG, *, failur
         return RecordedNavigationSource(
             mission, pipeline, engine, controller, gps_configured="gps" in run_config["paths"],
             provenance=run_config["provenance"], display_cell_limit=display_cell_limit,
+            display_scan_limit=display_scan_limit,
         )
 
     return RecordedNavigationRuntime(definition, factory, **runtime_options)

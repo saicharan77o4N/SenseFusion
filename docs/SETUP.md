@@ -108,3 +108,17 @@ Open `http://127.0.0.1:8765/` for React or `http://127.0.0.1:8765/classic` for t
 ```
 
 Select **Recorded fire perception** and **Synchronized evidence · detections** to view frame-bound boxes. **Native raw preview** uses independent video playback. Select the industrial demo to inspect the eight simulated modalities. Pause and expand **Inspect published evidence** to request the full current decision. [Verification and feature limits](VISUAL_INTELLIGENCE_39BCD.md)
+
+## Spatial dashboard
+
+Select a recorded navigation mission or the industrial demo. The 2D view starts by default. Select **3D orbit** for the WebGL view. The demo offers a separate **Simulation scenario reference** view when its assessment is available. Requesting or cancelling a historical return applies at the next decision. Use **Single step** if paused.
+
+The dashboard defaults to the measured dense simulated navigation profile. For comparison in Windows CMD, add `--simulation-navigation-profile baseline` to either dashboard launch command. No browser or Python environment change is required apart from installing the updated frontend lockfile.
+
+```cmd
+.conda-env\python.exe -B scripts\evaluate_navigation_40.py
+.conda-env\python.exe -B scripts\evaluate_demo_mission.py --navigation-profile dense_plane
+.conda-env\python.exe -B scripts\evaluate_spatial_dashboard_40.py
+```
+
+The short HTTP performance smoke uses the existing development `psutil` package. The scripts use local recordings and write generated packets under `outputs\`. [Evaluation details](SPATIAL_INTELLIGENCE_40.md)

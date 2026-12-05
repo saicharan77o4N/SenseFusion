@@ -9,10 +9,11 @@ from pathlib import Path
 
 from src.rescue import MissionIdentity, SpatialReference
 from src.simulation import FacilityEnvironment, SimulatedSensors
+from src.simulation.navigation import DENSE_LIDAR_BEAMS, DENSE_ODOMETRY, SimulatedNavigation
 from src.simulation.rescue_integration import SimulatedRescueIntegration
 from src.simulation.perception import ProxyResult
 from .mission_runtime import MissionDefinition, MissionMode, MissionSample, validate_report_identity
-from .navigation_source import RecordedNavigationRuntime, _check_return_timestamps, _display_ray_space
+from .navigation_source import RecordedNavigationRuntime, _check_return_timestamps, _display_ray_space, _display_scan
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -41,7 +42,8 @@ class SimulatedMissionSource:
     Consume all intervening due times. Controls apply at the next LiDAR decision,
     not an intermediate IMU poll. No lookahead past the emitted decision.
     """
-    def __init__(self, mission, sampler, integration, *, display_cell_limit=512, max_polls_per_tick=4096):
+    def __init__(self, mission, sampler, integration, *, display_cell_limit=512, max_polls_per_tick=4096,
+                 display_scan_limit=0):
         if not isinstance(mission, MissionIdentity) or not mission.synthetic or integration.mission != mission:
             raise ValueError('Expected matching synthetic mission identity')
         for v in (display_cell_limit, max_polls_per_tick):
@@ -50,10 +52,16 @@ class SimulatedMissionSource:
         self.mission = mission
         self._sampler, self._integration = sampler, integration
         self._display_cell_limit, self._max_polls = display_cell_limit, max_polls_per_tick
+        self._display_scan_limit = display_scan_limit
         self._current = self._tick = None
         self._last_poll = -1
         self._polls = 0
         self.pending_return_control = None
+
+    def next_decision_timestamp_ns(self):
+        """Every scheduled LiDAR delivery, including outages, emits a decision."""
+        schedule = getattr(self._sampler, 'next_lidar_sample_ns', None)
+        return schedule() if schedule is not None else None
 
     def advance(self):
         self._current = self._tick = None
@@ -136,6 +144,9 @@ class SimulatedMissionSource:
             raise ValueError('Unexpected clearance without independent simulated coverage')
         payload = {**report, 'mission_provenance': 'synthetic_sensor_proxies_not_neural_inference',
                    'ray_space': _display_ray_space(rays, self.mission, self._display_cell_limit)}
+        if self._display_scan_limit:
+            nav = self._tick.navigation
+            payload['display_scan'] = _display_scan(nav.item, nav.decision, self._display_scan_limit)
         return MissionSample(self.mission, now, payload)
 
     def close(self):
@@ -146,10 +157,16 @@ class SimulatedMissionSource:
 
 def create_simulated_runtime(environment_config_path=ROOT/'config/simulation/industrial_fire_37a.json', *,
                              sensor_config_path=ROOT/'config/simulation/sensors_37b.json',
-                             display_cell_limit=512, max_polls_per_tick=4096, **runtime_options):
+                             display_cell_limit=512, max_polls_per_tick=4096, navigation_profile='baseline',
+                             display_scan_limit=0,
+                             **runtime_options):
     """Fresh deterministic simulation per runtime start, fresh run clock each time."""
     env_path, sensor_path = Path(environment_config_path).resolve(), Path(sensor_config_path).resolve()
     definition = MissionDefinition(FacilityEnvironment(env_path).mission_id, MissionMode.SYNTHETIC)
+    if navigation_profile not in ('baseline', 'dense_plane'):
+        raise ValueError('Unknown simulation navigation profile')
+    if type(display_scan_limit) is not int or not 0 <= display_scan_limit <= 2048:
+        raise ValueError('Invalid display scan limit')
     for v in (display_cell_limit, max_polls_per_tick):
         if type(v) is not int or v <= 0:
             raise ValueError('Expected positive display and poll limits')
@@ -158,9 +175,12 @@ def create_simulated_runtime(environment_config_path=ROOT/'config/simulation/ind
         env = FacilityEnvironment(env_path)
         if env.mission_id != mission.mission_id:
             raise ValueError('Simulation configuration changed mission identity')
-        sampler = SimulatedSensors(env, sensor_path)
-        return SimulatedMissionSource(mission, sampler, SimulatedRescueIntegration(mission),
-            display_cell_limit=display_cell_limit, max_polls_per_tick=max_polls_per_tick)
+        dense = navigation_profile == 'dense_plane'
+        sampler = SimulatedSensors(env, sensor_path, lidar_beams=DENSE_LIDAR_BEAMS if dense else None)
+        navigation = SimulatedNavigation(odometry_overrides=DENSE_ODOMETRY) if dense else None
+        return SimulatedMissionSource(mission, sampler, SimulatedRescueIntegration(mission, navigation=navigation),
+            display_cell_limit=display_cell_limit, max_polls_per_tick=max_polls_per_tick,
+            display_scan_limit=display_scan_limit)
 
     # Reuse the existing queued return-control runtime; it is mode-independent.
     return RecordedNavigationRuntime(definition, factory, **runtime_options)

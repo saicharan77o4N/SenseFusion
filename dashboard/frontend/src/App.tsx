@@ -1,7 +1,7 @@
 import { useState, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
 import {
-  Activity, ArrowUpRight, AudioLines, Crosshair, Flame, Map,
+  Activity, ArrowUpRight, AudioLines, Flame, Map,
   Pause, Play, Radio, RotateCcw, ScanLine, ShieldAlert, SkipForward, Square,
 } from 'lucide-react';
 import { active, duration } from './api.ts';
@@ -11,6 +11,7 @@ import { CameraPanel } from './CameraPanel';
 import { NativeVideoPair } from './NativeVideoPair';
 import { SensorPanels } from './SensorPanels';
 import { FusionPanel, IncidentPanel } from './IntelligencePanels';
+import { SpatialPanel } from './SpatialPanel';
 
 function Panel({ id, title, icon, action, children }: {
   id: string; title: string; icon: ReactNode; action?: ReactNode; children: ReactNode;
@@ -45,8 +46,17 @@ export default function App() {
   const automatic = view.pending === 'poll' || view.pending === 'assess' || view.pending === 'refresh_cameras';
   const blocked = !connected || Boolean(view.pending && (!automatic || view.queued));
   const canOpen = !blocked && !r?.cleanup_uncertain;
-  const canAssess = !blocked && !!r?.hasCurrent && !r?.pending_return_control;
+  const assessmentBusy = view.assessmentFeedback?.state === 'pending' || view.pending === 'assess';
+  const canAssess = !blocked && !assessmentBusy && !!r?.hasCurrent && !r?.pending_return_control;
   const speed = p ? p.requested_speed === null ? 'unpaced' : String(p.requested_speed) : '1';
+  const assessAction = <button disabled={!canAssess} aria-busy={assessmentBusy}
+    onClick={() => session.send({ action: 'assess', force: true })}>
+    {view.assessmentFeedback?.message === 'Assessment queued…' ? 'Assessment queued…'
+      : assessmentBusy ? 'Assessing…' : 'Assess current tick'}
+  </button>;
+  const assessFeedback = view.assessmentFeedback && <p className={`assessment-feedback ${view.assessmentFeedback.state}`}
+    role={view.assessmentFeedback.state === 'error' ? 'alert' : 'status'}>{view.assessmentFeedback.message}</p>;
+  const navigationMission = !!source?.return_controls;
 
   return <>
     <a className="skip-link" href="#mission">Skip to mission controls</a>
@@ -141,8 +151,18 @@ export default function App() {
               </div>}
         </div>}
       </div>
+      <Panel id="spatial" title="Spatial intelligence" icon={<Map />} action={navigationMission ? assessAction : null}>
+        {navigationMission && assessFeedback}
+        <SpatialPanel key={r?.mission?.clock_id ?? selection}
+          selected={selection} visual={view.visualization} report={view.mapReport}
+          current={view.assessment} history={view.mapHistory}
+          canControl={!blocked && !!source?.return_controls && !!r?.hasCurrent && !r.pending_return_control}
+          pending={!!r?.pending_return_control}
+          onReturn={request => session.send({ action: request ? 'request_return' : 'cancel_return' })} />
+      </Panel>
       <Panel id="incidents" title="Rescue incidents" icon={<ShieldAlert />}
-        action={<button disabled={!canAssess} onClick={() => session.send({ action: 'assess', force: true })}>Assess current tick</button>}>
+        action={navigationMission ? null : assessAction}>
+        {!navigationMission && assessFeedback}
         <IncidentPanel report={view.incidentReport} current={view.incidentReport !== null && view.incidentReport === view.assessment}
           synthetic={source?.mode === 'synthetic'} />
       </Panel>
@@ -159,13 +179,6 @@ export default function App() {
             <pre>{JSON.stringify(view.inspection.data, null, 2)}</pre></>}
         </details>
       </Panel>
-        <Panel id="spatial" title="Mission map" icon={<Map />} action={<span className="tag">Planned</span>}>
-          <div className="map-placeholder">
-            <span><Crosshair aria-hidden="true" /></span>
-            <h3>3D visualization</h3>
-            <p>Reserved for frame-aware localization, routes and spatial evidence.</p>
-          </div>
-        </Panel>
     </main>
   </>;
 }

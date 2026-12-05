@@ -71,6 +71,36 @@ class PlaybackTests(unittest.TestCase):
         self.assertEqual(p.step()["runtime"]["last_timestamp_ns"], EPOCH + SECOND)
         self.assertEqual(sources[0].reads, 2)
 
+    def test_scheduled_wait_leaves_visible_sample_available_to_forced_paused_assessment(self):
+        for optimized in (False, True):
+            with self.subTest(optimized=optimized):
+                p, clock, sources = self.setup_playback(bounded_catchup=optimized)
+                p.start()
+                source = sources[0]
+                source.next_decision_timestamp_ns = lambda: EPOCH + source.reads * SECOND if source.reads < 3 else None
+                try:
+                    first = p.poll(compact=True, batch=True)
+                    self.assertEqual(first["runtime"]["last_timestamp_ns"], EPOCH)
+                    self.assertEqual(p.assess()["timestamp_ns"], EPOCH)
+                    self.assertEqual(p.poll(compact=True, batch=True)["wait_ns"], SECOND)
+                    self.assertEqual(source.reads, 1)
+                    paused = p.pause()
+                    self.assertIsNone(paused["assessment_blocked_reason"])
+                    self.assertFalse(paused["assessment_due"])
+                    for _ in range(2):
+                        report = p.assess(force=True)
+                        self.assertEqual(report["timestamp_ns"], EPOCH)
+                        self.assertEqual(report["mission"], paused["runtime"]["mission"])
+                        self.assertEqual(report["assessment_revision"], paused["assessment_revision"])
+                    self.assertEqual(p.status(compact=True)["runtime"], {**paused["runtime"], "current": {}})
+                    self.assertEqual(source.reads, 1)
+                    self.assertEqual(source.assessed, 3)
+                    p.resume()
+                    clock.now += SECOND
+                    self.assertEqual(p.poll()["runtime"]["last_timestamp_ns"], EPOCH + SECOND)
+                finally:
+                    del source.next_decision_timestamp_ns
+
     def test_batch_budget_yields_for_stop_and_eof_clears_evidence(self):
         p, _, sources = self.setup_playback(None, (EPOCH, EPOCH + 1, EPOCH + 2), bounded_catchup=True)
         p.start()

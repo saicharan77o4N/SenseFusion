@@ -329,3 +329,14 @@ class MissionRuntime:
             if read is not None:
                 return read(self._live)
         return ()
+
+    def next_decision_timestamp_ns(self):
+        """Read an optional exact publication schedule without advancing the source."""
+        if self._state in self._ACTIVE:
+            schedule = getattr(self._source, 'next_decision_timestamp_ns', None)
+            if schedule is not None:
+                timestamp = schedule()
+                if (type(timestamp) is int and timestamp >= 0
+                        and (self._last_ns is None or timestamp > self._last_ns)):
+                    return timestamp
+        return None
