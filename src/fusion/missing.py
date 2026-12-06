@@ -71,6 +71,7 @@ class MissingSensorObservation:
 
 class MissingSensorEngine:
     """Consumes direct fusion reports only; predictions never enter history."""
+    thermal_methods = ('ordered_lut',)
     METRICS = {'co_ppm':('gas_co','gas','ppm'), 'h2s_ppm':('gas_h2s','gas','ppm'),
                'oxygen_percent':('gas_oxygen','gas','%'), 'temperature_c':('temperature_hazard','temperature','°C')}
 
@@ -239,7 +240,7 @@ class MissingSensorEngine:
             return 'direct_execution_' + status, True
         if getattr(component,'evidence',None) is None:
             return 'direct_result_unknown', True
-        if modality == 'thermal' and getattr(getattr(component,'evidence',None),'method',None) != 'ordered_lut':
+        if modality == 'thermal' and getattr(getattr(component,'evidence',None),'method',None) not in self.thermal_methods:
             return 'direct_palette_unverified', True
         return 'direct_success_no_positive', False
 

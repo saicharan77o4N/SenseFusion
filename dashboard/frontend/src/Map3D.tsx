@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import {
-  AxesHelper, BoxGeometry, BufferGeometry, CanvasTexture, Color, Float32BufferAttribute, GridHelper, Group, LineBasicMaterial,
+  AxesHelper, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, DynamicDrawUsage, GridHelper, Group, LineBasicMaterial,
   LineSegments, Mesh, MeshBasicMaterial, OctahedronGeometry, PerspectiveCamera, Points, PointsMaterial,
   Scene, SphereGeometry, Vector3, WebGLRenderer,
 } from 'three';
@@ -19,7 +19,20 @@ function dispose(group: Group) {
   group.clear();
 }
 
-const geometry = (points: number[]) => new BufferGeometry().setAttribute('position', new Float32BufferAttribute(points, 3));
+function updateVertices(object: Points | LineSegments, values: number[]) {
+  let position = object.geometry.getAttribute('position') as BufferAttribute | undefined;
+  if (!position || position.array.length < values.length) {
+    object.geometry.dispose();
+    object.geometry = new BufferGeometry();
+    const capacity = 3 * 2 ** Math.ceil(Math.log2(Math.max(32, values.length / 3)));
+    position = new BufferAttribute(new Float32Array(capacity), 3).setUsage(DynamicDrawUsage);
+    object.geometry.setAttribute('position', position);
+  }
+  position.array.set(values);
+  position.needsUpdate = true;
+  object.geometry.setDrawRange(0, values.length / 3);
+  object.visible = values.length > 0;
+}
 
 function pointSprite() {
   const canvas = document.createElement('canvas'); canvas.width = canvas.height = 32;
@@ -32,63 +45,94 @@ function pointSprite() {
   return new CanvasTexture(canvas);
 }
 
-function drawScene(group: Group, scene: SpatialScene, appearance: MapAppearance, sprite: CanvasTexture) {
-  dispose(group);
-  const { center, span } = sceneBounds(scene);
-  if (appearance.grid) {
-  const grid = new GridHelper(span * 1.16, Math.min(28, Math.ceil(span)), '#3c515b', '#25353d');
+function sceneLayers(group: Group, sprite: CanvasTexture) {
+  const clouds = new Map<string, Points<BufferGeometry, PointsMaterial>>();
+  const lines = new Map<string, LineSegments<BufferGeometry, LineBasicMaterial>>();
+  const marks: Mesh<BufferGeometry, MeshBasicMaterial>[] = [];
+  const boxes: Mesh<BufferGeometry, MeshBasicMaterial>[] = [];
+  const grid = new GridHelper(1, 24, '#3c515b', '#25353d');
   grid.rotateX(Math.PI / 2);
-  grid.position.set(center[0], center[1], scene.boxes.length ? Math.min(...scene.boxes.map(box => box.minimum[2])) : 0);
-  group.add(grid);
-  }
-  group.add(new AxesHelper(Math.max(.45, span / 16)));
-  for (const layer of scene.clouds) {
-    const history = layer.color === '#5e819d';
-    const returns = layer.color === '#b5e0f4' || history;
-    group.add(new Points(geometry(layer.points.flat()), new PointsMaterial({
-      color: layer.color, size: returns ? appearance.pointSize * (history ? .8 : 1) : 4,
-      sizeAttenuation: false, map: sprite, transparent: true, alphaTest: .12, depthWrite: false,
-      opacity: returns ? appearance.opacity * (history ? .36 : 1) : .95,
-    })));
-  }
-  const byColor = new Map<string, number[]>();
-  for (const { a, b, color, dashed } of scene.lines) {
-    const positions = byColor.get(color) ?? [];
-    if (dashed) {
-      const d = b.map((value, axis) => value - a[axis]);
-      const n = Math.min(48, Math.max(2, Math.ceil(Math.hypot(...d) / .12)));
-      for (let i = 0; i < n; i += 2) positions.push(...a.map((v, axis) => v + d[axis] * i / n),
-        ...a.map((v, axis) => v + d[axis] * (i + 1) / n));
-    } else positions.push(...a, ...b);
-    byColor.set(color, positions);
-  }
-  for (const [color, positions] of byColor) group.add(new LineSegments(geometry(positions), new LineBasicMaterial({ color })));
-  for (const box of scene.boxes) {
-    const [x, y, z] = box.maximum.map((value, axis) => value - box.minimum[axis]);
-    const mesh = new Mesh(new BoxGeometry(x, y, z), new MeshBasicMaterial({
-      color: box.id.includes('wall') ? '#89aab9' : '#bd9c69', transparent: true, opacity: .58,
-    }));
-    mesh.position.set(box.minimum[0] + x / 2, box.minimum[1] + y / 2, box.minimum[2] + z / 2);
-    group.add(mesh);
-  }
-  for (const marker of scene.markers) {
-    const platform = marker.label === 'Platform' || marker.label === 'Drone';
-    const mesh = new Mesh(platform ? new OctahedronGeometry(marker.radius) : new SphereGeometry(marker.radius, 24, 16),
-      new MeshBasicMaterial({ color: marker.color, transparent: !marker.label,
-        depthWrite: !!marker.label, opacity: marker.label ? 1 : .13 }));
-    mesh.position.set(...marker.at);
-    group.add(mesh);
-    if (platform) {
-      const [x, y, z] = marker.at;
-      const r = marker.radius * 1.7;
-      const arms = geometry([x-r,y-r,z,x+r,y+r,z,x-r,y+r,z,x+r,y-r,z]);
-      group.add(new LineSegments(arms, new LineBasicMaterial({ color: marker.color })));
-      for (const [dx, dy] of [[-r,-r],[-r,r],[r,-r],[r,r]]) {
-        const tip = new Mesh(new SphereGeometry(marker.radius * .24, 8, 6), new MeshBasicMaterial({ color: marker.color }));
-        tip.position.set(x+dx,y+dy,z); group.add(tip);
+  const axes = new AxesHelper(1);
+  group.add(grid, axes);
+  return {
+    frame(bounds: ReturnType<typeof sceneBounds>) {
+      grid.scale.setScalar(bounds.span * 1.16);
+      grid.position.set(bounds.center[0], bounds.center[1], 0);
+      axes.scale.setScalar(Math.max(.45, bounds.span / 16));
+    },
+    update(scene: SpatialScene, appearance: MapAppearance) {
+      grid.visible = appearance.grid;
+      for (const entry of clouds.values()) entry.visible = false;
+      for (const { color, points } of scene.clouds) {
+        let object = clouds.get(color);
+        if (!object) {
+          object = new Points(new BufferGeometry(), new PointsMaterial({
+            color, sizeAttenuation: false, map: sprite, transparent: true, alphaTest: .12, depthWrite: false,
+          }));
+          object.frustumCulled = false;
+          clouds.set(color, object);
+          group.add(object);
+        }
+        const history = color === '#5e819d';
+        const returns = color === '#b5e0f4' || history;
+        object.material.size = returns ? appearance.pointSize * (history ? .8 : 1) : 4;
+        object.material.opacity = returns ? appearance.opacity * (history ? .36 : 1) : .95;
+        updateVertices(object, points.flat());
       }
-    }
-  }
+      const byColor = new Map<string, number[]>();
+      for (const { a, b, color, dashed } of scene.lines) {
+        const positions = byColor.get(color) ?? [];
+        if (dashed) {
+          const d = b.map((value, axis) => value - a[axis]);
+          const n = Math.min(48, Math.max(2, Math.ceil(Math.hypot(...d) / .12)));
+          for (let i = 0; i < n; i += 2) positions.push(...a.map((v, axis) => v + d[axis] * i / n),
+            ...a.map((v, axis) => v + d[axis] * (i + 1) / n));
+        } else positions.push(...a, ...b);
+        byColor.set(color, positions);
+      }
+      for (const entry of lines.values()) entry.visible = false;
+      for (const [color, positions] of byColor) {
+        let object = lines.get(color);
+        if (!object) {
+          object = new LineSegments(new BufferGeometry(), new LineBasicMaterial({ color }));
+          object.frustumCulled = false;
+          lines.set(color, object);
+          group.add(object);
+        }
+        updateVertices(object, positions);
+      }
+      for (const box of boxes) box.visible = false;
+      scene.boxes.forEach((box, index) => {
+        if (!boxes[index]) {
+          boxes[index] = new Mesh(new BoxGeometry(1, 1, 1), new MeshBasicMaterial({ transparent: true, opacity: .58 }));
+          group.add(boxes[index]);
+        }
+        const mesh = boxes[index];
+        mesh.material.color.set(box.id.includes('wall') ? '#89aab9' : '#bd9c69');
+        mesh.scale.set(box.maximum[0] - box.minimum[0], box.maximum[1] - box.minimum[1], box.maximum[2] - box.minimum[2]);
+        mesh.position.set((box.maximum[0] + box.minimum[0]) / 2, (box.maximum[1] + box.minimum[1]) / 2,
+          (box.maximum[2] + box.minimum[2]) / 2);
+        mesh.visible = true;
+      });
+      marks.forEach(mark => { mark.visible = false; });
+      scene.markers.forEach((marker, index) => {
+        const platform = marker.label === 'Platform' || marker.label === 'Drone';
+        const slot = 2 * index + Number(platform);
+        if (!marks[slot]) {
+          marks[slot] = new Mesh(platform ? new OctahedronGeometry(1) : new SphereGeometry(1, 18, 12),
+            new MeshBasicMaterial({ transparent: true }));
+          group.add(marks[slot]);
+        }
+        const mesh = marks[slot];
+        mesh.material.color.set(marker.color);
+        mesh.material.opacity = marker.label ? 1 : .13;
+        mesh.material.depthWrite = !!marker.label;
+        mesh.position.set(...marker.at);
+        mesh.scale.setScalar(marker.radius);
+        mesh.visible = true;
+      });
+    },
+  };
 }
 
 const hasGeometry = (scene: SpatialScene) =>
@@ -98,6 +142,8 @@ export default function Map3D({ scene, appearance, onFailure }: { scene: Spatial
   const canvas = useRef<HTMLCanvasElement>(null);
   const latest = useRef({ scene, appearance });
   latest.current = { scene, appearance };
+  const failure = useRef(onFailure);
+  failure.current = onFailure;
   const commands = useRef<{ update(): void; fit(): void; reset(): void; zoom(factor: number): void } | null>(null);
   useEffect(() => {
     const element = canvas.current!;
@@ -105,7 +151,7 @@ export default function Map3D({ scene, appearance, onFailure }: { scene: Spatial
     try {
       renderer = new WebGLRenderer({ canvas: element, antialias: true, powerPreference: 'high-performance' });
     } catch {
-      onFailure();
+      failure.current();
       return;
     }
     const sprite = pointSprite();
@@ -113,6 +159,7 @@ export default function Map3D({ scene, appearance, onFailure }: { scene: Spatial
     world.background = new Color('#101b22');
     const group = new Group();
     world.add(group);
+    const layers = sceneLayers(group, sprite);
     const camera = new PerspectiveCamera(48, 1, .02, 4000);
     camera.up.set(0, 0, 1);
     const controls = new OrbitControls(camera, element);
@@ -135,11 +182,17 @@ export default function Map3D({ scene, appearance, onFailure }: { scene: Spatial
       controls.update();
       repaint();
     };
+    let width = 0, height = 0, pixelRatio = 0;
     const resize = () => {
-      if (!element.clientWidth || !element.clientHeight) return;
-      renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio));
-      renderer.setSize(element.clientWidth, element.clientHeight, false);
-      camera.aspect = element.clientWidth / element.clientHeight;
+      const nextWidth = element.clientWidth, nextHeight = element.clientHeight;
+      const nextRatio = Math.min(1.5, window.devicePixelRatio);
+      if (!nextWidth || !nextHeight || (nextWidth === width && nextHeight === height && nextRatio === pixelRatio)) return;
+      width = nextWidth;
+      height = nextHeight;
+      pixelRatio = nextRatio;
+      renderer.setPixelRatio(pixelRatio);
+      renderer.setSize(width, height, false);
+      camera.aspect = width / height;
       camera.updateProjectionMatrix();
       repaint();
     };
@@ -148,19 +201,22 @@ export default function Map3D({ scene, appearance, onFailure }: { scene: Spatial
     observer.observe(element);
     controls.addEventListener('change', repaint);
     controls.addEventListener('start', markInteracted);
-    element.addEventListener('webglcontextlost', onFailure);
+    const contextLost = () => failure.current();
+    element.addEventListener('webglcontextlost', contextLost);
     resize();
     fit(bounds);
+    layers.frame(bounds);
     commands.current = { update: () => {
-        drawScene(group, latest.current.scene, latest.current.appearance, sprite);
+        layers.update(latest.current.scene, latest.current.appearance);
         if (!autoFramed && hasGeometry(latest.current.scene)) {
           autoFramed = true;
           bounds = sceneBounds(latest.current.scene);
+          layers.frame(bounds);
           if (!userInteracted) fit(bounds);
         }
         repaint();
       },
-      fit: () => fit(sceneBounds(latest.current.scene)), reset: () => fit(bounds),
+      fit: () => { const next = sceneBounds(latest.current.scene); layers.frame(next); fit(next); }, reset: () => fit(bounds),
       zoom: factor => {
         userInteracted = true;
         const offset = camera.position.clone().sub(controls.target);
@@ -173,7 +229,7 @@ export default function Map3D({ scene, appearance, onFailure }: { scene: Spatial
       commands.current = null;
       observer.disconnect();
       cancelAnimationFrame(animation);
-      element.removeEventListener('webglcontextlost', onFailure);
+      element.removeEventListener('webglcontextlost', contextLost);
       controls.removeEventListener('change', repaint);
       controls.removeEventListener('start', markInteracted);
       controls.dispose();
@@ -181,7 +237,7 @@ export default function Map3D({ scene, appearance, onFailure }: { scene: Spatial
       sprite.dispose();
       renderer.dispose();
     };
-  }, [onFailure]);
+  }, []);
   useEffect(() => { commands.current?.update(); }, [scene, appearance]);
   return <div className="spatial-viewport">
     <canvas ref={canvas} className="map-canvas" aria-label="Interactive 3D map in metres" />

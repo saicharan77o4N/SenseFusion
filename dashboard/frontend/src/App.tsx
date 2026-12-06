@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
+import type { IgniteMode, Modality, SensorOperation, Visualization } from './api.ts';
 import { Activity, ArrowUpRight, AudioLines, Flame, Map as MapIcon, PanelLeftClose, PanelLeftOpen, Radio, ShieldAlert, TerminalSquare } from 'lucide-react';
 import { active, duration } from './api.ts';
 import { playbackSession as session } from './playback.ts';
@@ -11,6 +12,7 @@ import { FusionOverview, Reconstruction, RecoveryFlow } from './OperatorIntellig
 import { SpatialPanel } from './SpatialPanel';
 import { ActionHistory, FaultPanel } from './FaultPanel';
 import { MissionContext, MissionToolbar } from './MissionToolbar';
+import { ImportMission } from './ImportMission';
 import { Presentation, usePresentation } from './presentation.ts';
 import { FullscreenTracker, VisualizationFrame } from './VisualizationFrame';
 import { consolidateIncidents, presentIncidents, allIncidents } from './incidents.ts';
@@ -31,9 +33,67 @@ function Card({ title, children, action }: { title: string; children: ReactNode;
   </section>;
 }
 
+function ObservationTimeline({ visual }: { visual: Visualization | null }) {
+  const events = visual?.observationEvents ?? [];
+  return <Card title="Recorded observation timeline">
+    <div className="intel-body">
+      <p className="intel-muted">Recent distinct camera observations, newest first. These events have no position in the simulated map.</p>
+      {events.length === 0 && <p className="intel-muted">Awaiting eligible camera observations.</p>}
+      {events.map(event => <details key={event.id}>
+        <summary>{duration(event.timestamp)} · {event.kind.replaceAll('_', ' ')}</summary>
+        <div>{event.sensor} · {event.detector} · {event.timestamp} ns</div>
+        <div>{event.confidence === null ? 'Unscored camera evidence' : `Model confidence ${Math.round(event.confidence * 100)}%`}</div>
+        {event.measurement && <div>Measurement {event.measurement}</div>}
+        <small>Recorded camera evidence · unlocalized</small>
+      </details>)}
+    </div>
+  </Card>;
+}
+
+function AdaptiveOverview({ visual }: { visual: Visualization | null }) {
+  if (!visual) return <p className="intel-muted">Waiting for the first mission decision.</p>;
+  const identified = visual.sensors.filter(sensor => sensor.source !== 'unavailable');
+  const affected = identified.filter(sensor => ['unavailable', 'stale', 'degraded', 'failed', 'invalid'].includes(sensor.health));
+  const remaining = identified.filter(sensor => sensor.eligibility === 'eligible' && (sensor.reliability ?? 0) > 0);
+  const recovering = identified.filter(sensor => ['recovering', 'restored'].includes(sensor.recovery ?? ''));
+  const nav = visual.navigation;
+  const support = (modality: 'rgb' | 'thermal') => remaining.some(sensor => sensor.modality === modality)
+    ? visual.fusion.flatMap(task => task.contributions).filter(evidence =>
+        evidence.modality === modality && evidence.eligible && evidence.polarity === 'positive' && (evidence.weight ?? 0) > 0)
+    : [];
+  const rgb = support('rgb');
+  const thermal = support('thermal');
+  const lossLabels: Partial<Record<Modality, string>> = { gps: 'GPS signal lost', lidar: 'LiDAR scan unavailable', imu: 'Inertial data lost' };
+  return <>
+    {affected.map(sensor => <div key={sensor.modality}><strong>{
+      sensor.health === 'unavailable' && lossLabels[sensor.modality] || `${sensor.modality.toUpperCase()} · ${sensor.health}`}</strong>{' '}
+      <small>{sensor.reasons.slice(0, 2).map(reason => reason.replaceAll('_', ' ')).join(' · ')}</small></div>)}
+    <p>Eligible inputs · {remaining.map(sensor => `${sensor.modality.toUpperCase()} ${sensor.reliability!.toFixed(2)}`).join(', ') || 'none reported'}</p>
+    <p>{[rgb.length > 0 && (rgb.some(row => !row.cached) ? 'RGB perception active · observed' : 'Earlier RGB observations support this decision'),
+      thermal.length > 0 && (thermal.some(row => !row.cached) ? 'Thermal-supported perception active · observed' : 'Earlier thermal observations support this decision')].filter(Boolean).join(' · ') ||
+      'No eligible positive camera evidence on this decision.'}
+      {!remaining.some(sensor => sensor.modality === 'rgb' || sensor.modality === 'thermal') && ' Current visual observations withheld.'}</p>
+    <p>{nav?.position ? (nav.gpsStatus === 'lost_after_healthy' && nav.sources.includes('lidar')
+      ? 'Alternative localization active · simulated LiDAR position estimate' : 'Position estimate available')
+      : 'Position estimate withheld'}
+      {nav?.position && ` · Position uncertainty ${nav.positionUncertainty == null ? 'unknown' : '±' + nav.positionUncertainty.toFixed(2) + ' m'}`}
+      {nav && ` · Orientation uncertainty ${nav.orientationUncertainty == null ? 'unknown' : '±' + nav.orientationUncertainty.toFixed(2) + ' rad'}`}</p>
+    {affected.some(sensor => sensor.modality === 'gps') && nav?.position && <small>Position estimate uses the current navigation frame. GPS measurements are unavailable.</small>}
+    <Reconstruction visual={visual} compact />
+    {recovering.map(sensor => <p key={sensor.modality}>{sensor.modality.toUpperCase()} · {sensor.recovery === 'restored' ? 'Recovery checks passed' : 'Sensor recovery in progress'}
+      {' · '}{sensor.eligibility ?? 'eligibility unknown'}</p>)}
+    {recovering.some(sensor => sensor.modality === 'rgb' || sensor.modality === 'thermal') &&
+      <small>Camera recovery checks fresh delivery, signal quality and distinct samples. Thermal samples arrive about once per second.</small>}
+    <small>Reliability and inference weights are heuristic scores. Camera footage and simulated navigation have separate provenance.</small>
+  </>;
+}
+
 function Cameras({ disabled }: { disabled: boolean }) {
   const view = session.snapshot();
+  const ignite = view.selected === 'ignite';
+  const imported = view.selected?.startsWith('import_');
   const p = view.playback;
+  const seeking = view.pending === 'seek';
   const [overlays, setOverlays] = usePresentation('camera-overlays', true);
   const [contained, setContained] = usePresentation('camera-fit', true);
   const fit = <button aria-pressed={contained} onClick={() => setContained(value => !value)}>Fit to screen</button>;
@@ -41,19 +101,25 @@ function Cameras({ disabled }: { disabled: boolean }) {
     onChange={event => setOverlays(event.target.checked)} /> Detection overlays</label>;
   const analyzedTools = <>{fit}{overlay}</>;
   return <VisualizationFrame title="Camera pair" className="camera-pair" tools={<>
-    <select aria-label="Footage mode" value={view.evidenceVideo ? 'evidence' : 'raw'} disabled={disabled}
+    {!ignite && !imported && <select aria-label="Footage mode" value={view.evidenceVideo ? 'evidence' : 'raw'} disabled={disabled}
       onChange={event => session.setEvidenceVideo(event.target.value === 'evidence')}>
       <option value="raw">Native raw preview</option>
       <option value="evidence">Analyzed frames</option>
-    </select>
-    {view.evidenceVideo ? analyzedTools : fit}
+    </select>}
+    {ignite || imported || view.evidenceVideo ? analyzedTools : fit}
   </>}>
-    {p && active(p) && !view.evidenceVideo && p.runtime.recording_alignment && p.runtime.mission
+    {!ignite && !imported && p && active(p) && !view.evidenceVideo && p.runtime.recording_alignment && p.runtime.mission
       ? <NativeVideoPair key={p.runtime.mission.clock_id} playback={p} suspended={view.suspended} contained={contained} fitControl={fit} />
-      : <><p className="source-note">Analyzed frames are bound to the published frame identity and source time.</p>
+    : <><p className="source-note">{ignite ? 'Recorded perception · Footage-aligned navigation scenario' : 'Analyzed frames are bound to the published frame identity and source time.'}</p>
         <div className="camera-grid">
-          <CameraPanel name="rgb" cameras={view.cameras} recorded overlays={overlays} contained={contained} expandedTools={analyzedTools} />
-          <CameraPanel name="thermal" cameras={view.cameras} recorded overlays={overlays} contained={contained} expandedTools={analyzedTools} />
+          {(['rgb', 'thermal'] as const).filter(name => !imported || name === 'rgb').map(name => <CameraPanel key={name} name={name} cameras={seeking ? null : view.cameras} recorded
+            overlays={overlays} contained={contained} expandedTools={analyzedTools} ignite={ignite}
+            returning={['accepted', 'executing'].includes(view.visualization?.returnExecution?.state ?? '')}
+            referenceReturn={view.visualization?.referenceJourney?.state === 'playing'}
+            sensor={seeking ? undefined : view.visualization?.sensors.find(row => row.modality === name)}
+            nativeSpeed={!seeking && p?.runtime.state === 'running' && !view.suspended && view.connection === 'online'
+              ? p.requested_speed ?? 1 : undefined}
+            injected={p?.sensor_controls?.effective.includes(name)} />)}
         </div></>}
   </VisualizationFrame>;
 }
@@ -63,17 +129,21 @@ export default function App() {
   const [page, setPage] = useState<Page>(readPage);
   const [collapsed, setCollapsed] = useState(() => window.innerWidth < 1200);
   const [preferred, setPreferred] = useState<string | null>(null);
+  const [modePreference, setModePreference] = useState<IgniteMode | null>(null);
   const [expandedCount, setExpandedCount] = useState(0);
   const trackFullscreen = useCallback((delta: number) => setExpandedCount(count => Math.max(0, count + delta)), []);
   const preferences = useRef(new Map<string, unknown>());
   const frameTimings = useRef<number[]>([]);
   const p = view.playback;
   const r = p?.runtime;
+  const igniteSecond = Number(r?.elapsed_ns ?? 0) / 1e9;
   const running = r?.state === 'running';
   const live = active(p);
   const paused = r?.state === 'paused';
   const connected = view.connection === 'online';
-  const selection = (live ? view.selected : preferred ?? view.selected) ?? view.missions[0]?.id ?? '';
+  const selection = (live ? view.selected : preferred ?? view.selected) ??
+    (view.missions.some(row => row.id === 'ignite') ? 'ignite' : view.missions[0]?.id ?? '');
+  const igniteMode = (live ? view.igniteMode : modePreference ?? view.igniteMode) ?? 'interactive';
   const source = view.missions.find(mission => mission.id === selection);
   const automatic = ['poll', 'assess', 'refresh_cameras'].includes(view.pending ?? '');
   const blocked = !connected || Boolean(view.pending && (!automatic || view.queued));
@@ -81,7 +151,7 @@ export default function App() {
     (view.pending === 'connect' && view.startup?.state === 'loading');
   const assessBusy = view.assessmentFeedback?.state === 'pending' || view.pending === 'assess';
   const assessAction = <button disabled={blocked || assessBusy || !r?.hasCurrent || !!r.pending_return_control}
-    onClick={() => session.send({ action: 'assess', force: true })}>{assessBusy ? 'Assessing…' : 'Assess current tick'}</button>;
+    onClick={() => session.send({ action: 'assess', force: true })}>{assessBusy ? 'Assessing…' : 'Assess current situation'}</button>;
   const feedback = view.assessmentFeedback && <p className={'assessment-feedback ' + view.assessmentFeedback.state}
     role={view.assessmentFeedback.state === 'error' ? 'alert' : 'status'}>{view.assessmentFeedback.message}</p>;
   const nav = view.visualization?.navigation;
@@ -91,9 +161,10 @@ export default function App() {
   const sensors = view.visualization?.sensors.filter(sensor => p?.sensor_controls?.supported.includes(sensor.modality)) ?? [];
   const recovery = sensors.filter(row => row.recovery === 'recovering' || row.health === 'recovering');
   const healthy = sensors.filter(row => row.health === 'healthy' && !recovery.includes(row));
-  const failed = sensors.filter(row => ['unavailable', 'failed', 'invalid'].includes(row.health));
+  const failed = sensors.filter(row => ['unavailable', 'failed', 'invalid'].includes(row.health) ||
+    (row.delivery === 'unavailable' && !row.reasons.includes('waiting_for_first_measurement')));
   const degraded = sensors.filter(row => ['degraded', 'stale'].includes(row.health));
-  const unassessed = sensors.filter(row => row.health === 'unknown' && !recovery.includes(row));
+  const unassessed = sensors.filter(row => row.health === 'unknown' && !recovery.includes(row) && !failed.includes(row));
   const pollP95 = page === 'diagnostics' ? percentile95(view.pollTimings) : undefined;
   const frameP95 = page === 'diagnostics' ? percentile95(frameTimings.current) : undefined;
 
@@ -125,12 +196,19 @@ export default function App() {
   const detail = (next: Page, text: string) =>
     <button className="detail-link" onClick={() => go(next)}>{text}<ArrowUpRight /></button>;
   const map = (compact: boolean) => <SpatialPanel selected={selection} visual={view.visualization} report={view.mapReport}
-    key={r?.mission?.clock_id ?? selection} current={view.assessment} history={view.mapHistory} scans={view.scanHistory}
+    key={selection} current={view.assessment} history={view.mapHistory} scans={view.scanHistory}
     canControl={!blocked && !!source?.return_controls && !!r?.hasCurrent && !r.pending_return_control}
     pending={!!r?.pending_return_control} onReturn={request => session.send({ action: request ? 'request_return' : 'cancel_return' })}
     compact={compact} assessmentControl={assessAction} assessmentFeedback={view.assessmentFeedback} />;
 
-  return <MissionContext.Provider value={{ view, selection, blocked }}>
+  const sendFault = (operation: SensorOperation, modalities?: Modality[]) => {
+    if (!r?.mission || !p?.sensor_controls) return;
+    session.send({ action: 'sensor_override', command_id: crypto.randomUUID(), mission_id: r.mission.mission_id,
+      clock_id: r.mission.clock_id, expected_revision: p.sensor_controls.revision, operation,
+      ...(modalities && { sensors: modalities }) });
+  };
+
+  return <MissionContext.Provider value={{ view, selection, blocked, igniteMode }}>
     <FullscreenTracker.Provider value={trackFullscreen}>
     <Presentation.Provider value={preferences.current}>
       <a className="skip-link" href="#workspace-content" onClick={event => {
@@ -159,7 +237,12 @@ export default function App() {
                   {!view.missions.length && <option value="">Awaiting mission catalog</option>}
                   {view.missions.map(mission => <option value={mission.id} key={mission.id}>{mission.label}</option>)}
                 </select></label>
-                {source && <span className="tag">{source.mode === 'synthetic' ? 'Simulation' : 'Recorded replay'}</span>}
+                <ImportMission disabled={!connected || live || Boolean(view.pending)} onCreated={setPreferred} />
+                {selection === 'ignite' && <label>Demo mode <select value={igniteMode} disabled={!connected || live || Boolean(view.pending)}
+                  onChange={event => setModePreference(event.target.value === 'automated' ? 'automated' : 'interactive')}>
+                  <option value="interactive">Interactive</option><option value="automated">Automated Demo</option>
+                </select></label>}
+                {source && source.mode !== 'hybrid' && <span className="tag">{source.mode === 'synthetic' ? 'Simulation' : 'Recorded replay'}</span>}
                 {loading && <span className="header-startup" role="status">
                   {view.startup?.stage ?? 'Contacting the mission owner'}
                   {view.startup ? ` · ${Math.floor(view.startup.elapsed_ms / 1000)} s` : ''}
@@ -174,16 +257,37 @@ export default function App() {
           </header>
           <main id="workspace-content" className="workspace-content" tabIndex={-1}>
             <div className="page-heading"><div><h1>{pages.find(([id]) => id === page)?.[1]}</h1>
-              <p>{source?.label ?? 'SenseFusion mission replay'} · {source?.mode === 'synthetic' ? 'Simulation' : 'Recorded replay'}</p></div>
+              <p>{source?.label ?? 'SenseFusion mission replay'} · {source?.mode === 'hybrid' ? 'Recorded perception · Footage-aligned navigation scenario' : source?.mode === 'synthetic' ? 'Simulation' : 'Recorded replay'}</p></div>
               {page === 'overview' && <small>Local rescue intelligence prototype</small>}</div>
             <div className="notice workspace-status" role="status">
               {view.message ?? (view.queued ? 'Operator command queued.' : '')}
               {view.suspended && running && connected && !view.pending &&
                 <button onClick={() => session.continuePolling()}>Continue processing</button>}
             </div>
+            {selection === 'ignite' && view.selected === 'ignite' && (r?.hasCurrent || r?.state === 'completed') && <p className="source-note">{
+              igniteSecond >= 75 ? [nav?.returnRequested && 'EMERGENCY RETURN REQUESTED',
+                nav?.gpsStatus === 'lost_after_healthy' && 'GPS SIGNAL LOST',
+                nav?.gpsStatus === 'lost_after_healthy' && nav.position && nav.sources.includes('lidar') && 'ALTERNATIVE LOCALIZATION ACTIVE',
+                view.visualization?.return_verdict === 'no_eligible_route' ? 'Autonomous return blocked' : view.visualization?.returnExecution?.state,
+                view.visualization?.referenceJourney?.state === 'playing' && 'Reference return playback']
+                .filter(Boolean).join(' · ') || 'Recording complete' :
+              view.igniteMode !== 'automated' ? 'Interactive · operator controls sensor outages' :
+              igniteSecond >= 65 ? 'Historical return assessment' :
+              igniteSecond >= 60 ? 'GPS restoration' :
+              igniteSecond >= 48 ? 'LiDAR restoration and continuity checks' :
+              igniteSecond >= 40 ? 'GPS and LiDAR outage' :
+              igniteSecond >= 36 ? 'Thermal restoration' :
+              igniteSecond >= 30 ? 'RGB restoration' :
+              igniteSecond >= 28 ? 'Dual camera and GPS outage' :
+              igniteSecond >= 27 ? 'RGB and GPS outage' :
+              igniteSecond >= 15 ? 'RGB outage' : 'Initial sensor operation'
+            }</p>}
             {r?.errors.map((error, index) => <p className="error" role="alert" key={index}>{error.stage} · {error.message}</p>)}
             {page === 'overview' && <div className="page-stack">
-              <div className="overview-metrics">
+              {selection === 'ignite' ? <Card title="Sensor failure controls">
+                <FaultPanel compact playback={view.selected === 'ignite' ? p : null} visual={view.visualization}
+                  disabled={blocked || !live} feedback={view.sensorFeedback} onCommand={sendFault} />
+              </Card> : <><div className="overview-metrics">
                 {[
                   ['Healthy', healthy.length, 'healthy'], ['Degraded', degraded.length, 'degraded'],
                   ['Failed or unavailable', failed.length, 'failed'], ['Recovering', recovery.length, 'recovering'],
@@ -191,17 +295,20 @@ export default function App() {
                   <span>{title}</span><strong>{sensors.length ? value : '—'}</strong><ArrowUpRight />
                 </button>)}
               </div>
+              </>}
               <div className="overview-health-slot" aria-live="polite">
                 <p className={failed.length ? 'notice' : 'intel-muted'}>{failed.length ? `Unavailable inputs · ${failed.map(row => row.modality.toUpperCase()).join(', ')}` : 'No unavailable inputs reported.'}</p>
                 {unassessed.length > 0 && <p className="intel-muted">Health awaiting evidence for {unassessed.length} supported sensors.</p>}
               </div>
-              {selection === 'fire' && live && <Cameras disabled={blocked} />}
+              {((selection === 'fire' || selection === 'ignite' || selection.startsWith('import_')) && live ||
+                (selection === 'ignite' && view.selected === 'ignite' && r?.state === 'completed')) && <Cameras disabled={blocked} />}
               <div className="overview-grid">
                 <div className="page-stack overview-map-column">
                   {source?.return_controls ? <>{map(true)}<div className="overview-feedback-slot">{feedback}</div>{detail('spatial', 'Open spatial workspace')}</>
                     : <Card title="Navigation and return"><p className="intel-body intel-muted">This replay has no compatible navigation stream.</p></Card>}
                 </div>
-                <div className="overview-summary-grid">
+                <div className={selection === 'ignite' ? 'page-stack' : 'overview-summary-grid'}>
+                  {selection !== 'ignite' &&
                   <Card title="Rescue assessment" action={detail('rescue', 'Open rescue view')}>
                     <div className="intel-body overview-incidents">
                       <p className="intel-muted">{view.incidentReport ? (currentIncident ? 'Current assessment' : 'Earlier assessment') +
@@ -216,9 +323,11 @@ export default function App() {
                         <span>{incidentSummary.uncertain.length} report entries</span></div>}
                       <small className="intel-muted">Track records and reports are not verified physical entity counts.</small>
                     </div>
-                  </Card>
-                  <Card title="Inferred and missing information" action={detail('ai', 'Open AI view')}>
-                    <div className="intel-body"><Reconstruction visual={view.visualization} compact /></div>
+                  </Card>}
+                  <Card title={selection === 'ignite' ? 'Adaptive intelligence' : 'Inferred and missing information'} action={detail('ai', 'Open AI view')}>
+                    <div className="intel-body">{selection === 'ignite'
+                      ? <AdaptiveOverview visual={view.selected === 'ignite' ? view.visualization : null} />
+                      : <Reconstruction visual={view.visualization} compact />}</div>
                   </Card>
                 </div>
               </div>
@@ -227,11 +336,7 @@ export default function App() {
               <Card title="Sensor health and replay faults">
                 <FaultPanel key={r?.mission?.clock_id ?? selection} playback={p} visual={view.visualization}
                   disabled={blocked || !live} feedback={view.sensorFeedback} details={modality => <SensorDetails modality={modality} visual={view.visualization} />}
-                  onCommand={(operation, sensors) => {
-                    if (!r?.mission || !p?.sensor_controls) return;
-                    session.send({ action: 'sensor_override', command_id: crypto.randomUUID(), mission_id: r.mission.mission_id,
-                      clock_id: r.mission.clock_id, expected_revision: p.sensor_controls.revision, operation, ...(sensors && { sensors }) });
-                  }} />
+                  onCommand={sendFault} />
               </Card>
               <SensorTrends visual={view.visualization} history={view.chartHistory} />
             </div>}
@@ -241,11 +346,12 @@ export default function App() {
               <RecoveryFlow visual={view.visualization} />
               {detail('sensors', 'Open measurement and reconstruction trends')}
             </div>}
-            {page === 'spatial' && <>{feedback}{map(false)}</>}
-            {page === 'rescue' && <Card title="Rescue evidence" action={assessAction}>
+            {page === 'spatial' && <>{feedback}{map(false)}{selection === 'ignite' && <ObservationTimeline visual={view.visualization} />}</>}
+            {page === 'rescue' && <><Card title="Rescue evidence" action={assessAction}>
               <div className="overview-feedback-slot">{feedback}</div>
-              <IncidentPanel report={view.incidentReport} current={currentIncident} synthetic={source?.mode === 'synthetic'} />
-            </Card>}
+              <IncidentPanel report={view.incidentReport} current={currentIncident} synthetic={source?.mode === 'synthetic'}
+                origin={r?.last_timestamp_ns != null && r.elapsed_ns != null ? BigInt(r.last_timestamp_ns) - BigInt(r.elapsed_ns) : 0n} />
+            </Card>{selection === 'ignite' && <ObservationTimeline visual={view.visualization} />}</>}
             {page === 'diagnostics' && <div className="page-stack">
               <Card title="Runtime and timing"><dl className="diagnostic-metrics intel-body">
                 <div><dt>Published decisions</dt><dd>{r?.processed_ticks ?? '—'}</dd></div>
@@ -258,6 +364,17 @@ export default function App() {
                 <div><dt>Startup</dt><dd>{view.startup ? view.startup.stage + ' · ' + view.startup.elapsed_ms + ' ms' : '—'}</dd></div>
                 <div><dt>Clock</dt><dd>{r?.mission?.clock_id ?? '—'}</dd></div>
                 <div><dt>Navigation mode</dt><dd>{nav?.mode ?? '—'}</dd></div>
+                {selection === 'ignite' && <>
+                  <div><dt>Recorded inputs</dt><dd>IGNITE Flight 0001 · RGB 30 fps · 75 source TIFFs</dd></div>
+                  <div><dt>Camera analysis</dt><dd>YOLO11n person · FireWatch fire and smoke · radiometric hotspots</dd></div>
+                  <div><dt>Precomputed RGB inference</dt><dd>{view.visualization?.inferenceCacheHits
+                    ? `${view.visualization.inferenceCacheHits.person} person passes · ${view.visualization.inferenceCacheHits.fire} fire/smoke passes` : 'Awaiting evidence'}</dd></div>
+                  <div><dt>Simulated inputs</dt><dd>LiDAR 10 Hz · IMU 100 Hz · GPS 5 Hz</dd></div>
+                  <div><dt>Alignment</dt><dd>Manifest time alignment · independent simulated scene</dd></div>
+                  <div><dt>Image motion</dt><dd>{view.visualization?.imageMotion?.state.replaceAll('_', ' ') ?? 'Unavailable'}
+                    {view.visualization?.imageMotion?.inlierFraction != null && ` · ${view.visualization.imageMotion.inlierFraction.toFixed(2)} inlier fraction`}
+                    {' · experimental optical-flow diagnostic'}</dd></div>
+                </>}
               </dl></Card>
               <Card title="Operator actions"><div className="intel-body">{r?.mission && p?.sensor_controls
                 ? <ActionHistory identity={r.mission} version={p.sensor_controls.history_version} />

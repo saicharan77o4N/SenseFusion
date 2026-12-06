@@ -10,6 +10,7 @@ import { defaultMapAppearance } from './spatialScene.ts';
 import { usePresentation } from './presentation.ts';
 import { spatialVerdictBadge } from './missionControls.ts';
 import { VisualizationFrame } from './VisualizationFrame';
+import { localizedAt } from './incidents';
 
 const Map3D = lazy(() => import('./Map3D'));
 const routeColors = { blocked: '#fa8177', hazardous: '#ffb061', provisionally_clear: '#8bdbad', unknown: '#f4c57c' };
@@ -17,6 +18,9 @@ const layerDefaults = { cloud: true, trajectory: true, routes: true, hits: false
 const layerLabels = { cloud: 'LiDAR returns', trajectory: 'Trajectory', routes: 'Return candidates',
   hits: 'Obstacle hits', rays: 'Sampled rays', incidents: 'Localized incidents' };
 const label = (value: string) => value.replaceAll('_', ' ');
+const incidentColors: Readonly<Record<string, string>> = {
+  person: '#6facff', fire: '#ff865d', smoke: '#abb2b7',
+};
 
 function Caveat({ children }: { children: ReactNode }) {
   return <p className="spatial-caveat">{children}</p>;
@@ -40,6 +44,7 @@ export function SpatialPanel({ visual, report, current, history, scans, selected
 }) {
   const [preference, setView] = usePresentation<'2d' | '3d'>('map-mode', '2d');
   const [source, setSource] = usePresentation<'estimated' | 'local' | 'scenario'>('map-source', 'estimated');
+  const [igniteSource, setIgniteSource] = usePresentation<'estimated' | 'local' | 'scenario'>('ignite-map-source', 'estimated');
   const [layers, setLayers] = usePresentation('map-layers', layerDefaults);
   const [accumulate, setAccumulate] = usePresentation('map-accumulate', false);
   const [appearance, setAppearance] = usePresentation<MapAppearance>('map-appearance', defaultMapAppearance);
@@ -57,20 +62,36 @@ export function SpatialPanel({ visual, report, current, history, scans, selected
   const cloud = spatial?.cloud;
   const eligibleCloud = !!(now && nav && cloud && report &&
     mayKeepScan(report.timestamp_ns, now, nav, cloud.reference, cloud.local));
-  const scenario = selected === 'demo' ? spatial?.scenario : null;
+  const simulated = selected === 'demo' || selected === 'ignite' || selected === 'return_validation';
+  const execution = visual?.returnExecution;
+  const journey = visual?.referenceJourney;
+  const referenceReturn = !!journey && journey.state !== 'exploration';
+  const [journeyView, setJourneyView] = useState<'auto' | 'reference' | 'estimated'>('auto');
+  const showExecutionTrack = !!execution && (selected === 'return_validation' ? liveRef?.frame === 'return_validation_local'
+    : !!execution.reference && !!liveRef && sameFrame(execution.reference, liveRef));
+  const scenario = simulated ? spatial?.scenario : null;
   const frameCompatible = !!assessment && sameFrame(assessment.reference, liveRef) && hasPose;
-  const incidentRows = current?.incidents?.rows ?? [];
+  const incidentRows = current?.mission.clock_id === visual?.clock_id &&
+    current?.mission.mission_id === visual?.mission_id ? current?.incidents?.rows ?? [] : [];
   const currentMarkers = useMemo(() => {
     if (!frameCompatible || !nav?.orientation) return [];
-    return incidentRows.filter(row => {
-      const location = row.location;
-      return location && row.state === 'active' && location.timestamp === now && sameFrame(liveRef, {
-        frame: location.coordinate_frame, origin: location.position_origin, segment: location.segment });
-    });
+    return incidentRows.filter(row => localizedAt(row, liveRef, now));
   }, [frameCompatible, nav?.orientation, incidentRows, liveRef, now]);
-  const displayedSource = compact || (source === 'scenario' && selected !== 'demo') ? 'estimated' : source;
+  const showJourney = selected === 'ignite' && journey && (journeyView === 'reference' || (journeyView === 'auto' && referenceReturn));
+  const displayedSource = showJourney ? 'reference' : compact ? 'estimated' : selected === 'ignite' ? igniteSource
+    : source === 'scenario' && selected !== 'demo' ? 'estimated' : source;
   const scene = useMemo((): SpatialScene => {
     const output: SpatialScene = { clouds: [], lines: [], markers: [], boxes: [] };
+    if (displayedSource === 'reference' && journey) {
+      for (const [points, color] of [[journey.outbound, '#73dddf'], [journey.travelled, '#a3e6a8']] as const) {
+        for (let i = 1; i < points.length; i++) output.lines.push({ a: points[i - 1], b: points[i], color, dashed: color === '#a3e6a8' });
+      }
+      if (journey.outbound[0]) output.markers.push({ at: journey.outbound[0], radius: .35, color: '#73dddf', label: 'Start' });
+      output.markers.push({ at: journey.position, radius: .5, color: '#a3e6a8', label: 'Reference drone' });
+      if (journey.heading) output.lines.push({ a: journey.position, color: '#a3e6a8',
+        b: journey.position.map((position, axis) => position + journey.heading![axis] * 1.6) as Vec3 });
+      return output;
+    }
     if (displayedSource === 'scenario') return { ...output, boxes: scenario?.boxes ?? [] };
     if (displayedSource === 'local') {
       if (cloud?.local && eligibleCloud && layers.cloud) output.clouds.push({ points: cloud.points, color: '#b5e0f4', size: .062 });
@@ -82,7 +103,7 @@ export function SpatialPanel({ visual, report, current, history, scans, selected
       if (historic?.length) output.clouds.push({ points: historic, color: '#5e819d', size: .042 });
       if (eligibleCloud && cloud && !cloud.local) output.clouds.push({ points: cloud.points, color: '#b5e0f4', size: .062 });
     }
-    if (layers.trajectory) {
+    if (layers.trajectory && !showExecutionTrack) {
       output.lines.push(...historySegments(history, liveRef).map(line =>
         ({ a: line.a, b: line.b, dashed: line.predicted, color: '#73dddf' })));
       if (frameCompatible && assessment) {
@@ -98,12 +119,23 @@ export function SpatialPanel({ visual, report, current, history, scans, selected
     }
     if (hasPose && nav?.position) {
       const position = nav.position;
-      output.markers.push({ at: position, radius: .27, color: '#94ffca', label: selected === 'demo' ? 'Drone' : 'Platform' });
+      output.markers.push({ at: position, radius: .27, color: '#94ffca', label: simulated ? 'Drone' : 'Platform' });
       if (nav.positionUncertainty != null && nav.positionUncertainty > 0)
         output.markers.push({ at: position, radius: nav.positionUncertainty, color: '#78af9d' });
       const rotation = nav.orientation;
       if (rotation) output.lines.push({ a: position,
         b: position.map((v, axis) => v + rotation[axis][0] * 1.15) as Vec3, color: '#b1ffdf' });
+    }
+    if (execution && showExecutionTrack) {
+      const addTrack = (points: Vec3[], color: string, dashed: boolean) => {
+        for (let i = 1; i < points.length; i++) output.lines.push({ a: points[i - 1], b: points[i], color, dashed });
+      };
+      if (layers.trajectory) addTrack(execution.outbound, '#73dddf', false);
+      if (execution.outbound[0]) output.markers.push({ at: execution.outbound[0], radius: .14, color: '#73dddf', label: 'Start' });
+      if (layers.routes) {
+        addTrack(execution.path, '#486b56', true);
+        addTrack(execution.travelled, '#a3e6a8', true);
+      }
     }
     if (assessment && frameCompatible) {
       for (const route of layers.routes ? assessment.routes : []) {
@@ -123,14 +155,15 @@ export function SpatialPanel({ visual, report, current, history, scans, selected
         for (const row of currentMarkers) {
           const location = row.location!;
           const at = location.position as Vec3;
-          output.markers.push({ at, radius: .2, color: row.kind === 'person' ? '#ffe18a' : '#ff976d', label: label(row.kind) });
-          if (location.uncertainty > 0) output.markers.push({ at, radius: location.uncertainty, color: '#b59a68' });
+          const color = incidentColors[row.kind] ?? '#ff976d';
+          output.markers.push({ at, radius: .2, color, label: row.kind === 'smoke' ? undefined : label(row.kind) });
+          if (location.uncertainty > 0) output.markers.push({ at, radius: location.uncertainty, color });
         }
       }
     }
     return output;
   }, [displayedSource, scenario, eligibleCloud, cloud, layers, history, liveRef, hasPose, nav, selected, scans, compact, accumulate,
-    assessment, frameCompatible, currentMarkers]);
+    assessment, frameCompatible, currentMarkers, execution, simulated, showExecutionTrack, journey]);
 
   if (selected === 'fire') return <p className="spatial-empty">Recorded fire footage has no compatible navigation stream.</p>;
   const route = routePresentation(assessment, pending);
@@ -143,7 +176,7 @@ export function SpatialPanel({ visual, report, current, history, scans, selected
         : !frameCompatible ? 'Incident markers withheld · assessment frame, origin or segment differs from the current pose.'
           : 'No active localized incident at this decision time in this frame. See Rescue incidents for earlier or unlocalized evidence.'
     : null;
-  const frame = displayedSource === 'scenario' && scenario ? `${scenario.frame} · ${scenario.origin} · start reference`
+  const frame = displayedSource === 'reference' ? 'Configured reference coordinates' : displayedSource === 'scenario' && scenario ? `${scenario.frame} · ${scenario.origin} · start reference`
     : displayedSource === 'local' ? cloud?.local && eligibleCloud ? `${cloud.reference.frame} · ${cloud.reference.origin} · sensor local` : 'Sensor-local frame unavailable'
       : displayedSource === 'estimated' && liveRef ? `${liveRef.frame} · ${liveRef.origin}${liveRef.segment === null ? '' : ` · segment ${liveRef.segment}`}`
         : 'Coordinate frame unavailable';
@@ -158,10 +191,17 @@ export function SpatialPanel({ visual, report, current, history, scans, selected
         <button aria-pressed={view === '2d'} onClick={() => changeView('2d')}>2D top-down</button>
         <button aria-pressed={view === '3d'} onClick={select3D}>3D orbit</button>
       </div>
-      {!compact && <select aria-label="Coordinate layer" value={displayedSource} onChange={event => setSource(event.target.value as typeof source)}>
+      {(!compact || referenceReturn) && <select aria-label="Coordinate layer" value={displayedSource} onChange={event => {
+        if (event.target.value === 'reference') setJourneyView('reference');
+        else {
+          setJourneyView('estimated');
+          (selected === 'ignite' ? setIgniteSource : setSource)(event.target.value as typeof source);
+        }
+      }}>
         <option value="estimated">Estimated map</option>
         <option value="local" disabled={displayedSource !== 'local' && !(eligibleCloud && cloud?.local)}>Sensor-local scan</option>
-        {selected === 'demo' && <option value="scenario" disabled={displayedSource !== 'scenario' && !scenario}>Simulation scenario reference</option>}
+        {(selected === 'demo' || selected === 'ignite') && <option value="scenario" disabled={displayedSource !== 'scenario' && !scenario}>Simulation scenario reference</option>}
+        {selected === 'ignite' && journey && <option value="reference">Reference trajectory</option>}
       </select>}
       <span className="intel-muted">{frame} · metres</span>
     </div>
@@ -169,7 +209,8 @@ export function SpatialPanel({ visual, report, current, history, scans, selected
       {cloudReason && <p className="intel-muted">{cloudReason}</p>}
       {incidentReason && <p className="intel-muted">{incidentReason}</p>}
       {webglError && <Caveat>WebGL unavailable. The 2D map remains available.</Caveat>}
-      {displayedSource === 'scenario' && <Caveat>{scenario ? 'Configured facility at mission start. This is a separate reference view.' : 'Facility reference awaiting a published assessment.'}</Caveat>}
+      {displayedSource === 'scenario' && <Caveat>{scenario ? 'Simulation geometry at mission start.' : 'Simulation reference awaiting assessment.'}</Caveat>}
+      {displayedSource === 'reference' && <Caveat>Configured simulation reference. Autonomous assessment uses eligible sensor evidence.</Caveat>}
       {displayedSource === 'local' && <Caveat>{eligibleCloud && cloud?.local ? 'LiDAR returns in sensor coordinates.' : 'No eligible sensor-local scan at this decision.'}</Caveat>}
       {displayedSource === 'estimated' && !hasPose && <Caveat>{nav?.position ? 'Retained position withheld from the current map marker.' : 'Current position unavailable.'}</Caveat>}
       {hasPose && displayedSource === 'estimated' && !cloudReason && !incidentReason && <p className="intel-muted">Map layers follow the published evidence.</p>}
@@ -180,7 +221,7 @@ export function SpatialPanel({ visual, report, current, history, scans, selected
         <span className="spatial-hint intel-muted">Drag to pan · Scroll to zoom · +X right, +Y up</span>
       </> : <>
         <RenderBoundary onFailure={fallback}><Suspense fallback={<p className="spatial-empty">Loading 3D renderer…</p>}>
-          <Map3D scene={scene} appearance={appearance} key={displayedSource} onFailure={fallback} />
+          <Map3D scene={scene} appearance={appearance} onFailure={fallback} />
         </Suspense></RenderBoundary>
         <span className="spatial-hint intel-muted">Orbit by dragging · Scroll to zoom · Right-drag to pan · X red, Y green, Z blue</span>
       </>}
@@ -210,17 +251,33 @@ export function SpatialPanel({ visual, report, current, history, scans, selected
       <small className="intel-muted">Display only. Does not change measurements, pose uncertainty or route validation.</small>
     </details>
     <div className="spatial-status">
-      <div><strong>{selected === 'demo' ? 'Simulated drone' : 'Recorded handheld platform'}</strong>
+      <div><strong>{simulated ? 'Simulated drone' : 'Recorded handheld platform'}</strong>
         <span>{nav ? label(nav.mode) : 'Awaiting navigation'} · {nav?.sources.length ? nav.sources.map(source => source.toUpperCase()).join(' + ') : 'No active navigation source'}</span>
         <span>Position {hasPose && nav ? label(nav.positionKind) : 'unavailable'}{hasPose && nav?.positionUncertainty != null ? ` · ±${nav.positionUncertainty.toFixed(2)} m` : ''}
           {' · '}Orientation {nav?.orientationAvailable ? nav.orientation ? 'shown' : 'in a separate frame' : 'unavailable'}
           {nav?.orientationUncertainty != null ? ` · ±${nav.orientationUncertainty.toFixed(2)} rad` : ''}</span>
       </div>
-      <div><strong>GPS {nav ? label(nav.gpsStatus) : 'awaiting evidence'}</strong>
+      <div><strong>{nav?.gpsStatus === 'lost_after_healthy' ? 'GPS SIGNAL LOST' : `GPS ${nav ? label(nav.gpsStatus) : 'awaiting evidence'}`}</strong>
         {selected === 'navigation' && <span>Reference-derived simulated GPS · recorded LiDAR and IMU</span>}
         {selected === 'navigation_extended' && <span>No GPS stream · recorded LiDAR and IMU</span>}
-        <span>Return {nav?.returnRequested ? `requested · ${label(nav.returnTrigger ?? 'operator')}` : nav ? 'inactive' : 'awaiting evidence'}</span>
-        <button disabled={!canControl || !nav} onClick={() => onReturn(!nav?.returnRequested)}>{nav?.returnRequested ? 'Cancel return request' : 'Request historical return'}</button>
+        {selected === 'return_validation' || execution ? <>
+          <span>Virtual return · {execution ? label(execution.state) : 'awaiting evidence'}</span>
+          {execution?.remaining != null && <span>{execution.remaining.toFixed(1)} m remaining</span>}
+          {execution?.remainingSeconds != null && <span>About {execution.remainingSeconds.toFixed(1)} s remaining</span>}
+          {execution?.remaining != null && execution.path.length > 1 && (() => {
+            const total = execution.path.slice(1).reduce((sum, point, i) => sum +
+              Math.hypot(...point.map((coordinate, axis) => coordinate - execution.path[i][axis])), 0);
+            return total > 0 ? <span>{Math.round(Math.min(1, Math.max(0, 1 - execution.remaining / total)) * 100)}% travelled</span> : null;
+          })()}
+          {execution?.reason && <span>{label(execution.reason)}</span>}
+          {referenceReturn && journey && <span>Reference return {journey.state} · {journey.remaining?.toFixed(1)} m left · {journey.eta?.toFixed(1)} s remaining</span>}
+          {execution?.path.length ? <span>Solid cyan · outbound. Dashed green · travelled return.</span> : null}
+          <button disabled={!canControl || !(journey?.state === 'playing' || execution && ['accepted', 'executing'].includes(execution.state))}
+            onClick={() => onReturn(false)}>Cancel return playback</button>
+        </> : <>
+          <span>Return {nav?.returnRequested ? `requested · ${label(nav.returnTrigger ?? 'operator')}` : nav ? 'inactive' : 'awaiting evidence'}</span>
+          <button disabled={!canControl || !nav} onClick={() => onReturn(!nav?.returnRequested)}>{nav?.returnRequested ? 'Cancel return request' : 'Request historical return'}</button>
+        </>}
       </div>
       <div className="route-assessment-card">
         <div className="route-assessment-header">
@@ -239,6 +296,17 @@ export function SpatialPanel({ visual, report, current, history, scans, selected
         </div>
       </div>
     </div>
+    {displayedSource === 'estimated' && layers.incidents && currentMarkers.length > 0 && <details>
+      <summary>Localized incident evidence ({currentMarkers.length} reports)</summary>
+      <ul className="technical-list">{currentMarkers.map(row => <li key={row.id}>
+        <strong>{label(row.kind)} · Current localized report</strong>
+        <div>Position uncertainty ±{row.location!.uncertainty.toFixed(2)} m · {row.location!.timestamp} ns</div>
+        {row.evidence.map((evidence, index) => <div key={evidence.evidenceId ?? index}>
+          {evidence.sensor_id} · {label(evidence.detector)} · {evidence.timestamp} ns
+          {' · '}{evidence.confidence === null ? 'Unscored' : `Model confidence ${Math.round(evidence.confidence * 100)}%`}
+        </div>)}
+      </li>)}</ul>
+    </details>}
     <p className="intel-muted">Bright points show a published scan. Muted points show recent compatible returns for display. Solid cyan marks estimated tracks. Dashed cyan marks predicted links. Current route assessments use their own eligible evidence.</p>
   </div></VisualizationFrame>;
 }

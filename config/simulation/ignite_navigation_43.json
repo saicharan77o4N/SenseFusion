@@ -1,0 +1,597 @@
+{
+  "schema_version": 1,
+  "mission_id": "ignite_hybrid_0001",
+  "seed": 3701,
+  "duration_ns": 376000000000,
+  "bounds_m": [
+    [
+      -10,
+      -8,
+      0
+    ],
+    [
+      45,
+      53,
+      8
+    ]
+  ],
+  "motion_limits": {
+    "speed_m_s": 3.5,
+    "acceleration_m_s2": 3,
+    "yaw_rate_rad_s": 2
+  },
+  "obstacles": [
+    {
+      "id": "surface_0_-1",
+      "kind": "machinery",
+      "bounds_m": [
+        [
+          -6,
+          -1,
+          0
+        ],
+        [
+          -4.6,
+          0.8,
+          3.0
+        ]
+      ]
+    },
+    {
+      "id": "surface_0_1",
+      "kind": "machinery",
+      "bounds_m": [
+        [
+          6,
+          -1,
+          0
+        ],
+        [
+          7.4,
+          0.8,
+          3.0
+        ]
+      ]
+    },
+    {
+      "id": "surface_1_-1",
+      "kind": "machinery",
+      "bounds_m": [
+        [
+          -4,
+          4,
+          0
+        ],
+        [
+          -2.6,
+          5.8,
+          3.4
+        ]
+      ]
+    },
+    {
+      "id": "surface_1_1",
+      "kind": "machinery",
+      "bounds_m": [
+        [
+          8,
+          4,
+          0
+        ],
+        [
+          9.4,
+          5.8,
+          3.4
+        ]
+      ]
+    },
+    {
+      "id": "surface_2_-1",
+      "kind": "machinery",
+      "bounds_m": [
+        [
+          -1,
+          10,
+          0
+        ],
+        [
+          0.3999999999999999,
+          11.8,
+          3.8
+        ]
+      ]
+    },
+    {
+      "id": "surface_2_1",
+      "kind": "machinery",
+      "bounds_m": [
+        [
+          11,
+          10,
+          0
+        ],
+        [
+          12.4,
+          11.8,
+          3.8
+        ]
+      ]
+    },
+    {
+      "id": "surface_3_-1",
+      "kind": "machinery",
+      "bounds_m": [
+        [
+          2,
+          16,
+          0
+        ],
+        [
+          3.4,
+          17.8,
+          3.0
+        ]
+      ]
+    },
+    {
+      "id": "surface_3_1",
+      "kind": "machinery",
+      "bounds_m": [
+        [
+          14,
+          16,
+          0
+        ],
+        [
+          15.4,
+          17.8,
+          3.0
+        ]
+      ]
+    },
+    {
+      "id": "surface_4_-1",
+      "kind": "machinery",
+      "bounds_m": [
+        [
+          6,
+          22,
+          0
+        ],
+        [
+          7.4,
+          23.8,
+          3.4
+        ]
+      ]
+    },
+    {
+      "id": "surface_4_1",
+      "kind": "machinery",
+      "bounds_m": [
+        [
+          18,
+          22,
+          0
+        ],
+        [
+          19.4,
+          23.8,
+          3.4
+        ]
+      ]
+    },
+    {
+      "id": "surface_5_-1",
+      "kind": "machinery",
+      "bounds_m": [
+        [
+          11,
+          30,
+          0
+        ],
+        [
+          12.4,
+          31.8,
+          3.8
+        ]
+      ]
+    },
+    {
+      "id": "surface_5_1",
+      "kind": "machinery",
+      "bounds_m": [
+        [
+          23,
+          30,
+          0
+        ],
+        [
+          24.4,
+          31.8,
+          3.8
+        ]
+      ]
+    },
+    {
+      "id": "surface_6_-1",
+      "kind": "machinery",
+      "bounds_m": [
+        [
+          16,
+          36,
+          0
+        ],
+        [
+          17.4,
+          37.8,
+          3.0
+        ]
+      ]
+    },
+    {
+      "id": "surface_6_1",
+      "kind": "machinery",
+      "bounds_m": [
+        [
+          28,
+          36,
+          0
+        ],
+        [
+          29.4,
+          37.8,
+          3.0
+        ]
+      ]
+    },
+    {
+      "id": "surface_7_-1",
+      "kind": "machinery",
+      "bounds_m": [
+        [
+          18,
+          38,
+          0
+        ],
+        [
+          19.4,
+          39.8,
+          3.4
+        ]
+      ]
+    },
+    {
+      "id": "surface_7_1",
+      "kind": "machinery",
+      "bounds_m": [
+        [
+          30,
+          38,
+          0
+        ],
+        [
+          31.4,
+          39.8,
+          3.4
+        ]
+      ]
+    },
+    {
+      "id": "surface_8_-1",
+      "kind": "machinery",
+      "bounds_m": [
+        [
+          20,
+          39,
+          0
+        ],
+        [
+          21.4,
+          40.8,
+          3.8
+        ]
+      ]
+    },
+    {
+      "id": "surface_8_1",
+      "kind": "machinery",
+      "bounds_m": [
+        [
+          32,
+          39,
+          0
+        ],
+        [
+          33.4,
+          40.8,
+          3.8
+        ]
+      ]
+    },
+    {
+      "id": "surface_9_-1",
+      "kind": "machinery",
+      "bounds_m": [
+        [
+          21,
+          40,
+          0
+        ],
+        [
+          22.4,
+          41.8,
+          3.0
+        ]
+      ]
+    },
+    {
+      "id": "surface_9_1",
+      "kind": "machinery",
+      "bounds_m": [
+        [
+          33,
+          40,
+          0
+        ],
+        [
+          34.4,
+          41.8,
+          3.0
+        ]
+      ]
+    },
+    {
+      "id": "surface_10_-1",
+      "kind": "machinery",
+      "bounds_m": [
+        [
+          22,
+          41,
+          0
+        ],
+        [
+          23.4,
+          42.8,
+          3.4
+        ]
+      ]
+    },
+    {
+      "id": "surface_10_1",
+      "kind": "machinery",
+      "bounds_m": [
+        [
+          34,
+          41,
+          0
+        ],
+        [
+          35.4,
+          42.8,
+          3.4
+        ]
+      ]
+    }
+  ],
+  "openings": [
+    {
+      "id": "north_entry",
+      "kind": "entrance",
+      "bounds_m": [
+        [
+          -8,
+          52.8,
+          0
+        ],
+        [
+          -5,
+          53,
+          6
+        ]
+      ]
+    },
+    {
+      "id": "south_exit",
+      "kind": "exit",
+      "bounds_m": [
+        [
+          39,
+          -8,
+          0
+        ],
+        [
+          43,
+          -7.8,
+          6
+        ]
+      ]
+    }
+  ],
+  "regions": [
+    {
+      "id": "inactive_region",
+      "kind": "fire",
+      "bounds_m": [
+        [
+          -9,
+          -6,
+          0
+        ],
+        [
+          -8,
+          -5,
+          1
+        ]
+      ],
+      "schedule": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "inactive_gas",
+      "kind": "gas",
+      "bounds_m": [
+        [
+          -9,
+          -6,
+          0
+        ],
+        [
+          -8,
+          -5,
+          1
+        ]
+      ],
+      "schedule": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "inactive_temperature",
+      "kind": "temperature",
+      "bounds_m": [
+        [
+          -9,
+          -6,
+          0
+        ],
+        [
+          -8,
+          -5,
+          1
+        ]
+      ],
+      "schedule": [
+        [
+          0,
+          0
+        ]
+      ]
+    }
+  ],
+  "people": [
+    {
+      "id": "inactive_actor",
+      "position_m": [
+        -8,
+        -5,
+        0
+      ],
+      "schedule": [
+        [
+          0,
+          "evacuated"
+        ]
+      ]
+    }
+  ],
+  "reference_waypoints": [
+    {
+      "timestamp_ns": 0,
+      "position_m": [
+        0,
+        0,
+        2
+      ],
+      "yaw_rad": 0
+    },
+    {
+      "timestamp_ns": 6000000000,
+      "position_m": [
+        2,
+        5,
+        2
+      ],
+      "yaw_rad": 0
+    },
+    {
+      "timestamp_ns": 12000000000,
+      "position_m": [
+        5,
+        11,
+        2
+      ],
+      "yaw_rad": 0
+    },
+    {
+      "timestamp_ns": 18000000000,
+      "position_m": [
+        8,
+        17,
+        2
+      ],
+      "yaw_rad": 0
+    },
+    {
+      "timestamp_ns": 24000000000,
+      "position_m": [
+        12,
+        23,
+        2
+      ],
+      "yaw_rad": 0
+    },
+    {
+      "timestamp_ns": 33000000000,
+      "position_m": [
+        17,
+        31,
+        2
+      ],
+      "yaw_rad": 0
+    },
+    {
+      "timestamp_ns": 42000000000,
+      "position_m": [
+        22,
+        37,
+        2
+      ],
+      "yaw_rad": 0
+    },
+    {
+      "timestamp_ns": 51000000000,
+      "position_m": [
+        24,
+        39,
+        2
+      ],
+      "yaw_rad": 0
+    },
+    {
+      "timestamp_ns": 60000000000,
+      "position_m": [
+        26,
+        40,
+        2
+      ],
+      "yaw_rad": 0
+    },
+    {
+      "timestamp_ns": 69000000000,
+      "position_m": [
+        27,
+        41,
+        2
+      ],
+      "yaw_rad": 0
+    },
+    {
+      "timestamp_ns": 75000000000,
+      "position_m": [
+        28,
+        42,
+        2
+      ],
+      "yaw_rad": 0
+    }
+  ],
+  "reference_return_speed_m_s": 1.7
+}

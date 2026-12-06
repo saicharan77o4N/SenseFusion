@@ -44,6 +44,19 @@ class PlaybackTests(unittest.TestCase):
         self.assertEqual(playback.poll()["runtime"]["last_timestamp_ns"], EPOCH + 2 * SECOND)
         self.assertEqual(sources[0].reads, 3)
 
+    def test_ignite_catchup_floor_keeps_scheduled_sample_unacquired_until_due(self):
+        playback, clock, sources = self.setup_playback(bounded_catchup=True, catchup_floor_percent=25)
+        playback.start()
+        source = sources[0]
+        source.next_decision_timestamp_ns = lambda: EPOCH + source.reads * SECOND if source.reads < 3 else None
+        playback.poll()
+        clock.now = 2 * SECOND
+        self.assertEqual(playback.poll()['wait_ns'], SECOND // 4)
+        self.assertEqual(source.reads, 2)
+        self.assertEqual(playback.assess(force=True)['timestamp_ns'], EPOCH + SECOND)
+        clock.now += SECOND // 4
+        self.assertEqual(playback.poll()['runtime']['last_timestamp_ns'], EPOCH + 2 * SECOND)
+
     def test_batch_stops_at_assessment_boundary_and_has_fixed_tick_cap(self):
         stamps = [EPOCH + i * 250_000_000 for i in range(20)]
         p, _, sources = self.setup_playback(None, stamps, bounded_catchup=True)

@@ -80,3 +80,17 @@ test('a transfer or decode failure clears retained footage without retrying the 
   assert.equal(updateCameraBuffer(failed, next).pending, null);
   assert.ok(updateCameraBuffer(failed, target(3)).pending);
 });
+
+test('IGNITE retains a healthy thermal sample and preserves it on a replacement decode failure', () => {
+  const first = { ...target(1), ageLimit: 1_500_000_000n, retainOnError: true };
+  let state = updateCameraBuffer(emptyCameraBuffer, first);
+  state = settleCameraBuffer(state, state.pending!, true);
+  const held = { ...first, decision: 1_100_000_000n };
+  assert.equal(displayedCamera(state, held)?.target, first);
+  const next = { ...target(11), ageLimit: first.ageLimit, retainOnError: true };
+  state = updateCameraBuffer(state, next);
+  state = settleCameraBuffer(state, state.pending!, false);
+  assert.equal(displayedCamera(state, next)?.target, first);
+  assert.equal(displayedCamera(state, { ...next, decision: 1_600_000_001n }), null);
+  assert.equal(displayedCamera(updateCameraBuffer(state, null), null), null);
+});

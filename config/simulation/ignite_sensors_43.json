@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "sensors": {
+    "rgb": {
+      "id": "sim_rgb",
+      "rate_hz": 10,
+      "noise_std": 0.02
+    },
+    "thermal": {
+      "id": "sim_thermal",
+      "rate_hz": 5,
+      "noise_std": 0.5
+    },
+    "audio": {
+      "id": "sim_microphone",
+      "rate_hz": 2,
+      "noise_std": 0.03
+    },
+    "gas": {
+      "id": "sim_gas",
+      "rate_hz": 2,
+      "noise_std": 0.4
+    },
+    "temperature": {
+      "id": "sim_temperature",
+      "rate_hz": 2,
+      "noise_std": 0.2
+    },
+    "gps": {
+      "id": "sim_gps",
+      "rate_hz": 5,
+      "noise_std": 0.15
+    },
+    "lidar": {
+      "id": "sim_lidar",
+      "rate_hz": 10,
+      "noise_std": 0.01
+    },
+    "imu": {
+      "id": "sim_imu",
+      "rate_hz": 100,
+      "noise_std": 0.005
+    }
+  },
+  "optics": {
+    "horizontal_fov_deg": 90,
+    "vertical_fov_deg": 60,
+    "range_m": 14,
+    "audio_range_m": 12
+  },
+  "lidar": {
+    "azimuth_count": 36,
+    "elevation_deg": [
+      -30,
+      -15,
+      0,
+      15,
+      30
+    ],
+    "range_m": 16
+  },
+  "failures": [
+    {
+      "modality": "rgb",
+      "mode": "unavailable",
+      "start_ns": 15000000000,
+      "end_ns": 30000000000
+    },
+    {
+      "modality": "thermal",
+      "mode": "unavailable",
+      "start_ns": 28000000000,
+      "end_ns": 36000000000
+    },
+    {
+      "modality": "gps",
+      "mode": "unavailable",
+      "start_ns": 27000000000,
+      "end_ns": 60000000000
+    },
+    {
+      "modality": "lidar",
+      "mode": "unavailable",
+      "start_ns": 40000000000,
+      "end_ns": 48000000000
+    }
+  ]
+}

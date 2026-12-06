@@ -1,5 +1,9 @@
 # Acquisition architecture
 
+The IGNITE start command selects Interactive or Automated Demo for the run. Both use the same playback owner and sensor policy. Interactive omits scheduled outages and scheduled return assessment; automatic GPS-loss intent and operator commands still follow the same controller. Overview projects published health, reliability, inference and navigation evidence without a second estimation engine. [Verification](IGNITE_43.md#interactive-demonstration)
+
+Step 43 publishes IGNITE camera analysis and simulated navigation on the same mission clock. RGB uses the existing person and fire/smoke models. Distinct original TIFFs feed the radiometric detector. Shared health, recovery, fusion and tracking retain camera evidence without placing it in the simulated scene. Route assessment requires independent coverage. The virtual return controller is exercised in a separate deterministic fixture. [Implementation and results](IGNITE_43.md)
+
 The mission configurations are separate entry points. Their timestamps and physical scenes must not be treated as a single synchronized mission.
 
 `RGBDetector` accepts a `SensorFrame`, makes an inference-safe copy, and returns structured detections or explicit skipped/unavailable/error states. Inference is throttled by each sensor's estimated playback timestamps. CUDA allocator memory is reported as process-level allocated and cumulative peak values, not total device consumption. It is an initial person detector, not a survivor classifier; no detections do not establish absence.
@@ -223,3 +227,5 @@ React shares one playback session across six views and fullscreen visualizations
 React opts into initialization tickets for start and restart. The mission owner still performs source opening, cleanup and command execution. A bounded independent read exposes the latest actual phase, elapsed time and error while mutations wait or return a conflict. When startup completes, the client reconciles authoritative status before polling. The classic console retains synchronous starts.
 
 Optimized fire replay can carry the runtime’s validated serialized decision to publication. Full evidence consumers decode a copy when needed. Compact polling and detector cadence retain their existing contracts. The operator AI view uses published fusion contributions, reconstruction and recovery gates. Rescue category summaries preserve raw priority rows and expose overflow through an exact clock, timestamp and revision read. Bounded accumulated geometry follows the published continuity identity and only affects the map canvas. [Step 42 architecture and measurements](DASHBOARD_42.md)
+
+IGNITE applies replay delivery and health gates before looking up source-bound cached RGB predictions. Fusion, recovery and navigation still run on the current passed evidence. The simulated reference journey has its own display frame and state alongside the evidence-based autonomous assessment. Local MP4 imports validate a bounded frame sequence before publishing catalog metadata, then use the shared recorded perception runtime and RGB-only delivery controls. [Step 43 submission](IGNITE_43.md#final-submission)

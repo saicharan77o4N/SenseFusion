@@ -174,6 +174,12 @@ test('overlay payload cannot migrate to another camera or unavailable frame', ()
   } } }), /overlay source/);
 });
 
+test('an imported RGB mission retains only current-clock camera metadata', () => {
+  const wire = { ...cameraWire(), selected: 'import_' + 'a'.repeat(32) };
+  assert.ok(parseSnapshot(wire).cameras?.feeds.rgb.frame);
+  assert.equal(parseSnapshot({ ...wire, cameras: { ...wire.cameras, clock_id: 'other' } }).cameras, null);
+});
+
 test('a paused presentation refresh uses read-only status without advancing the decision', async () => {
   let reads = 0;
   const commands: string[] = [];

@@ -255,6 +255,9 @@ class MissionRuntime:
                 self._last_ns = sample.timestamp_ns
                 self._ticks += 1
                 self._live, self._current = sample, payload
+                reported_duration = getattr(self._source, 'duration_ns', None)
+                if type(reported_duration) is int and reported_duration > 0:
+                    self._duration_ns = reported_duration
         except (Exception, KeyboardInterrupt) as exc:
             self._fail('advance', exc)
             if isinstance(exc, KeyboardInterrupt):

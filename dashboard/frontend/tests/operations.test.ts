@@ -1,11 +1,28 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { formatMissionClock, playbackAction, playbackProgress, spatialVerdictBadge } from '../src/missionControls.ts';
+import { formatMissionClock, missionTimestamp, playbackAction, playbackProgress, spatialVerdictBadge } from '../src/missionControls.ts';
 import { parseSpatial } from '../src/spatial.ts';
 import { enterVisualization, exitVisualization } from '../src/fullscreen.ts';
 import { beginStartup, observeStartup } from '../src/startup.ts';
-import { evidenceState, estimateText, nodesFor, recoveryStages } from '../src/intelligence.ts';
+import { conditionInference, evidenceState, estimateText, missionConditions, nodesFor, recoveryStages } from '../src/intelligence.ts';
 import type { Visualization } from '../src/api.ts';
+
+test('IGNITE conditions distinguish unconfigured inputs and do not infer fire from smoke', () => {
+  const visual = { mission_id: 'ignite_hybrid_0001',
+    fusion: ['gas_co', 'smoke', 'fire', 'distress', 'person', 'thermal_hazard'].map(task => ({ task })),
+    missing: [{ kind: 'inferred', key: 'human_presence' }, { kind: 'inferred', key: 'combustion_environment' }],
+  } as Visualization;
+  assert.deepEqual(missionConditions(visual).relevant.map(row => row.task), ['person', 'fire', 'smoke', 'thermal_hazard']);
+  assert.deepEqual(missionConditions(visual).other.map(row => row.task), ['gas_co', 'distress']);
+  assert.equal(conditionInference(visual, 'fire'), undefined);
+  assert.equal(conditionInference(visual, 'person')?.key, 'human_presence');
+  assert.equal(missionConditions({ ...visual, mission_id: 'other' }).relevant.length, 6);
+});
+
+test('assessment time keeps exact epoch arithmetic and presents mission-relative milliseconds', () => {
+  assert.equal(missionTimestamp('1700000014000123456', 1_700_000_000_000_000_000n), '00:14.000');
+  assert.equal(missionTimestamp('75000000000'), '01:15.000');
+});
 
 test('one playback action follows the shared runtime state', () => {
   assert.deepEqual(['idle', 'running', 'paused', 'completed', 'failed'].map(

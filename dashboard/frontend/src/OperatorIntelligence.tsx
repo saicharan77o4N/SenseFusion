@@ -1,64 +1,15 @@
 import { ArrowUpRight } from 'lucide-react';
 import { duration } from './api.ts';
 import type { Visualization } from './api.ts';
-import { affectedEstimates, captions, estimateText, evidenceState, human, nodesFor, recoveryStages, score } from './intelligence.ts';
-import { usePresentation } from './presentation.ts';
+import { affectedEstimates, captions, estimateText, human, recoveryStages, score } from './intelligence.ts';
+import { FusionPanel } from './IntelligencePanels';
 import { metricNames, sensorNames } from './SensorPanels';
 import { VisualizationFrame } from './VisualizationFrame';
 
-const inferredTargets: Record<string, string> = { person: 'human_presence', thermal_hazard: 'thermal_hazard' };
-const estimates = (visual: Visualization, task: string) => visual.missing.some(row =>
-  row.kind === 'inferred' && row.key === inferredTargets[task]);
-
 export function FusionOverview({ visual, onSensors }: { visual: Visualization | null; onSensors(): void }) {
-  const [task, select] = usePresentation('fusion-category', 'person');
-  const selected = visual?.fusion.find(row => row.task === task) ?? visual?.fusion[0];
-  const nodes = selected && visual ? nodesFor(selected, visual.sensors) : [];
-  const state = selected && visual ? evidenceState(selected, estimates(visual, selected.task)) : 'Insufficient evidence';
   return <VisualizationFrame title="Fusion contributions" className="fusion-visual"
     tools={<button onClick={onSensors}>Sensor controls <ArrowUpRight /></button>}>
-    {selected && visual ? <div className="fusion-operator-layout">
-      <div className="fusion-categories" role="group" aria-label="Evidence categories">
-        {visual.fusion.map(row => <button key={row.task} aria-pressed={row === selected} onClick={() => select(row.task)}>
-          <strong>{captions[row.task] ?? human(row.task)}</strong>
-          <small>{evidenceState(row, estimates(visual, row.task))} · Coverage {score(row.coverage)}</small>
-        </button>)}
-      </div>
-      <div className="fusion-focus">
-        <div className="fusion-input-heading"><strong>Relevant sensor evidence</strong><small className="intel-muted">{nodes.filter(node => node.state === 'Contributing').length} contributing · {nodes.length} relevant sources</small></div>
-        <div className="fusion-nodes" aria-label="Relevant sensor contributions">{nodes.map(({ sensor, state, contributions }) =>
-          <details className="contribution-node" key={sensor.modality} data-contribution={state}>
-            <summary><strong>{sensorNames[sensor.modality]}</strong><span className="tag">{state}</span>
-              <small>{human(sensor.health)} · Reliability {score(sensor.reliability)}</small></summary>
-            {contributions.length === 0 && <p>No contribution record for this sensor and category.</p>}
-            {contributions.map((item, i) => <div key={i} className="contribution-detail">
-              <strong>{human(item.detector)} · {human(item.polarity)}</strong>
-              <div>{item.eligible ? 'Eligible' : 'Withheld'} · Weight {score(item.weight)} · Model score {score(item.confidence)}</div>
-              <div>{item.sensor_id} · {item.timestamp} ns {item.cached && '· Earlier evidence'}</div>
-              <small>{item.reasons.map(human).join(' · ')}</small>
-            </div>)}
-          </details>)}</div>
-        <div className="fusion-evidence-link" aria-hidden="true">↓ &nbsp; Reliability-aware fusion &nbsp; ↓</div>
-        <div className="conclusion">
-          <span className="tag">{state}</span>
-          <h3>{captions[selected.task] ?? human(selected.task)}</h3>
-          <div className="result-metrics"><span>Support <strong>{score(selected.support)}</strong></span>
-            <span>Coverage <strong>{score(selected.coverage)}</strong></span></div>
-          <p>{state === 'Observed' ? 'An eligible sensor provided positive evidence.'
-            : state.startsWith('Historical') ? 'Earlier evidence remains available under the current fusion gates.'
-              : state === 'Supported negative' ? 'Eligible evidence explicitly supports a negative conclusion.'
-                : state === 'Inferred separately' ? 'See the reconstruction below for the underlying sources and limitations.'
-                  : 'The current evidence is insufficient to draw a conclusion.'}</p>
-          <small className="intel-muted">Support and coverage are heuristic evidence scores. Coverage measures usable input.</small>
-        </div>
-        <details className="fusion-technical"><summary>Coverage and uncertainty details</summary>
-          <ul className="technical-list">{selected.reasons.length + selected.uncertainty.length + selected.disagreement.length > 0
-            ? [...selected.reasons, ...selected.uncertainty, ...selected.disagreement].map((reason, i) =>
-                <li key={i}>{human(reason)}</li>)
-            : <li className="intel-muted">No technical warnings or uncertainty notes reported.</li>}</ul>
-        </details>
-      </div>
-    </div> : <p className="intel-muted">Awaiting fusion evidence for this mission.</p>}
+    <FusionPanel visual={visual} includeInterpretation={false} />
   </VisualizationFrame>;
 }
 
@@ -83,6 +34,7 @@ export function Reconstruction({ visual, compact = false }: { visual: Visualizat
         {row.kind === 'inferred' && row.category === 'inferences' && <small>{explanations[row.key]}</small>}
         {row.sources.length > 0 && <small>Evidence sources · {[...new Set(row.sources.map(item => item.sensor_id))].join(', ')}</small>}
         {row.interval && <div>Reported range {row.interval.map(value => value.toFixed(2)).join(' to ')} {row.units}</div>}
+        {compact && row.kind === 'inferred' && row.confidence !== null && <small>Heuristic evidence weight · {score(row.confidence)}</small>}
         {row.kind === 'unknown' && <small>{human(row.reasons[0] ?? row.uncertainty[0] ?? 'insufficient evidence')}</small>}
         {!compact && <details><summary>Sources and validity</summary>
           {row.method && <div>Method · {human(row.method)}</div>}

@@ -88,8 +88,13 @@ def _sensor_rows(current, latest, now):
                    recovery_factor=number(rel["recovery_factor"]), reasons=labels(item["reasons"]))
     for row in rows.values():
         if row["delivery"] in ("frozen", "blackout", "unavailable"):
-            row["health"] = {"frozen": "stale", "blackout": "invalid", "unavailable": "unavailable"}[row["delivery"]]
-            row["reasons"].insert(0, f'Simulator delivery: {row["delivery"]}')
+            if (row["sensor_id"] or "").startswith("ignite_"):
+                row["reasons"].insert(0, f'Input delivery: {row["delivery"]}')
+            else:
+                row["health"] = {"frozen": "stale", "blackout": "invalid", "unavailable": "unavailable"}[row["delivery"]]
+                row["reasons"].insert(0, f'Simulator delivery: {row["delivery"]}')
+        if deliveries.get(row["modality"], {}).get("waiting_first"):
+            row["reasons"].insert(0, "waiting_for_first_measurement")
         if row["source_timestamp_ns"] is not None:
             row["age_seconds"] = (now - row["source_timestamp_ns"]) / 1e9
         row["reasons"] = list(dict.fromkeys(row["reasons"]))[:6]
@@ -134,10 +139,14 @@ def project_tick(current, now, mode):
     sensors = _sensor_rows(current, latest, now)
     for sensor in sensors:
         modality = sensor["modality"]
-        if (mode == "synthetic" or (mode == "recorded_perception" and modality in ("audio", "gas", "temperature"))
+        if current.get('configured_modalities') is not None:
+            sensor['source'] = 'recorded' if modality in current['configured_modalities'] else 'unavailable'
+            if sensor['source'] == 'unavailable':
+                sensor.update(health='unknown', reasons=['not_configured'])
+        elif (mode == "synthetic" or (mode == "hybrid" and modality in ("lidar", "imu", "gps")) or (mode == "recorded_perception" and modality in ("audio", "gas", "temperature"))
                 or (mode == "recorded_navigation" and modality == "gps" and current.get("gps_configured"))):
             sensor["source"] = "simulated"
-        elif (mode == "recorded_perception" and modality in ("rgb", "thermal")) or (
+        elif (mode in ("recorded_perception", "hybrid") and modality in ("rgb", "thermal")) or (
                 mode == "recorded_navigation" and modality in ("lidar", "imu")):
             sensor["source"] = "recorded"
         else:
@@ -151,7 +160,10 @@ def project_tick(current, now, mode):
             by_key[key] = dict(key=key, modality=ENVIRONMENT[key], value=row["value"], units=row["units"],
                                kind="inferred", state="reconstructed", source_timestamp_ns=row["source_timestamp_ns"],
                                provenance=row["provenance"])
-    return dict(schema_version=1, mode=mode, sensors=sensors, measurements=list(by_key.values()),
+    hybrid = {key: current.get(key) for key in ('return_verdict', 'image_motion', 'reference_journey', 'inference_cache_hits')} if mode == 'hybrid' else {}
+    if 'return_execution' in current:
+        hybrid['return_execution'] = current['return_execution']
+    return dict(schema_version=1, mode=mode, sensors=sensors, measurements=list(by_key.values()), **hybrid,
                 fusion=_fusion(latest.get("fusion") or {}, now), missing=missing,
                 recalibration=None, navigation=project_navigation(current, now))
 

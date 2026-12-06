@@ -46,13 +46,16 @@ def browser_payload(value):
 class PlaybackController:
     """Poll cooperatively. The caller owns idle waits and assessment dispatch."""
 
-    def __init__(self, runtime, *, speed=1, clock=monotonic_ns, bounded_catchup=False):
+    def __init__(self, runtime, *, speed=1, clock=monotonic_ns, bounded_catchup=False, catchup_floor_percent=80):
         if runtime.state is not RuntimeState.IDLE:
             raise ValueError("Playback requires exclusive ownership of an idle runtime")
         self._runtime = runtime
         self._speed = _speed(speed)
         self._clock = clock
         self._bounded_catchup = bounded_catchup
+        if type(catchup_floor_percent) is not int or not 1 <= catchup_floor_percent <= 100:
+            raise ValueError('Catch-up floor must be an integer percent from 1 to 100')
+        self._catchup_floor_percent = catchup_floor_percent
         self._encoded_fire = runtime.definition.mode.value == "recorded_perception" and runtime.cached_tick_json
         self._lock = Lock()
         self._last_clock = None
@@ -98,7 +101,7 @@ class PlaybackController:
         delta = timestamp - self._visible["last_timestamp_ns"]
         if self._bounded_catchup:
             ideal = self._wall_anchor + self._scaled(timestamp - self._source_anchor)
-            earliest = self._release_wall + (4 * self._scaled(delta) + 4) // 5
+            earliest = self._release_wall + (self._catchup_floor_percent * self._scaled(delta) + 99) // 100
             return max(ideal, earliest)
         return self._release_wall + self._scaled(delta)
 
@@ -304,6 +307,33 @@ class PlaybackController:
     def step(self):
         self._advance(step=True)
         return self._status("step")
+
+    @_serialized
+    def seek(self, target_ns, *, publish):
+        """Replay a zero-based source with an exact acquisition schedule."""
+        state = self._visible['state']
+        if state not in ('running', 'paused', 'completed') or self._staged is not None:
+            raise RuntimeError('Seeking requires an active or completed scheduled replay')
+        current = self._visible['last_timestamp_ns']
+        if state == 'completed' or (current is not None and target_ns < current):
+            self._open(self._runtime.restart, 'seek', True)
+        elif state == 'running':
+            self._set_state(self._runtime.pause)
+        while self._runtime.state is RuntimeState.PAUSED:
+            upcoming = self._runtime.next_decision_timestamp_ns()
+            if upcoming is None or upcoming > target_ns:
+                break
+            self._advance(step=True)
+            if self._visible['current'] is not None:
+                publish(self._runtime.mission, upcoming, self._published_current(), self._visible_video)
+        if self._runtime.state is not RuntimeState.PAUSED:
+            errors = self._visible['errors']
+            raise RuntimeError(errors[-1]['message'] if errors else 'Unable to restore the requested mission state')
+        self._invalidate()
+        if state == 'running':
+            self._set_state(self._runtime.resume)
+        self._reanchor(self._now())
+        return self._status('seek', compact=True)
 
     @_serialized
     def assess(self, *, force=False):

@@ -85,10 +85,14 @@ def project_spatial_report(data, now, mission, scenario=None):
                     reasons=alternative.get('reasons', ())[:8]))
 
 
-def scenario_reference(config):
+def scenario_reference(config, *, footage_aligned=False):
     """Static start-of-run facility geometry in a separate, unregistered frame."""
     from src.simulation import FacilityEnvironment
-    frame = FacilityEnvironment(config).snapshot()
+    if footage_aligned:
+        from src.runtime.ignite_navigation import IgniteEnvironment
+        frame = IgniteEnvironment(config).snapshot()
+    else:
+        frame = FacilityEnvironment(config).snapshot()
     return dict(frame='facility_z_up', origin='facility_origin', timestamp_ns=frame.timestamp_ns,
                 boxes=[dict(id=obstacle.id, minimum=obstacle.box.minimum_m, maximum=obstacle.box.maximum_m)
                        for obstacle in frame.obstacles[:128]

@@ -31,7 +31,7 @@ class ServiceTests(unittest.TestCase):
         return self.run_action('start',mission='demo',**kwargs)
 
     def test_catalog_and_idle(self):
-        self.assertEqual({m['id'] for m in self.service.catalog()},set(MISSIONS))
+        self.assertLessEqual(set(MISSIONS), {m['id'] for m in self.service.catalog()})
         self.assertIsNone(self.service.status()['playback'])
         self.assertRaises(RuntimeError,self.run_action,'poll')
 
@@ -147,7 +147,9 @@ class HTTPTests(unittest.TestCase):
         finally:c.close()
 
     def test_catalog_static_and_unknown(self):
-        status,body=self.request('GET','/api/missions');self.assertEqual(status,200);self.assertEqual(len(json.loads(body)['missions']),4)
+        status,body=self.request('GET','/api/missions');self.assertEqual(status,200)
+        self.assertLessEqual({'demo', 'fire', 'navigation', 'navigation_extended', 'ignite', 'return_validation'},
+                             {m['id'] for m in json.loads(body)['missions']})
         self.assertEqual(self.request('GET','/')[0],200)
         self.assertEqual(self.request('GET','/../config/missions/fire_scene_01.json')[0],404)
 

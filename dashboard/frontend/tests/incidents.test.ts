@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { allIncidents, consolidateIncidents, historical, presentIncidents } from '../src/incidents.ts';
+import { allIncidents, consolidateIncidents, historical, localizedAt, presentIncidents } from '../src/incidents.ts';
 import type { IncidentView } from '../src/incidents.ts';
 
 function row(id: string, priority: number, updates: Partial<IncidentView> = {}): IncidentView {
@@ -11,6 +11,18 @@ function row(id: string, priority: number, updates: Partial<IncidentView> = {}):
     evidence: [{ evidenceId: 'evidence-' + id, measurementId: 'reading-' + id, sensor_id: 'camera', detector: 'fire',
       modality: 'rgb', timestamp: '100', cached: false, confidence: .5, provenance: [] }], ...updates };
 }
+
+test('localized markers require observed current evidence in the exact spatial reference', () => {
+  const point = row('mapped', 1, { location: { coordinate_frame: 'map', position_origin: 'lidar',
+    segment: 2, timestamp: '100', position: [1, 2, 3], uncertainty: .5, method: 'range', provenance: 'fixture' } });
+  const reference = { frame: 'map', origin: 'lidar', segment: 2 };
+  assert.equal(localizedAt(point, reference, '100'), true);
+  assert.equal(localizedAt(point, { ...reference, segment: 3 }, '100'), false);
+  assert.equal(localizedAt(point, reference, '101'), false);
+  assert.equal(localizedAt({ ...point, location: null }, reference, '100'), false);
+  assert.equal(localizedAt({ ...point, information_kind: 'inferred' }, reference, '100'), false);
+  assert.equal(localizedAt({ ...point, state: 'stale' }, reference, '100'), false);
+});
 
 test('grouping preserves evidence and identities with deterministic priority order', () => {
   const fire = row('b', 60);

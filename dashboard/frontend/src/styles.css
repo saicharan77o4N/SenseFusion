@@ -141,6 +141,10 @@ button:disabled, select:disabled { opacity: .46; }
 .camera-grid { display: grid; align-items: start; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
 .camera-viewport { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 10; background: #090d0e; overflow: hidden; }
 .camera-viewport img, .camera-viewport video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.camera-viewport .ignite-rgb-decoder { width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.ignite-rgb-display { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; z-index: 1; }
+.ignite-rgb-display[hidden] { display: none; }
+.ignite-rgb-timing { position: absolute; right: .45rem; bottom: .4rem; z-index: 2; padding: .2rem .4rem; background: #10191de8; }
 .detection-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; color: #63e4b5; }
 .detection-layer .fire { color: #ff9869; }
 .detection-layer .thermal { color: #f8cc71; }
@@ -360,6 +364,10 @@ html { scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: #36484f
 .shell-header { position: sticky; top: 0; z-index: 5; background: #151e21; border-bottom: 1px solid #36464a; padding: .48rem clamp(.75rem, 2vw, 1.55rem); }
 .mission-source-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem .85rem; margin-bottom: 0; }
 .mission-source-group, .header-status { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem .7rem; }
+.import-mission { position: relative; display: grid; gap: .3rem; }
+.import-mission form { position: absolute; top: calc(100% + .35rem); left: 0; z-index: 12; width: min(350px, 80vw); display: grid; gap: .75rem; padding: .8rem; border: 1px solid var(--line); border-radius: 8px; background: #182226; }
+.import-mission form label { display: grid; gap: .35rem; }
+.import-mission form input { min-width: 0; width: 100%; }
 .header-status button { min-height: 32px; padding: .3rem .65rem; font-size: .78rem; }
 .header-startup { color: var(--amber); font-size: .79rem; }
 .workspace-content { width: min(100%, 1660px); flex: 1 0 auto; margin-inline: auto; padding: .85rem clamp(.75rem, 2vw, 1.55rem) 1.5rem; }
@@ -369,11 +377,12 @@ button, select { transition: background-color 120ms ease, border-color 120ms eas
 .playback-dock { position: sticky; bottom: 0; z-index: 6; background: #121a1d; border-top: 1px solid #36464a; box-shadow: 0 -8px 24px #0006; }
 .mission-toolbar { display: grid; gap: 0; }
 .mission-toolbar-dock .dock-bar { width: min(100%, 1660px); margin-inline: auto; }
-.dock-progress-track { width: 100%; height: 4px; background: #263439; overflow: hidden; }
-.dock-progress { width: 100%; height: 100%; display: block; appearance: none; border: 0; background: transparent; }
-.dock-progress::-webkit-progress-bar { background: transparent; }
-.dock-progress::-webkit-progress-value { background: #82d8b9; }
-.dock-progress::-moz-progress-bar { background: #82d8b9; }
+.dock-progress-track { position: relative; width: 100%; height: 9px; background: #263439; }
+.dock-seek { cursor: pointer; display: block; width: 100%; height: 9px; margin: 0; accent-color: #82d8b9; }
+.dock-seek:focus-visible { outline: 2px solid #d9fff1; }
+.dock-return-segment { position: absolute; inset: 0 0 0 auto; background: #6691aa90; pointer-events: none; }
+.dock-progress, .dock-progress-fill { height: 100%; }
+.dock-progress-fill { background: #82d8b9; }
 .dock-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .48rem .85rem; padding: .48rem clamp(.75rem, 2vw, 1.55rem); }
 .dock-transport { display: flex; align-items: center; gap: .38rem; }
 .dock-icon-btn { min-width: 36px; min-height: 36px; padding: .42rem; border-radius: 8px; }

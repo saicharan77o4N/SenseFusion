@@ -28,6 +28,12 @@ export function formatMissionClock(elapsedNs: string | null | undefined, duratio
   return { elapsed: duration(elapsedNs), total: hasDuration ? duration(durationNs) : null };
 }
 
+export function missionTimestamp(ns: string, origin = 0n) {
+  const delta = BigInt(ns) - origin;
+  if (delta < 0n) return 'Before mission start';
+  return `${String(delta / 60_000_000_000n).padStart(2, '0')}:${String(delta / 1_000_000_000n % 60n).padStart(2, '0')}.${String(delta / 1_000_000n % 1_000n).padStart(3, '0')}`;
+}
+
 export function spatialVerdictBadge(report: SpatialReport | null | undefined, returnPending: boolean) {
   if (returnPending) return { label: 'Return pending', tone: 'inferred' } as const;
   if (!report) return { label: 'Awaiting', tone: 'muted' } as const;

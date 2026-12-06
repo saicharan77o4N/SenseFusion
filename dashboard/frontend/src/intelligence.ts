@@ -13,6 +13,20 @@ type FusionRow = Visualization['fusion'][number];
 type Sensor = Visualization['sensors'][number];
 type Estimate = Visualization['missing'][number];
 
+export function missionConditions(visual: Visualization) {
+  const imported = visual.mission_id.startsWith('import_');
+  const core = imported ? ['person', 'fire', 'smoke'] : ['person', 'fire', 'smoke', 'thermal_hazard'];
+  return imported || visual.mission_id === 'ignite_hybrid_0001'
+    ? { relevant: core.flatMap(task => visual.fusion.filter(row => row.task === task)),
+        other: visual.fusion.filter(row => !core.includes(row.task)) }
+    : { relevant: visual.fusion, other: [] };
+}
+
+export function conditionInference(visual: Visualization, task: string) {
+  const key = task === 'person' ? 'human_presence' : task === 'thermal_hazard' ? task : null;
+  return visual.missing.find(row => row.kind === 'inferred' && row.key === key);
+}
+
 export function evidenceState(row: FusionRow, inferred: boolean) {
   const eligible = row.contributions.filter(item => item.eligible);
   if (eligible.some(item => item.polarity === 'positive' && !item.cached)) return 'Observed';

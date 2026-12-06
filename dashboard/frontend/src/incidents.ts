@@ -1,4 +1,5 @@
 import type { Assessment } from './api.ts';
+import { sameFrame } from './spatial.ts';
 
 export type IncidentView = NonNullable<Assessment['incidents']>['rows'][number];
 export type IncidentFilters = { kind: string; severity: string; state: string; information: string };
@@ -11,6 +12,14 @@ export const incidentLabels: Record<string, string> = { person: 'Person', fire: 
 export function historical(row: IncidentView, current: boolean) {
   return !current || row.state === 'stale' || row.state === 'resolved' ||
     (row.evidence.length > 0 && row.evidence.every(source => source.cached));
+}
+
+export function localizedAt(row: IncidentView, reference: Parameters<typeof sameFrame>[0], now: string | undefined) {
+  const location = row.location;
+  return !!location && !!now && row.state === 'active' && row.information_kind === 'observed' &&
+    !historical(row, true) && location.timestamp === now && sameFrame(reference, {
+      frame: location.coordinate_frame, origin: location.position_origin, segment: location.segment,
+    });
 }
 
 export function presentIncidents(rows: IncidentView[], filters: IncidentFilters, current: boolean, grouped: boolean) {

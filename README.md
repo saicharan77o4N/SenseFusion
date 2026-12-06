@@ -7,7 +7,7 @@ Two separate datasets exercise the acquisition layer:
 - **Fire mission:** RGB and thermal video, simulated CO/H₂S/oxygen and ambient temperature, and simulated mission audio. Video alignment is estimated, not verified capture synchronization.
 - **Navigation experiment:** recorded Newer College LiDAR and IMU, plus reference-derived simulated local GPS-like positions. It is independent of the fire mission and is not synchronized with it.
 
-The acquisition layer supports causal timestamp-based replay, freshness and provenance metadata, optional pacing, dataset preflight, and an OpenCV video preview. An initial YOLO11n RGB person detector is implemented. Reliability scoring, fusion, localization, mapping, and the final dashboard are planned, not implemented.
+SenseFusion provides causal replay, sensor reliability and recovery, evidence fusion, adaptive navigation, and a dashboard with shared playback. The IGNITE hybrid mission combines recorded RGB and original thermal TIFFs with independently simulated navigation. Its scheduled emergency stops camera delivery at 75 seconds and demonstrates a separately labeled reference return if the evidence-based route is blocked. The dashboard also supports local RGB-only MP4 mission import. See the [Step 43 submission results, cache, and port 8781 launch instructions](docs/IGNITE_43.md#final-submission).
 
 ```text
 config/missions/       Versioned fire and navigation configurations

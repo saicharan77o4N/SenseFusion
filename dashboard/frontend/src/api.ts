@@ -1,17 +1,20 @@
 import { parseNavigation, parseSpatial } from './spatial.ts';
 
 const states = ['idle', 'running', 'paused', 'stopped', 'completed', 'failed'] as const;
-const modes = ['synthetic', 'recorded_perception', 'recorded_navigation'] as const;
+const modes = ['synthetic', 'recorded_perception', 'recorded_navigation', 'hybrid'] as const;
 const speeds = [0.5, 1, 2, 4] as const;
 
 export type Speed = (typeof speeds)[number] | null;
 export type State = (typeof states)[number];
+const igniteModes = ['interactive', 'automated'] as const;
+export type IgniteMode = (typeof igniteModes)[number];
 export type SensorOperation = 'disable' | 'restore' | 'disable_all' | 'restore_all';
 export type SensorCommand = { action: 'sensor_override'; command_id: string; mission_id: string; clock_id: string;
   expected_revision: number; operation: SensorOperation; sensors?: Modality[] };
 export type Command =
-  | { action: 'start'; mission: string; paused?: boolean }
+  | { action: 'start'; mission: string; paused?: boolean; ignite_mode?: IgniteMode }
   | { action: 'restart'; paused?: boolean }
+  | { action: 'seek'; clock_id: string; target_ns: string }
   | { action: 'set_speed'; speed: Speed }
   | { action: 'assess'; force?: boolean }
   | SensorCommand
@@ -212,12 +215,30 @@ function parseCameras(value: unknown) {
   const c = object(value, 'cameras');
   const stamp = nanos(c.decision_timestamp_ns, 'camera decision_timestamp_ns');
   const feeds = object(c.feeds, 'camera feeds');
+  const rgb = parseFeed(feeds.rgb, stamp, 'rgb');
+  const history = c.ignite_rgb_overlays == null ? null : object(c.ignite_rgb_overlays, 'IGNITE RGB overlays');
+  if (history && (c.historical || rgb.frame?.sensor_id !== 'ignite_rgb')) invalid('IGNITE RGB overlay source');
   return { ...mission(c), decision_timestamp_ns: stamp,
+    ...(c.historical === undefined ? {} : { historical: bool(c.historical, 'historical cameras') }),
     refresh_after_ns: nullableNanos(c.refresh_after_ns, 'camera refresh_after_ns'),
-    feeds: { rgb: parseFeed(feeds.rgb, stamp, 'rgb'), thermal: parseFeed(feeds.thermal, stamp, 'thermal') } };
+    feeds: { rgb, thermal: parseFeed(feeds.thermal, stamp, 'thermal') },
+    ...(history && { ignite_rgb_overlays: {
+      width: dimension(history.width, 'IGNITE RGB overlay width'),
+      height: dimension(history.height, 'IGNITE RGB overlay height'),
+      samples: bounded(history.samples, 12, 'IGNITE RGB overlay samples', entry => {
+        const row = object(entry, 'IGNITE RGB overlay sample');
+        const source = nanos(row.source_timestamp_ns, 'IGNITE RGB overlay source time');
+        if (BigInt(source) > BigInt(stamp)) invalid('future IGNITE RGB overlay');
+        const [{boxes}] = parseOverlays([{model: 'fire', state: 'observed', boxes: row.boxes}]);
+        if (boxes.some(box => box.label !== 'fire' && box.label !== 'smoke')) invalid('IGNITE RGB overlay class');
+        return { source_timestamp_ns: source, sourceTime: Number(source) / 1e9, boxes };
+      }),
+    } }),
+  };
 }
 
 export type CameraFeed = ReturnType<typeof parseFeed>;
+export type IgniteRgbOverlayHistory = ReturnType<typeof parseCameras>['ignite_rgb_overlays'];
 
 export function cameraUrl(name: CameraName, feed: CameraFeed | null) {
   const token = feed?.frame?.token;
@@ -417,9 +438,50 @@ export function parseVisualization(value: unknown) {
           detector: optionalText(source.detector, 'estimate detector'), reliability: optionalNumber(source.reliability, 'estimate reliability') };
       }) };
   });
+  const execution = v.return_execution == null ? null : object(v.return_execution, 'return execution');
+  const executionPoints = (value: unknown) => bounded(value ?? [], 1024, 'execution path', entry => {
+    const coordinates = bounded(entry, 3, 'execution point', item => finite(item, 'execution coordinate'));
+    return coordinates.length === 3 ? coordinates as [number, number, number] : invalid('execution point');
+  });
+  const motion = v.image_motion == null ? null : object(v.image_motion, 'image motion');
+  const journey = v.reference_journey == null ? null : object(v.reference_journey, 'reference journey');
+  const cache = v.inference_cache_hits == null ? null : object(v.inference_cache_hits, 'inference cache');
   return { ...mission(v), decision_timestamp_ns: now, mode: choice(v.mode, modes, 'visualization mode'),
     sensors, measurements, fusion, missing, recalibration: optionalText(v.recalibration ?? null, 'recalibration'),
-    navigation: parseNavigation(v.navigation, now) };
+    navigation: parseNavigation(v.navigation, now),
+    inferenceCacheHits: cache && { person: count(cache.person, 'person cache hits'), fire: count(cache.fire, 'fire cache hits') },
+    imageMotion: motion && { state: choice(motion.state, ['indeterminate', 'low_image_motion', 'image_motion'] as const, 'motion state'),
+      inlierFraction: optionalNumber(motion.inlier_fraction, 'feature inlier fraction') },
+    referenceJourney: journey && {
+      state: choice(journey.state, ['exploration', 'playing', 'finished', 'cancelled'] as const, 'reference journey state'),
+      position: executionPoints([journey.position])[0], outbound: executionPoints(journey.outbound), travelled: executionPoints(journey.travelled),
+      heading: journey.heading == null ? null : executionPoints([journey.heading])[0],
+      length: finite(journey.length_m, 'reference journey length'), remaining: optionalNumber(journey.remaining_m, 'reference distance'),
+      eta: optionalNumber(journey.remaining_seconds, 'reference remaining time'),
+    },
+    return_verdict: v.return_verdict == null ? null : choice(v.return_verdict, ['no_eligible_route', 'eligible'] as const, 'return verdict'),
+    observationEvents: bounded(v.observation_events ?? [], 96, 'observation events', entry => {
+      const row = object(entry, 'observation event');
+      const timestamp = stamp(row.timestamp_ns);
+      return { id: string(row.id, 'observation ID'), kind: string(row.kind, 'observation type'),
+        timestamp, sensor: string(row.sensor, 'observation sensor'), detector: string(row.detector, 'observation detector'),
+        confidence: optionalNumber(row.confidence, 'observation confidence'),
+        measurement: optionalText(row.measurement, 'observation measurement') };
+    }),
+    returnExecution: execution && {
+      state: choice(execution.state, ['idle', 'accepted', 'executing', 'suspended', 'cancelled', 'completed', 'rejected'] as const, 'execution state'),
+      reason: optionalText(execution.reason, 'execution reason'),
+      remaining: optionalNumber(execution.remaining_m, 'remaining distance'),
+      remainingSeconds: optionalNumber(execution.remaining_seconds ?? null, 'estimated seconds remaining'),
+      reference: execution.reference == null ? null : (() => {
+        const fields = bounded(execution.reference, 3, 'return reference', entry => entry);
+        if (fields.length !== 3) return invalid('return reference');
+        return { frame: string(fields[0], 'return frame'), origin: string(fields[1], 'return origin'),
+          segment: fields[2] === null ? null : count(fields[2], 'return segment') };
+      })(),
+      path: executionPoints(execution.path), outbound: executionPoints(execution.outbound),
+      travelled: executionPoints(execution.travelled),
+    } };
 }
 
 export type Visualization = ReturnType<typeof parseVisualization>;
@@ -432,13 +494,18 @@ export function parseSnapshot(value: unknown) {
   const cameras = s.cameras == null ? null : parseCameras(s.cameras);
   const runtime = playback?.runtime;
   const visual = s.visualization == null ? null : parseVisualization(s.visualization);
-  const visualCompatible = runtime?.hasCurrent && runtime.mission?.mission_id === visual?.mission_id &&
+  const retainTerminal = runtime?.state === 'completed' && (selected === 'ignite' || selected === 'return_validation');
+  const visualCompatible = runtime && visual && (runtime.hasCurrent || retainTerminal) && runtime.mission?.mission_id === visual.mission_id &&
     runtime.mission?.clock_id === visual?.clock_id && runtime.last_timestamp_ns === visual?.decision_timestamp_ns;
-  const compatible = selected === 'fire' && active(playback) && runtime?.hasCurrent &&
-    cameras?.mission_id === runtime.mission?.mission_id && cameras?.clock_id === runtime.mission?.clock_id &&
-    cameras?.decision_timestamp_ns === runtime.last_timestamp_ns;
+  const compatible = (selected === 'fire' || selected === 'ignite' || selected?.startsWith('import_')) &&
+    ((active(playback) && runtime?.hasCurrent) || (selected === 'ignite' && retainTerminal && cameras?.historical)) &&
+    cameras?.mission_id === runtime?.mission?.mission_id && cameras?.clock_id === runtime?.mission?.clock_id &&
+    (cameras?.decision_timestamp_ns === runtime?.last_timestamp_ns || !!(selected === 'ignite' && cameras?.historical &&
+      runtime?.last_timestamp_ns && BigInt(cameras.decision_timestamp_ns) <= BigInt(runtime.last_timestamp_ns)));
   return {
     selected, playback,
+    ...(s.ignite_mode == null ? {} : { igniteMode: choice(s.ignite_mode, igniteModes, 'IGNITE mode') }),
+    ...(s.seek_reason === undefined ? {} : { seekReason: s.seek_reason === null ? null : string(s.seek_reason, 'seek reason') }),
     assessment: s.assessment === undefined || s.assessment === null ? null : parseAssessment(s.assessment),
     assessmentError: optionalText(s.assessment_error ?? null, 'assessment error'),
     cameras: compatible ? cameras : null,
@@ -502,7 +569,7 @@ export function parseInspection(value: unknown) {
   return { mission: runtime.mission!, timestamp: runtime.last_timestamp_ns!, data: object(data, 'inspection evidence') };
 }
 
-export type StartCommand = Extract<Command, { action: 'start' | 'restart' }>;
+export type StartCommand = Extract<Command, { action: 'start' | 'restart' | 'seek' }>;
 
 export function parseInitialization(value: unknown) {
   const ticket = object(value, 'initialization response').initialization;
@@ -524,6 +591,15 @@ export const initializationApi = {
 };
 
 export const api = {
+  async importMission(name: string, file: File) {
+    const response = await fetch('/api/import', { method: 'POST', body: file, headers: {
+      'Content-Type': 'video/mp4', 'X-SenseFusion-Command': '1', 'X-SenseFusion-Mission-Name': encodeURIComponent(name),
+    } });
+    const body = object(await response.json(), 'import result');
+    if (!response.ok) throw new Error(optionalText(body.error, 'import error') ?? 'Import failed');
+    const result = object(body.mission, 'imported mission');
+    return { id: string(result.id, 'mission ID'), duration: nanos(result.duration_ns, 'recording duration') };
+  },
   async catalog() { return parseCatalog(await request('/api/missions')); },
   async status(cameras = false) { return parseSnapshot(await request('/api/status', undefined, cameras)); },
   async command(command: Command, cameras = false) { return parseSnapshot(await request('/api/command', command, cameras)); },

@@ -5,6 +5,8 @@ from math import isfinite
 from time import monotonic_ns
 from uuid import uuid4
 
+from .overlays import IgniteRgbOverlays
+
 
 CAMERAS = ("rgb", "thermal")
 MAX_JPEG_BYTES = 512 * 1024
@@ -47,10 +49,14 @@ class CameraCache:
     def __init__(self, settings=CameraSettings(), *, clock=monotonic_ns):
         self.settings = settings
         self.clock = clock
+        self.max_age_ns = MAX_AGE_NS
+        self.thermal_hold_ns = None
         self.interval_ns = (1_000_000_000 + settings.fps - 1) // settings.fps
+        self.ignite_rgb_overlays = IgniteRgbOverlays()
         self.clear()
 
     def clear(self):
+        self.ignite_rgb_overlays.clear()
         self.mission = None
         self.decision_ns = None
         self.images = {}
@@ -73,9 +79,14 @@ class CameraCache:
         for name in CAMERAS:
             state, metadata = self._project_camera(name, by_camera.get(name), decision_ns, encode, overlays)
             rows[name] = {"status": state, "frame": metadata}
-        return {"mission_id": mission.mission_id, "clock_id": mission.clock_id,
+        result = {"mission_id": mission.mission_id, "clock_id": mission.clock_id,
                 "decision_timestamp_ns": decision_ns, "refresh_after_ns": self.refresh_after_ns,
                 "feeds": rows}
+        history = self.ignite_rgb_overlays
+        if history.samples:
+            _, _, width, height = history.binding
+            result['ignite_rgb_overlays'] = dict(width=width, height=height, samples=history.samples)
+        return result
 
     def _project_camera(self, name, candidate, decision_ns, encode, overlays):
         if candidate is None:
@@ -98,7 +109,7 @@ class CameraCache:
         revision = frame.content_revision
         if f"|{name}:blackout:" in revision:
             state = "blackout"
-        elif f"|{name}:frozen:" in revision or decision_ns - aligned_ns > MAX_AGE_NS:
+        elif f"|{name}:frozen:" in revision or decision_ns - aligned_ns > self._age_limit(name):
             state = "stale"
         else:
             return self._eligible_image(name, pixels, metadata, decision_ns, encode, overlays)
@@ -106,10 +117,15 @@ class CameraCache:
         return state, metadata
 
     def _discard(self, name):
+        if name == 'rgb':
+            self.ignite_rgb_overlays.clear()
         self.images.pop(name, None)
         self.superseded.pop(name, None)
         self.tokens.pop(name, None)
         self.pending_evidence.pop(name, None)
+
+    def _age_limit(self, name):
+        return (self.thermal_hold_ns or self.max_age_ns) if name == "thermal" else self.max_age_ns
 
     def _eligible_image(self, name, pixels, metadata, decision_ns, encode, overlays):
         self.tokens.pop(name, None)
@@ -120,7 +136,7 @@ class CameraCache:
                          or previous["original_height"] != metadata["original_height"]):
             self._discard(name)
             previous = None
-        if previous and not 0 <= decision_ns - previous["aligned_timestamp_ns"] <= MAX_AGE_NS:
+        if previous and not 0 <= decision_ns - previous["aligned_timestamp_ns"] <= self._age_limit(name):
             self.images.pop(name, None)
             self.superseded.pop(name, None)
             previous = None
@@ -128,20 +144,25 @@ class CameraCache:
         same = previous is not None and all(previous[key] == metadata[key] for key in frame_keys)
         if not encode:
             self.pending_evidence.pop(name, None)
+            if name == 'rgb':
+                self.ignite_rgb_overlays.clear()
         elif not same:
+            ignite = metadata["sensor_id"] in ("ignite_rgb", "ignite_thermal")
             groups = None if overlays is None else overlays(name, metadata)
+            if name == 'rgb' and ignite:
+                self.ignite_rgb_overlays.update(metadata, groups, self._age_limit(name))
             pending = self.pending_evidence.get(name)
             if pending is not None:
                 candidate = pending[1]
-                if (not 0 <= decision_ns - candidate["aligned_timestamp_ns"] <= MAX_AGE_NS
+                if (not 0 <= decision_ns - candidate["aligned_timestamp_ns"] <= self._age_limit(name)
                         or any(candidate[key] != metadata[key] for key in (
                             "sensor_id", "content_revision", "original_width", "original_height"))):
                     self.pending_evidence.pop(name, None)
-            if groups and any(group["boxes"] for group in groups):
+            if not ignite and groups and any(group["boxes"] for group in groups):
                 self.pending_evidence[name] = pixels, metadata, groups
             now = self.clock()
             wait = self.last_attempt.get(name, -self.interval_ns) + self.interval_ns - now
-            if wait > 0:
+            if wait > 0 and not (ignite and (name == "thermal" or previous is None)):
                 self.refresh_after_ns = min(self.refresh_after_ns or wait, wait)
             else:
                 self.last_attempt[name] = now
@@ -169,7 +190,7 @@ class CameraCache:
         previous = self.superseded.get(name)
         if previous is not None:
             metadata, jpeg, deadline = previous
-            if self.clock() >= deadline or not 0 <= decision_ns - metadata["aligned_timestamp_ns"] <= MAX_AGE_NS:
+            if self.clock() >= deadline or not 0 <= decision_ns - metadata["aligned_timestamp_ns"] <= self._age_limit(name):
                 self.superseded.pop(name)
             elif metadata["token"] == token:
                 return jpeg

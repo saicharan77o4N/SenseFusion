@@ -6,6 +6,7 @@ import re
 
 
 RECORDING_URL = re.compile(r'/api/recording/fire/(rgb|thermal)')
+IGNITE_RGB_URL = '/api/recording/ignite/rgb'
 BYTE_RANGE = re.compile(r'bytes=([0-9]{0,19})-([0-9]{0,19})')
 
 
@@ -39,4 +40,16 @@ def open_recording(root, config_path, camera):
     if not path.is_relative_to(data_root) or path.suffix.lower() != ".mp4" or not path.is_file():
         raise FileNotFoundError("Recording not available")
     with path.open("rb") as file:
+        yield file, os.fstat(file.fileno()).st_size
+
+
+@contextmanager
+def open_ignite_rgb():
+    from pathlib import Path
+
+    root = Path(os.environ.get('SENSEFUSION_IGNITE_ROOT', Path.home() / 'IGNITE')).resolve()
+    path = (root / 'clip_0001' / 'rgb.mp4').resolve()
+    if not path.is_relative_to(root) or path.suffix.lower() != '.mp4':
+        raise FileNotFoundError('IGNITE recording unavailable')
+    with path.open('rb') as file:
         yield file, os.fstat(file.fileno()).st_size

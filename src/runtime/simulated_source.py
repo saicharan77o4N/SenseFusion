@@ -124,7 +124,7 @@ class SimulatedMissionSource:
                 'spatial_reference': None if ref is None else asdict(ref),
                 'scan': None if scan is None else dict(scan_id=scan.scan_id, timestamp_ns=scan.timestamp_ns,
                     coordinate_frame=scan.coordinate_frame, point_count=scan.point_count),
-                'observations': [] if tick.perception is None else [_perception_payload(tick.perception)],
+                'observations': [] if tick.perception is None else [self._serialize_perception(tick)],
                 'rescue_events': [e.to_dict() for e in tick.events],
                 'incident_summary': dict(events_by_information_kind=dict(Counter(e.information_kind.value for e in tick.events)))}
             self.pending_return_control = None
@@ -132,6 +132,9 @@ class SimulatedMissionSource:
             self._current = MissionSample(self.mission, now, payload)
             return self._current
         raise ValueError('Simulation polls per decision exceed configured budget')
+
+    def _serialize_perception(self, tick):
+        return _perception_payload(tick.perception)
 
     def assess(self, sample):
         if sample is None or sample is not self._current or self.pending_return_control is not None:

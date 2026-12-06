@@ -48,11 +48,12 @@ export function ActionHistory({ identity, version }: { identity: NonNullable<Pla
   </details>;
 }
 
-export function FaultPanel({ playback, visual, disabled, feedback, onCommand, details }: {
+export function FaultPanel({ playback, visual, disabled, feedback, onCommand, details, compact = false }: {
   playback: Playback | null; visual: Visualization | null; disabled: boolean;
   feedback: { state: string; message: string } | null;
   onCommand: (operation: SensorOperation, sensors?: Modality[]) => void;
   details?: (modality: Modality) => ReactNode;
+  compact?: boolean;
 }) {
   const [confirm, setConfirm] = useState(false);
   const controls = playback?.sensor_controls;
@@ -61,12 +62,12 @@ export function FaultPanel({ playback, visual, disabled, feedback, onCommand, de
   const requested = new Set(controls.requested);
   const effective = new Set(controls.effective);
   return <div className="intel-body">
-    <p className="intel-muted">Dropouts affect the simulation or replay evidence pipeline. While paused, use Single step to apply queued changes. Native raw footage remains a source preview.</p>
+    <p className="intel-muted">Commands interrupt sensor delivery on the next eligible decision. While paused, use Single step to apply them.</p>
     <div className="fault-toolbar">
-      <button disabled={disabled || controls.supported.length === requested.size || confirm}
-        onClick={() => setConfirm(true)}>Inject all supported failures</button>
+      {!compact && <button disabled={disabled || controls.supported.length === requested.size || confirm}
+        onClick={() => setConfirm(true)}>Inject all supported failures</button>}
       <button disabled={disabled || !requested.size} onClick={() => { setConfirm(false); onCommand('restore_all'); }}>
-        Clear all operator overrides
+        {compact ? 'Restore all operator inputs' : 'Clear all operator overrides'}
       </button>
     </div>
     {confirm && <div className="fault-confirm" role="group" aria-label="Confirm bulk sensor failure">
@@ -80,7 +81,7 @@ export function FaultPanel({ playback, visual, disabled, feedback, onCommand, de
     {feedback && <p className={feedback.state === 'error' ? 'error' : 'intel-muted'}
       role={feedback.state === 'error' ? 'alert' : 'status'}>{feedback.message}</p>}
     <div className="fault-grid">
-      {modalities.map(modality => {
+      {(compact ? modalities.filter(modality => controls.supported.includes(modality)) : modalities).map(modality => {
         const supported = controls.supported.includes(modality);
         const wantsFailure = requested.has(modality);
         const failed = effective.has(modality);
@@ -91,10 +92,12 @@ export function FaultPanel({ playback, visual, disabled, feedback, onCommand, de
         const state = failed ? (scheduled ? 'Scheduled + operator failure' : 'Operator failure effective')
           : scheduled ? 'Scheduled failure'
             : recovery === 'recovering' || recovery === 'unavailable' || row?.health === 'recovering' ? 'Recovery pending'
-              : recovery === 'restored' && working ? 'Healthy after validated recovery' : 'Enabled';
+              : recovery === 'restored' ? 'Recovered' : 'Delivery enabled';
         return <article className="sensor-card fault-card" key={modality} aria-label={names[modality]}>
           <h3>{names[modality]}</h3>
           {!details && <div className="intel-muted">{supported ? 'Sensor health · ' + (row?.health ?? 'Awaiting decision') : 'Absent from this mission source'}</div>}
+          {compact && <small>{row?.source === 'recorded' ? 'Recorded IGNITE' : row?.source === 'simulated' ? 'Simulated' : 'Awaiting evidence'}
+            {' · '}Reliability {row?.reliability?.toFixed(2) ?? 'unknown'} · {row?.eligibility ?? 'eligibility unknown'}</small>}
           <div className="intel-badges">
             <span className="tag" data-state={failed || scheduled ? 'failed' : state === 'Recovery pending' ? 'recovering' : working ? 'healthy' : undefined}>
               {supported ? state : 'Unsupported'}

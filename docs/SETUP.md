@@ -111,6 +111,8 @@ In **Mission Overview**, select **Recorded fire perception** and choose **Analyz
 
 ## Spatial dashboard
 
+For IGNITE Flight 0001, set `SENSEFUSION_IGNITE_ROOT` to the prepared dataset root or keep it under the user's `IGNITE` home folder. Select **IGNITE — Hybrid fire-response drone**. The mission uses the existing RGB model weights and original TIFFs. [Launch and evaluation](IGNITE_43.md)
+
 Select a recorded navigation mission or the industrial demo. The 2D view starts by default. Select **3D orbit** for the WebGL view. The demo offers a separate **Simulation scenario reference** view when its assessment is available. Requesting or cancelling a historical return applies at the next decision. Use **Single step** if paused.
 
 The dashboard defaults to the measured dense simulated navigation profile. For comparison in Windows CMD, add `--simulation-navigation-profile baseline` to either dashboard launch command. No browser or Python environment change is required apart from installing the updated frontend lockfile.

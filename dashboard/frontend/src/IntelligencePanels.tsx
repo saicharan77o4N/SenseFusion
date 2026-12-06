@@ -2,7 +2,9 @@ import { memo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { api, duration } from './api.ts';
 import type { Assessment, Visualization } from './api.ts';
-import { metricNames } from './SensorPanels';
+import { metricNames, sensorNames } from './SensorPanels';
+import { captions, conditionInference, evidenceState, missionConditions } from './intelligence.ts';
+import { missionTimestamp } from './missionControls.ts';
 import { allIncidents, consolidateIncidents, historical, incidentLabels, presentIncidents } from './incidents';
 import type { IncidentFilters, IncidentView } from './incidents';
 import { usePresentation } from './presentation.ts';
@@ -19,29 +21,50 @@ function EvidenceDetails({ title, children }: { title: string; children: () => R
   </details>;
 }
 
-export const FusionPanel = memo(function FusionPanel({ visual }: { visual: Visualization | null }) {
-  if (!visual || (!visual.fusion.length && !visual.missing.length))
-    return <p className="intel-muted">No fusion or reconstruction report for this published decision.</p>;
+export const FusionPanel = memo(function FusionPanel({ visual, includeInterpretation = true }: {
+  visual: Visualization | null; includeInterpretation?: boolean;
+}) {
+  if (!visual || (!visual.fusion.length && !visual.missing.length)) return <p className="intel-muted">Awaiting evidence from this mission.</p>;
+  const { relevant, other } = missionConditions(visual);
   return <div className="intel-body">
-    <div className="intel-badges"><span className="tag">{visual.mode === 'synthetic' ? 'Synthetic evidence' : 'Recorded video and simulated auxiliary inputs'}</span>
-      <span className="tag">Heuristic support</span></div>
-    <div className="fusion-grid">{visual.fusion.map(row => <article className="sensor-card" key={row.task}>
-      <h3>{human(row.task)}</h3>
-      <div>Support <strong>{score(row.support)}</strong> · Coverage {score(row.coverage)}</div>
-      {row.disagreement.length > 0 && <div className="inferred">Conflicting evidence · {row.disagreement.map(human).join(' · ')}</div>}
-      <div className="intel-badges">{[...new Set(row.contributions.filter(item => item.eligible).map(item => item.modality))]
-        .map(modality => <span className="tag" key={modality}>{modality}</span>)}</div>
-      {row.reasons.length > 0 && <small className="intel-muted">{row.reasons.map(human).join(' · ')}</small>}
-      {row.contributions.length > 0 && <EvidenceDetails title="Contributions and model scores">{() => <>
-        <ul className="technical-list">{row.contributions.map((item, index) => <li key={index}>
-          <strong>{human(item.detector)} · {item.sensor_id}</strong>
-          <div>{item.polarity} · {item.eligible ? 'Eligible' : 'Withheld'} · {item.cached ? 'Cached' : 'Current evidence'} · {item.timestamp} ns</div>
-          <div>Weight {score(item.weight)} · Reliability {score(item.reliability)} · Model score {score(item.confidence)}</div>
-          {item.reasons.map(reason => <div key={reason}>{human(reason)}</div>)}
-        </li>)}</ul>
-        {row.uncertainty.map(reason => <div key={reason}>{reason}</div>)}
-      </>}</EvidenceDetails>}
-    </article>)}</div>
+    <small className="intel-muted">Evidence strength and input coverage use a 0–1 scale. Evidence strength is a heuristic.</small>
+    <div className="fusion-grid">{relevant.map(row => {
+      const inference = conditionInference(visual, row.task);
+      const evidence = row.contributions.filter(item => item.eligible && (item.weight ?? 0) > 0);
+      const status = evidenceState(row, !!inference);
+      const sources = [...new Set(evidence.map(item => (sensorNames as Record<string, string>)[item.modality] ?? item.modality))];
+      const confidence = evidence.filter(item => item.confidence !== null).map(item => item.confidence!);
+      const state = status === 'Observed' ? 'Observed evidence' : status === 'Inferred separately'
+        ? 'Estimated from other sensors' : status === 'Insufficient evidence' ? 'Unable to assess' : status;
+      const expected = row.reasons.filter(reason => reason.includes(':'));
+      const missing = expected.filter(reason => !reason.endsWith(':eligible_coverage'));
+      return <article className="sensor-card" key={row.task}>
+        <h3>{captions[row.task] ?? human(row.task)}</h3>
+        <div><strong>{state}</strong>{row.disagreement.length > 0 && ' ? Conflicting evidence'}</div>
+        <div>Evidence strength {score(row.support)} ? Input coverage {score(row.coverage)}</div>
+        <small>{sources.length ? sources.join(', ') : inference?.sources.map(source => source.sensor_id).join(', ') || 'No supporting source'}</small>
+        {confidence.length > 0 && <small>Highest model confidence {Math.max(...confidence).toFixed(2)}</small>}
+        {row.uncertainty.includes('no_verified_cross_modal_registration') && <small>Sensor views have no verified spatial alignment</small>}
+        {inference?.interval && <small>Estimated range {inference.interval.map(value => value.toFixed(2)).join('?')} {inference.units}</small>}
+        {missing.length > 0 && <small>Waiting for usable input from {missing.map(reason => reason.split(':')[0].toUpperCase()).join(', ')}</small>}
+        <EvidenceDetails title="Advanced details">{() => <>
+          <div>Expected inputs {expected.length} ? Usable inputs {expected.length - missing.length}</div>
+          <p>Evidence strength averages the strongest weighted positive support per expected input. Input coverage is the usable fraction. Both are heuristic scores.</p>
+          <ul className="technical-list">{row.contributions.map((item, index) => <li key={index}>
+            <strong>{human(item.detector)} ? {item.sensor_id}</strong>
+            <div>{item.polarity} ? {item.eligible ? 'Eligible' : 'Withheld'} ? {item.cached ? 'Earlier evidence' : 'Current evidence'} ? {item.timestamp} ns</div>
+            <div>Weight {score(item.weight)} ? Reliability {score(item.reliability)} ? Model confidence {score(item.confidence)}</div>
+            {item.reasons.map(reason => <div key={reason}>{human(reason)}</div>)}
+          </li>)}</ul>
+          {[...row.uncertainty, ...row.reasons].map(reason => <div key={reason}>{human(reason)}</div>)}
+        </>}</EvidenceDetails>
+      </article>;
+    })}</div>
+    {other.length > 0 && <details><summary>Not part of this mission</summary>
+      <p>{visual.mission_id.startsWith('import_') ? 'Only RGB is configured.' : 'Microphone, gas and air temperature sensors are unconfigured.'}</p>
+      <ul>{other.map(row => <li key={row.task}>{captions[row.task] ?? human(row.task)}</li>)}</ul>
+    </details>}
+    {includeInterpretation && <details><summary>Advanced details ? Reconstruction</summary>
     <h3>Missing-sensor interpretation</h3>
     <div className="interpretations">{kinds.map(kind => {
       const rows = visual.missing.filter(row => row.kind === kind);
@@ -61,30 +84,31 @@ export const FusionPanel = memo(function FusionPanel({ visual }: { visual: Visua
       </section>;
     })}</div>
     <div className="intel-muted">Recalibration · {visual.recalibration ?? 'No recalibration report published. See per-sensor recovery above.'}</div>
+    </details>}
   </div>;
 });
 
-function IncidentCard({ row, asOf, current }: { row: IncidentView; asOf: string; current: boolean }) {
+function IncidentCard({ row, asOf, current, origin }: { row: IncidentView; asOf: string; current: boolean; origin: bigint }) {
   const age = row.last_seen_ns === null ? null : duration(String(BigInt(asOf) - BigInt(row.last_seen_ns)));
   return <article className="sensor-card">
     <h3>{incidentLabels[row.kind] ?? human(row.kind)}</h3>
     <div className="intel-badges"><span className="tag" data-state={row.severity}>{row.severity}</span>
       <span className="tag" data-state={row.state}>{row.state}</span>
-      <span className={`tag ${row.information_kind}`}>{row.information_kind}</span>
-      {historical(row, current) && <span className="tag">Historical evidence</span>}</div>
-    <small>{human(row.semantic)} · {human(row.evidence_status)}</small>
+      <span className={`tag ${row.information_kind}`}>{row.information_kind === 'inferred' ? 'Estimated from other sensors' : row.information_kind === 'unknown' ? 'Unable to assess' : historical(row, current) ? 'Previously detected' : 'Current evidence'}</span></div>
+    <small>{human(row.semantic)} · {row.evidence.some(source => source.sensor_id === 'ignite_rgb')
+      ? 'Unconfirmed camera candidate' : human(row.evidence_status)}</small>
     <small>{row.track === null ? 'No track identity' : `Track ${row.track}`} · {age === null ? 'No last-seen time' : `Last seen ${age} before report`}</small>
     <small>Priority {score(row.priority)} · Reliability {score(row.reliability)}</small>
     {row.review && <strong className="inferred">Stale high-severity alert · operator review</strong>}
     <div className="intel-muted">{row.location
-      ? `Localized in ${row.location.coordinate_frame} · ±${row.location.uncertainty.toFixed(2)} m`
-      : `Unlocalized · ${human(row.localization_reason)}`}</div>
+      ? `Position estimated in ${row.location.coordinate_frame} · ±${row.location.uncertainty.toFixed(2)} m`
+      : `Location unknown · ${human(row.localization_reason)}`}</div>
     <EvidenceDetails title="Incident evidence and priority">{() => <>
       <div>Incident ID · {row.id}</div>
       {row.eventId && <div>Latest event ID · {row.eventId}</div>}
-      {row.eventTime !== null && <div>Event decision {row.eventTime} ns</div>}
-      {row.first_seen_ns && <div>First seen {row.first_seen_ns} ns</div>}
-      {row.last_seen_ns && <div>Last seen {row.last_seen_ns} ns</div>}
+      {row.eventTime !== null && <div>Event at {missionTimestamp(row.eventTime, origin)}</div>}
+      {row.first_seen_ns && <div>First seen {missionTimestamp(row.first_seen_ns, origin)}</div>}
+      {row.last_seen_ns && <div>Last seen {missionTimestamp(row.last_seen_ns, origin)}</div>}
       {row.location && <div>{row.location.position.map(value => value.toFixed(2)).join(', ')} m · {row.location.position_origin}
         {row.location.segment !== null ? ` · segment ${row.location.segment}` : ''} · {human(row.location.method)}
         · {row.location.timestamp} ns · {row.location.provenance}</div>}
@@ -106,8 +130,8 @@ function IncidentCard({ row, asOf, current }: { row: IncidentView; asOf: string;
   </article>;
 }
 
-export const IncidentPanel = memo(function IncidentPanel({ report, current, synthetic }: {
-  report: Assessment | null; current: boolean; synthetic: boolean;
+export const IncidentPanel = memo(function IncidentPanel({ report, current, synthetic, origin }: {
+  report: Assessment | null; current: boolean; synthetic: boolean; origin: bigint;
 }) {
   const [filters, setFilters] = usePresentation<IncidentFilters>('incident-filters', allIncidents);
   const [grouped, setGrouped] = usePresentation('incident-groups', true);
@@ -135,12 +159,12 @@ export const IncidentPanel = memo(function IncidentPanel({ report, current, synt
     state: ['active', 'stale', 'resolved', 'unknown'], information: [...kinds, 'historical'],
   };
   const entries = (items: typeof groups) => items.map(({ key, members }) => members.length === 1
-    ? <IncidentCard key={key} row={members[0]} asOf={report.timestamp_ns} current={current} />
+    ? <IncidentCard key={key} row={members[0]} asOf={report.timestamp_ns} current={current} origin={origin} />
     : <article className="sensor-card incident-group" key={key}>
       <h3>{incidentLabels[members[0].kind] ?? human(members[0].kind)} reports</h3>
-      <div className="intel-muted">Unlocalized · {members.length} report entries · Highest priority {score(members[0].priority)}</div>
+      <div className="intel-muted">Location unknown · {members.length} evidence records</div>
       <EvidenceDetails title="Inspect individual entries">{() => <>
-        {members.map(row => <IncidentCard key={row.id} row={row} asOf={report.timestamp_ns} current={current} />)}
+        {members.map(row => <IncidentCard key={row.id} row={row} asOf={report.timestamp_ns} current={current} origin={origin} />)}
       </>}</EvidenceDetails>
     </article>);
   return <div className="intel-body">
@@ -148,33 +172,35 @@ export const IncidentPanel = memo(function IncidentPanel({ report, current, synt
       <span className={`tag ${current ? 'observed' : 'inferred'}`}>{current ? 'Current assessment' : 'Earlier assessment'}</span>
       {synthetic && <span className="tag">Synthetic evidence</span>}
     </div>
-    <div className="intel-muted">As of {report.timestamp_ns} ns · Priority ranks operator attention.</div>
+    <div className="intel-muted">Assessment at {missionTimestamp(report.timestamp_ns, origin)}</div>
     <div className="incident-filters">
       {([['kind', 'Type'], ['severity', 'Severity'], ['state', 'Lifecycle'], ['information', 'Information kind']] as const)
         .map(([key, label]) => <label key={key}>{label}
           <select value={filters[key]} onChange={event => setFilters({ ...filters, [key]: event.target.value })}>
             <option value="">All</option>
-            {options[key].map(value => <option key={value} value={value}>{incidentLabels[value] ?? human(value)}</option>)}
+            {options[key].map(value => <option key={value} value={value}>{incidentLabels[value] ??
+              (key === 'information' ? { observed: 'Current evidence', inferred: 'Estimated from other sensors',
+                unknown: 'Unable to assess', historical: 'Previously detected' }[value] : human(value))}</option>)}
           </select>
         </label>)}
       <label className="incident-group-toggle"><input type="checkbox" checked={grouped}
-        onChange={event => setGrouped(event.target.checked)} /> Group similar unlocalized reports</label>
+        onChange={event => setGrouped(event.target.checked)} /> Group similar reports with unknown location</label>
     </div>
-    <p className="intel-muted">{count} of {rows.length} displayed report entries match.
+    <p className="intel-muted">{count} of {rows.length} displayed evidence records match.
       {total > rows.length && ' This view filters the highest-ranked ' + rows.length + ' of ' + total + ' assessment entries.'}</p>
     {page.offset < total && <button className="detail-link" disabled={page.loading}
-      onClick={() => void load()}>{page.loading ? 'Loading report entries…' : 'Load more report entries'}</button>}
+      onClick={() => void load()}>{page.loading ? 'Loading evidence records…' : 'Load more evidence records'}</button>}
     {page.error && <p role="alert" className="error">{page.error}</p>}
     {count === 0 && <p className="intel-muted">{rows.length ? 'No incidents match the filters.' : 'No incidents in this assessment.'}</p>}
     {categories.map(category => <section className="incident-category" key={category.title}>
-      <header><h3>{category.title}</h3><span>{category.reports} report entries · {category.tracks} track records</span></header>
-      <p className="intel-muted">{category.current} current supported · {category.earlier} historical · {category.inferred} inferred ·
-        {' '}{category.localized} localized · {category.reports - category.localized} unlocalized</p>
+      <header><h3>{category.title}</h3><span>{category.reports} evidence records · {category.tracks} track records</span></header>
+      <p className="intel-muted">{category.current} current evidence · {category.earlier} previously detected · {category.inferred} estimated from other sensors ·
+        {' '}{category.localized} with estimated position · {category.reports - category.localized} with unknown location</p>
       <EvidenceDetails title="Inspect category evidence">{() => <div className="fusion-grid">{entries(category.groups)}</div>}</EvidenceDetails>
     </section>)}
     {categories.length > 0 && <small className="intel-muted">Report entries and track records describe available evidence. Physical entity counts are unverified.</small>}
     {uncertain.length > 0 && <section className="incident-category uncertainty-area">
-      <header><h3>Unknown information</h3><span>{uncertain.length} report entries</span></header>
+      <header><h3>Unable to assess</h3><span>{uncertain.length} evidence records</span></header>
       <p className="intel-muted">Evidence was insufficient for these conditions.</p>
       <EvidenceDetails title="Inspect unknown evidence">{() => <div className="fusion-grid">{entries(uncertain)}</div>}</EvidenceDetails>
     </section>}

@@ -10,6 +10,8 @@ export function cameraTarget(name: CameraName, cameras: Snapshot['cameras']) {
   const frame = feed.frame;
   return {
     url, frame, status: feed.status, decision: BigInt(cameras.decision_timestamp_ns),
+    ageLimit: frame.sensor_id === 'ignite_thermal' ? 1_500_000_000n : MAX_AGE_NS,
+    retainOnError: frame.sensor_id === 'ignite_thermal' || frame.sensor_id === 'ignite_rgb',
     binding: JSON.stringify([cameras.mission_id, cameras.clock_id, frame.sensor_id,
       frame.content_revision, frame.original_width, frame.original_height]),
   };
@@ -32,7 +34,7 @@ export const emptyCameraBuffer: CameraBuffer = {
 function compatible(image: Target, target: Target | null) {
   if (!target || image.binding !== target.binding) return false;
   const age = target.decision - BigInt(image.frame.aligned_timestamp_ns);
-  return age >= 0n && age <= MAX_AGE_NS;
+  return age >= 0n && age <= target.ageLimit;
 }
 
 function schedule(state: CameraBuffer): CameraBuffer {
@@ -44,8 +46,8 @@ function schedule(state: CameraBuffer): CameraBuffer {
 export function updateCameraBuffer(state: CameraBuffer, target: Target | null) {
   const shown = state.shown && compatible(state.shown.target, target) ? state.shown : null;
   const failed = state.failed === target?.url ? state.failed : null;
-  const obsolete = state.obsolete || Boolean(state.pending && !compatible(state.pending.target, target));
-  return schedule({ ...state, target, shown, failed, obsolete });
+  const pending = state.pending && compatible(state.pending.target, target) ? state.pending : null;
+  return schedule({ ...state, target, shown, failed, pending, obsolete: false });
 }
 
 export function settleCameraBuffer(state: CameraBuffer, load: Load, success: boolean) {
@@ -53,7 +55,7 @@ export function settleCameraBuffer(state: CameraBuffer, load: Load, success: boo
   const next = { ...state, pending: null, obsolete: false };
   if (state.obsolete || !compatible(load.target, state.target)) return schedule(next);
   if (success) return schedule({ ...next, shown: load });
-  return schedule({ ...next, shown: null, failed: load.target.url });
+  return schedule({ ...next, shown: state.target?.retainOnError ? state.shown : null, failed: load.target.url });
 }
 
 export function displayedCamera(state: CameraBuffer, target: Target | null) {

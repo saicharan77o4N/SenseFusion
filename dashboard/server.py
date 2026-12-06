@@ -7,10 +7,10 @@ import json
 from pathlib import Path
 import re
 from threading import BoundedSemaphore
-from urllib.parse import parse_qs
+from urllib.parse import parse_qs, unquote
 from .cameras import CameraSettings
 from .initialization import Initialization
-from .recordings import RECORDING_URL, byte_range, open_recording
+from .recordings import IGNITE_RGB_URL, RECORDING_URL, byte_range, open_ignite_rgb, open_recording
 from .service import DashboardService, FIRE_CONFIG, ROOT, open_player
 
 STATIC = Path(__file__).resolve().parent/'static'
@@ -22,6 +22,7 @@ FILES = {'/': ('index.html',HTML), '/classic': ('index.html',HTML),
 BUILT_ASSET = re.compile(r'/assets/([A-Za-z0-9_-]+-[A-Za-z0-9_-]+\.(js|css))')
 ASSET_MIME = {'js': 'text/javascript; charset=utf-8', 'css': 'text/css; charset=utf-8'}
 CAMERA_REQUEST = re.compile(r'/api/camera/(rgb|thermal)\?frame=([a-f0-9]{32})')
+IMPORT_SLOT = BoundedSemaphore(1)
 
 
 def static_file(path):
@@ -127,6 +128,8 @@ class Handler(BaseHTTPRequestHandler):
             self._read_owner(self.server.service.sensor_action_history)
         elif path == '/api/incident-page':
             self._incident_page()
+        elif self.path == IGNITE_RGB_URL:
+            self._recording('rgb', ignite=True)
         elif (recording := RECORDING_URL.fullmatch(self.path)) is not None:
             self._recording(recording[1])
         elif (camera := CAMERA_REQUEST.fullmatch(self.path)) is not None:
@@ -141,7 +144,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_HEAD(self):
         if not self._host(): return
-        if (recording := RECORDING_URL.fullmatch(self.path)) is not None:
+        if self.path == IGNITE_RGB_URL:
+            self._recording('rgb', ignite=True, head=True)
+        elif (recording := RECORDING_URL.fullmatch(self.path)) is not None:
             self._recording(recording[1], head=True)
         else:
             self._error(404, 'Unknown recording')
@@ -178,13 +183,13 @@ class Handler(BaseHTTPRequestHandler):
             return False
         return True
 
-    def _recording(self, camera, *, head=False):
+    def _recording(self, camera, *, head=False, ignite=False):
         if not self._same_origin_media(): return
         if not self.server.recording_slots.acquire(blocking=False):
             self._error(503, 'Recording delivery busy')
             return
         try:
-            with open_recording(ROOT, FIRE_CONFIG, camera) as (file, size):
+            with (open_ignite_rgb() if ignite else open_recording(ROOT, FIRE_CONFIG, camera)) as (file, size):
                 self._send_recording(file, size, head=head)
         except (FileNotFoundError, ValueError):
             self._error(404, 'Recording unavailable')
@@ -229,12 +234,28 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         if not self._host(): return
-        if self.path != '/api/command':
+        if self.path not in ('/api/command', '/api/import'):
             self._error(404,'Unknown endpoint'); return
         # A hostile site cannot send a same-origin custom-header JSON command.
         if (self.headers.get('Origin') != 'http://'+self.server.authority or
             self.headers.get('X-SenseFusion-Command') != '1'):
             self._error(403,'Same-origin dashboard command required'); return
+        if self.path == '/api/import':
+            if self.headers.get_content_type() != 'video/mp4':
+                self._error(415, 'Choose an MP4 recording'); return
+            if not IMPORT_SLOT.acquire(blocking=False):
+                self._error(409, 'Another import is being validated'); return
+            try:
+                from src.runtime.imported_rgb import import_rgb
+                self.connection.settimeout(30)
+                name = unquote(self.headers.get('X-SenseFusion-Mission-Name', ''), errors='strict')
+                imported = import_rgb(name, self.rfile, int(self.headers.get('Content-Length', '-1')))
+                self._json(201, {'mission': {**imported, 'duration_ns': str(imported['duration_ns'])}})
+            except (ValueError, OSError) as exc:
+                self._error(400, str(exc))
+            finally:
+                IMPORT_SLOT.release()
+            return
         if self.headers.get_content_type() != 'application/json':
             self._error(415,'Expected application/json'); return
         try:

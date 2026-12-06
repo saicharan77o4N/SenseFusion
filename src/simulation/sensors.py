@@ -97,7 +97,8 @@ def _center(box):
 class SimulatedSensors:
     """Own the truth clock and emit each configured sample at most once."""
 
-    def __init__(self, environment=None, config_path=_CONFIG, *, max_poll_updates=2048, lidar_beams=None):
+    def __init__(self, environment=None, config_path=_CONFIG, *, max_poll_updates=2048, lidar_beams=None,
+                 scheduled_faults=True):
         self._environment = environment if environment is not None else FacilityEnvironment()
         self.duration_ns = self._environment.duration_ns
         if self._environment.snapshot().timestamp_ns != 0:
@@ -113,6 +114,8 @@ class SimulatedSensors:
             self._load(config)
         except (KeyError, TypeError, OverflowError) as exc:
             raise ValueError("Invalid simulation sensor configuration") from exc
+        if not scheduled_faults:
+            self._failures = {modality: [] for modality in MODALITIES}
         if type(max_poll_updates) is not int or not 8 <= max_poll_updates <= 16_384:
             raise ValueError("Invalid poll update budget")
         self._max_updates = max_poll_updates

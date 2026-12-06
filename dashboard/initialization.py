@@ -28,8 +28,8 @@ class Initialization:
         if (not isinstance(request_id, str) or not re.fullmatch(r'[a-zA-Z0-9_-]{1,64}', request_id)
                 or clock is not None and (not isinstance(clock, str) or len(clock) > 100)):
             raise ValueError('Invalid initialization ID or clock')
-        if not isinstance(command, dict) or command.get('action') not in ('start', 'restart'):
-            raise ValueError('Expected a start or restart command')
+        if not isinstance(command, dict) or command.get('action') not in ('start', 'restart', 'seek'):
+            raise ValueError('Expected a start, restart or seek command')
         with self.lock:
             if self.ticket and self.ticket['id'] == request_id:
                 if self.command != command or self.clock != clock:

@@ -24,6 +24,8 @@ Open `http://127.0.0.1:8765/`. The previous console is available at `/classic`. 
 
 ## Navigate the workspace
 
+IGNITE defaults to **Interactive**. Mission Overview contains the sensor controls, camera footage, adaptive intelligence and map. Pause and single-step to inspect pending and applied sensor actions. **Automated Demo** can be selected before starting the mission to replay the original fixed schedule. See the [operator sequence](IGNITE_43.md#interactive-demonstration).
+
 | View | What to inspect |
 | --- | --- |
 | Mission Overview | Source, sensor health counts, supported cameras or compact map, latest rescue assessment, reconstruction and return summary |
@@ -54,3 +56,5 @@ Reconstruction shows affected information, source ages, conditions, methods and 
 2. Inject thermal failure while paused. Confirm that the time stays fixed. Step and inspect the thermal fusion contribution. Restore, step and inspect the published recovery. Try the trend’s fullscreen, series control, time range and hover details.
 3. Open the 3D map, orbit and fit it. Return to Rescue, assess the current paused tick, filter and expand a category, and inspect an incident ID. Check that the result says **Current assessment** and retains the paused timestamp.
 4. Stop and play recorded fire. Observe initialization. Use the pair and both individual camera fullscreen views. Compare native preview and analyzed frames, toggle overlays and check frame provenance. Pause or step with the shared toolbar.
+
+For the Step 43 demonstration on port 8781, use IGNITE Automated Demo for the scheduled emergency and reference journey. Use Interactive for manual sensor failure and restoration. **Import Mission** accepts a local RGB-only MP4 and adds a validated recording to the source selector. [Launch, limits and verification](IGNITE_43.md#final-submission)
